@@ -4,6 +4,8 @@
 
 A mobile-friendly, single-file sacred geometry landscape design tool with an integrated Scene Lab for geometric research and symbolic construction.
 
+Mobile-friendly and offline-capable for local design and research.
+
 ## Quick start
 
 1. Open the live demo in your browser.
