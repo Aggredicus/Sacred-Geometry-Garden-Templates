@@ -16,7 +16,11 @@ Mobile-friendly and offline-capable for local design and research.
 
 ## Wiltshire crop-circle stencils
 
-The library includes six garden-scale interpretations of documented Wiltshire formations: Stonehenge Julia Set (1996), Windmill Hill Triple Julia (1996), East Field DNA (1996), Milk Hill Koch Fractal (1997), East Field Seven-Fold Fractal (1998), and Woodborough Hill Sunflower (2000). These are simplified procedural designs, not exact aerial tracings or proof of any particular origin. See the [1996 photographic archive](https://temporarytemples.co.uk/crop-circles/1996-crop-circles).
+20 independently generated garden-scale interpretations of documented formations, including Stonehenge Julia Set, Windmill Hill Triple Julia, Milk Hill Galaxy, Barbury Castle Tetrahedron and Pi, East Field DNA and Star of Wonder, Milk Hill and Silbury Hill fractals, Woodborough Sunflower, Burderop Tree of Life, Bishops Cannings Pentagram, West Kennet Celtic Sun Wheel, Cherhill Nine-Fold Spinner, Allington Cube, Alton Barnes Sixteen-Fold Wheel, Berwick Bassett Curves of Pursuit, Pewsey White Horse Chakra, and Hackpen Hill Temporal Cube.
+
+Filter by name, location, or year in the crop-circle library; select a formation to see its archive link. The crop-circle component polygons are spaced apart and checked for interior overlap and proper edge crossings. Intentional intersections in the separate sacred-geometry library remain unchanged. These are simplified procedural interpretations, not precise aerial tracings, exact circle counts, or proof of any particular origin. Existing projects referencing the original six crop-circle IDs will render with their updated geometry. Keep prior exports if exact older shapes are needed.
+
+References: [Temporary Temples photographic archives](https://temporarytemples.co.uk/crop-circles/1996-crop-circles), [Milk Hill Galaxy](https://temporarytemples.co.uk/product/milk-hill-2001-overhead), [Barbury Castle 1991](https://www.cropcirclearchives.co.uk/archives/1991/barbry91.html), [2008 formations](https://temporarytemples.co.uk/crop-circles/2008-crop-circles).
 
 ## Editing designs
 
