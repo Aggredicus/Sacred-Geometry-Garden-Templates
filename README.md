@@ -28,6 +28,14 @@ References: [Temporary Temples photographic archives](https://temporarytemples.c
 - **Clear All:** remove all placed stencils after confirmation while keeping the property location and hex grid settings.
 - **Undo:** restores the prior project state, including after an erasure or Clear All. Undo history is session-local; export a project for durable backups.
 
+## Regional aerial imagery and terrain
+
+In Map mode choose **Satellite → Auto aerial** to prioritize Michigan's publicly viewable MiSAIL 12-inch imagery near Grand Rapids (approximately 120 miles), with USGS NAIP and National Map imagery as fallbacks. Choose Michigan aerial or US aerial manually if a source is blank. Michigan imagery is view-only; it is not downloaded into the project or redistributed. Coverage and image dates vary, and zooming past a source's native resolution adds no detail.
+
+Choose **Terrain** to explore the [USGS 3DEP bare-earth DEM](https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer) using hillshade, elevation relief, slope, aspect, or two-foot contours. Existing stencil positions remain in geographic coordinates. Michigan's QL2 LiDAR collected in 2015–2020 is available via the National Map; the online DEM is a multi-resolution mosaic, not a guarantee of one-meter coverage everywhere. These views are not raw point clouds or survey-grade measurements. Use the [3DEP index](https://index.nationalmap.gov/arcgis/rest/services/3DEPElevationIndex/MapServer) and field measurements to verify local resolution and terrain before installation.
+
+Sources: [Michigan MiSAIL](https://www.michigan.gov/dtmb/services/maps/misail), [USGS 3DEP products](https://www.usgs.gov/3d-elevation-program/about-3dep-products-services), [USGS NAIP imagery](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer).
+
 ## Local use
 
 Download `index.html` and open it in a browser. Local design and research functions do not require a server. Online address search and map imagery require an internet connection.
