@@ -57,6 +57,19 @@ with sync_playwright() as pw:
     fallback=download(p,'[data-export=copy]')
     assert cells(fallback)==cells(layout)
     p.click('#closeExport')
+    p.evaluate("""()=>{
+        project=fresh();
+        for(const id of [1,2]){
+          const s=asFootprint([[-4,-3],[4,-3],[4,3],[-4,3]].map(([x,y])=>[x+id*12,y]),null);
+          project.stencils.push({...s,structureId:id,id:'sample-'+id,name:'S'+id});
+        }
+        sync();
+    }""")
+    p.click('#export')
+    numbered=download(p,'[data-export=hex]')
+    assert {c['value'] for c in numbered['tiles']}=={1,2}
+    check(numbered)
+    p.click('#closeExport')
     p.click('#studioHome')
     p.locator('#stFormats button',has_text='Hex').click()
     for i,level in [(0,'72'),(1,'36'),(2,'132')]:

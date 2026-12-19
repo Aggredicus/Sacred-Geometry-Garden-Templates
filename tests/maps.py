@@ -41,7 +41,7 @@ def serve(route):
     if fail==2 and is_detail(url):
         held.append(route)
         return
-    route.fulfill(body=green,content_type='image/png')
+    route.fulfill(body=green,content_type='image/png',headers={'Access-Control-Allow-Origin':'*'})
 
 def coverage():
     page.wait_for_function("!!baseTiles && !baseTiles.isLoading()")
