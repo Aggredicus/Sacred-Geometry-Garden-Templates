@@ -9,7 +9,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parent
 folder = Path(sys.argv[1])
-target = Path('Living-Geometry-Workshop-1.0.0-rc.1.zip')
+target = Path('Living-Geometry-Workshop-1.0.0-rc.2.zip')
 files = {name:(root/name).read_bytes() for name in ['README.md','LICENSE']}
 app = (root/'index.html').read_text().replace('<body><header>', '<body data-studio-first><header>',1)
 assert '<body data-studio-first>' in app
@@ -29,9 +29,9 @@ for index, file in enumerate(projects,1):
                    f'<a href="art/{stem}.svg">SVG</a> · <a href="art/{stem}.png">PNG</a> · '
                    f'<a href="art/{stem}.json" download>Project</a></figcaption></figure>')
 files['WORKSHOP.html']=(root/'WORKSHOP.html').read_text().replace('<!-- gallery -->','\n'.join(gallery)).encode()
-files['START HERE.txt']="""Living Geometry Workshop 1.0.0-rc.1 | Permaculture Works
+files['START HERE.txt']="""Living Geometry Workshop 1.0.0-rc.2 | Permaculture Works
 Extract all files first. Open index.html in a current desktop Chrome or Edge.
-Choose Garden to work at landscape scale. Use Pattern studio to return.
+Choose Garden to work at landscape scale. Use Export tab to return.
 Open WORKSHOP.html for four guided exercises and the artwork index.
 The art folder contains each example in PNG, SVG and editable Studio JSON.
 Use Open project in Studio for those JSON files. Garden uses its own project format.

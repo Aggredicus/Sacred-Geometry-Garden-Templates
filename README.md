@@ -4,13 +4,13 @@
 
 Two workspaces share 12 sacred motifs and 20 crop-circle interpretations. Download index.html for local use. The packaged workshop opens in Studio and includes a gallery of prepared artwork with four exercises. The public editor remains available with its GPL source.
 
-## Pattern studio
+## Export tab · pattern studio
 
-- Choose an example, browse Sacred or Crops, or search by name, location or year. On phones switch between Library, Edit and Export below the preview.
+- Choose the **Export** tab beside Design and Map to isolate the active stencil, or open the studio directly using the link above. Choose an example, browse Sacred or Crops, or search by name, location or year. On phones switch between Library, Edit and Export below the preview.
 - **Single** isolates the current stencil with a small margin. **Grow** adds hexagonal rings of equal-sized motifs. For Flower and Seed, the individual circles form a single lattice with 1 + 3n(n + 1) circles after n rings.
 - **Tile** produces one edge-matched rectangular repeat. Flower and Seed use the same infinite triangular lattice. With width W and N circles across, the radius is W/N, adjacent rows shift by half a radius and each row pair adds √3 radii of height. Other stencils repeat on straight or staggered centers. Motif size controls their overlap. Choose **3 × 3 proof** to inspect adjacent tiles. The proof has no effect on export dimensions.
 - Set the artboard width in millimetres and adjust ink, paper, accents, line weight and available fills. Check **Transparent background** to omit paper from PNG and SVG. Preview checkerboards never export. The PNG long edge can be 1024, 2400 or 4096 pixels. SVG preserves physical dimensions with a trim clip. DXF is 2D polyline linework in millimetres with positive Y up. Cropped lines stay open. Inspect intersections, paths, scale and bridges before fabrication. No tool paths are included.
-- **Use motif in garden** transfers the base stencil and angle for placement in metres. In Garden choose **Export → Current stencil** to open the preview in Studio without the map, text or hex grid. The garden project remains separate. Save Studio JSON and Garden JSON with their respective controls. Keep the earlier standalone 0.9 editor to reopen its older files.
+- **Use motif in garden** transfers the base stencil and angle for placement in metres. In Garden choose the **Export** tab to open the preview in Studio without the map, text or hex grid. The garden project remains separate. Save Studio JSON and Garden JSON with their respective controls. Keep the earlier standalone 0.9 editor to reopen its older files.
 
 ## Workshop build and tests
 
@@ -25,6 +25,8 @@ The test exercises offline exports and generates 20 matching projects, PNGs and 
 
 
 ## Garden quick start
+
+The demonstration origin is Riverside Park, Grand Rapids. Confirm your own site before producing geographic files. The Garden files menu saves placed layouts and editable projects.
 
 1. Open the live demo in your browser.
 2. Search for a property and choose Street or Satellite map view.

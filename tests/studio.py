@@ -138,8 +138,11 @@ with sync_playwright() as p:
     page.click('#stSend')
     assert page.locator('.template[aria-pressed=true]').get_attribute('data-kind')=='galaxy01'
     page.click('#place')
-    page.click('#export')
-    page.click('#stExportDraft')
+    # An explicit tab is accessible at desktop and phone widths.
+    assert page.locator('#stQuick').inner_text()=='Export'
+    page.click('#stQuick')
+    assert page.locator('#stQuick').get_attribute('aria-pressed')=='true'
+    assert page.is_visible('#studio')
     assert page.is_checked('#stClear') and 'Galaxy' in page.inner_text('#stName')
     assert check_svg(get_file()).find('{*}rect') is None
     for width,height in [(390,810),(740,360),(320,640)]:
@@ -149,6 +152,30 @@ with sync_playwright() as p:
             assert page.eval_on_selector('#studio','el=>el.scrollWidth<=el.clientWidth')
         fmt('PNG')
         assert Image.open(io.BytesIO(get_file())).getextrema()[-1]==(0,255)
+        page.click('#stClose')
+        assert page.is_visible('#stQuick')
+        page.click('#stQuick')
+        assert page.is_visible('#stDownload') and page.is_checked('#stClear')
+        assert page.locator('#studio').get_attribute('data-tab')=='2'
+    # Conceptual projects use the public demo location; explicitly confirmed
+    # customer projects retain their selected site.
+    page.click('#stClose')
+    assert page.evaluate('project.origin.lat===DEMO_SITE.lat && project.origin.lon===DEMO_SITE.lon')
+    page.evaluate('''() => {
+        const p=fresh();p.origin={lat:1,lon:2,confirmed:false,label:'Sample concept'};
+        localStorage.setItem('living-geometry-v1',JSON.stringify(p));
+    }''')
+    page.reload()
+    page.wait_for_function('project.origin.lat===DEMO_SITE.lat')
+    assert page.locator('#siteChip').inner_text().endswith('Riverside Park')
+    assert page.evaluate("JSON.parse(localStorage.getItem('living-geometry-v1')).origin.lon===DEMO_SITE.lon")
+    page.evaluate('''() => {
+        const p=fresh();p.origin={lat:1,lon:2,confirmed:true,label:'Sample site'};
+        localStorage.setItem('living-geometry-v1',JSON.stringify(p));
+    }''')
+    page.reload()
+    page.wait_for_function('project.origin.confirmed && project.origin.lat===1 && project.origin.lon===2')
+    assert page.locator('#siteChip').inner_text()=='Sample site'
     assert not errors,errors
-    print('PASS: 20 examples, 32 stencils in single and tile, flower periodicity and counts, SVG/PNG/DXF, project round trip, garden bridge and phone layouts.')
+    print('PASS: 20 examples, 32 stencils in single and tile, flower periodicity and counts, SVG/PNG/DXF, project round trip, garden bridge, public demo origin migration, confirmed project preservation and phone layouts.')
     b.close()
