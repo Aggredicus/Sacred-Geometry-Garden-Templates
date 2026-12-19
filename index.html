@@ -752,26 +752,160 @@ function imageryPlan(c,selection){
  requests.push(cached('https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer',16));
  return requests;
 }
+// Share identical parent requests. Retain decoded images only in this active
+// layer, never in a project, an artwork export or persistent app storage.
+function rasterPool(){
+ const cache=new Map(),pending=new Map(),failures=new Map();
+ const constrained=navigator.connection?.saveData||navigator.connection?.effectiveType?.includes('2g');
+ const limit=constrained?3:6, capacity=constrained?24:64;
+ let active=0,scheduled=false;
+ function cached(url){
+  const image=cache.get(url);
+  if(image){cache.delete(url);cache.set(url,image)}
+  return image;
+ }
+ function pump(){
+  scheduled=false;
+  for(const job of pending.values()){
+   if(active>=limit)break;
+   // Reserve one slot for a shared overview if all detail requests stall.
+   if(job.image||(!job.preview&&!constrained&&active===limit-1))continue;
+   active++;
+   const image=job.image=new Image();
+   image.decoding='async';
+   job.timer=setTimeout(()=>finish(job,null),6500);
+   image.onerror=()=>finish(job,null);
+   image.onload=()=>finish(job,image.naturalWidth>1&&image.naturalHeight>1?image:null);
+   image.src=job.url;
+  }
+ }
+ function schedule(){if(!scheduled){scheduled=true;queueMicrotask(pump)}}
+ function finish(job,image){
+  if(pending.get(job.url)!==job)return;
+  pending.delete(job.url);
+  if(job.image){
+   active--;clearTimeout(job.timer);
+   job.image.onload=job.image.onerror=null;
+   if(!image)job.image.removeAttribute('src');
+  }
+  if(image){
+   cache.set(job.url,image);
+   if(cache.size>capacity)cache.delete(cache.keys().next().value);
+  }else if(job.listeners.size){
+   failures.set(job.url,Date.now()+9000);
+   if(failures.size>64)failures.delete(failures.keys().next().value);
+  }
+  for(const notify of job.listeners)notify(image);
+  schedule();
+ }
+ function request(url,notify,preview=false){
+  const hit=cached(url);
+  if(hit||failures.get(url)>Date.now()){
+   let cancelled=false;
+   queueMicrotask(()=>{if(!cancelled)notify(hit||null)});
+   return ()=>{cancelled=true};
+  }
+  let job=pending.get(url);
+  if(!job){
+   job={url,preview,listeners:new Set()};
+   pending.set(url,job);schedule();
+  }
+  if(preview&&!job.preview){job.preview=true;schedule()}
+  job.listeners.add(notify);
+  return ()=>{
+   job.listeners.delete(notify);
+   if(!job.listeners.size)finish(job,null);
+  };
+ }
+ return {request,cached,constrained};
+}
+// Each fallback uses the exact geographic sub-rectangle of its ancestor.
+// Preserve the terrain rendering rule across every level.
+function rasterSources(c,selection){
+ const list=[],seen=new Set();
+ for(let delta=0;delta<=Math.min(4,c.z);delta++){
+  const n=2**delta;
+  const parent={x:Math.floor(c.x/n),y:Math.floor(c.y/n),z:c.z-delta};
+  for(const source of imageryPlan(parent,selection)){
+   if(seen.has(source.url))continue;
+   seen.add(source.url);
+   const factor=2**(c.z-source.level);
+   list.push({...source,factor,dx:c.x%factor,dy:c.y%factor});
+  }
+ }
+ return list.sort((a,b)=>b.level-a.level);
+}
 function rasterLayer(selection,terrain){
+ const pool=rasterPool();
+ const maxNativeZoom=terrain||selection==='us'?18:19;
  const Layer=L.GridLayer.extend({
   createTile(c,done){
-   const tile=document.createElement('div');tile.style.overflow='hidden';tile.style.position='absolute';
-   const sources=imageryPlan(c,selection);let index=0,cancelled=false,timer=0,img=null;
-   function stop(){clearTimeout(timer);if(img){img.onload=null;img.onerror=null;img.removeAttribute('src');img.remove();img=null}}
-   tile.cancelRaster=()=>{cancelled=true;stop()};
-   function next(){
-    stop();if(cancelled)return;
-    if(index>=sources.length){done(new Error('Raster sources unavailable'),tile);return}
-    const source=sources[index++];img=document.createElement('img');img.alt='';img.draggable=false;
-    Object.assign(img.style,{position:'absolute',width:256*source.factor+'px',height:256*source.factor+'px',maxWidth:'none',left:-256*source.dx+'px',top:-256*source.dy+'px'});
-    img.onload=()=>{clearTimeout(timer);img.onload=null;img.onerror=null;if(!cancelled)done(null,tile)};
-    img.onerror=next;tile.appendChild(img);timer=setTimeout(next,8000);img.src=source.url;
+   const tile=document.createElement('canvas');
+   tile.width=tile.height=256;tile.style.position='absolute';
+   tile.setAttribute('aria-hidden','true');
+   const ctx=tile.getContext('2d');
+   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+   const sources=rasterSources(c,selection);
+   let cancelled=false,ready=false,quality=-1,index=0;
+   let cancelDetail,cancelPreview,previewTimer,detailTimer;
+   function complete(error){
+    if(ready||cancelled)return;
+    ready=true;done(error,tile);
    }
-   next();return tile;
+   function paint(src,img){
+    if(cancelled||!img||src.level<=quality)return;
+    const w=img.naturalWidth/src.factor,h=img.naturalHeight/src.factor;
+    ctx.drawImage(img,src.dx*w,src.dy*h,w,h,0,0,256,256);
+    quality=src.level;tile.dataset.level=String(quality);
+    complete(null);
+   }
+   function refine(){
+    if(cancelled)return;
+    const src=sources[index++];
+    if(!src||src.level<=quality){
+     if(!ready)complete(new Error('Map imagery unavailable'));
+     return;
+    }
+    cancelDetail=pool.request(src.url,img=>{
+     if(cancelled)return;
+     if(img){
+      paint(src,img);
+      clearTimeout(previewTimer);cancelPreview?.();
+     }else refine();
+    });
+   }
+   tile.cancelRaster=()=>{
+    cancelled=true;clearTimeout(previewTimer);clearTimeout(detailTimer);
+    cancelDetail?.();cancelPreview?.();
+   };
+   // GridLayer registers the tile only after createTile returns.
+   queueMicrotask(()=>{
+    if(cancelled)return;
+    for(const src of sources){
+     const img=pool.cached(src.url);
+     if(img){paint(src,img);break}
+    }
+    if(quality===sources[0].level)return;
+    if(!ready){
+     // One overview can cover up to 16 detailed tiles. Skip the speculative
+     // fetch when images arrive promptly or the connection is constrained.
+     const preview=sources.find(src=>src.level<=sources[0].level-2);
+     if(preview&&!pool.constrained)previewTimer=setTimeout(()=>{
+      if(!ready&&!cancelled)cancelPreview=pool.request(preview.url,img=>paint(preview,img),true);
+     },220);
+    }
+    // Do not spend bandwidth on intermediate zoom levels during a gesture.
+    if(ready)detailTimer=setTimeout(refine,pool.constrained?260:110);
+    else refine();
+   });
+   return tile;
   }
  });
- const layer=new Layer({tileSize:256,maxNativeZoom:terrain?18:19,maxZoom:22,attribution:terrain?'Terrain: <a href="https://www.usgs.gov/3d-elevation-program" target="_blank" rel="noopener noreferrer">USGS 3DEP</a> (variable DEM resolution)':'Imagery: <a href="https://www.michigan.gov/dtmb/services/maps/misail" target="_blank" rel="noopener noreferrer">Michigan MiSAIL (view only)</a> · <a href="https://www.usgs.gov/programs/national-geospatial-program/national-map" target="_blank" rel="noopener noreferrer">USGS</a>, USDA'});
- layer.on('tileunload',e=>e.tile.cancelRaster?.());return layer;
+ const layer=new Layer({tileSize:256,maxNativeZoom,maxZoom:22,keepBuffer:pool.constrained?1:2,
+  updateWhenZooming:false,updateWhenIdle:!!pool.constrained,updateInterval:150,
+  attribution:terrain?'Terrain: <a href="https://www.usgs.gov/3d-elevation-program" target="_blank" rel="noopener noreferrer">USGS 3DEP</a> (variable DEM resolution)':'Imagery: <a href="https://www.michigan.gov/dtmb/services/maps/misail" target="_blank" rel="noopener noreferrer">Michigan MiSAIL (view only)</a> · <a href="https://www.usgs.gov/programs/national-geospatial-program/national-map" target="_blank" rel="noopener noreferrer">USGS</a>, USDA'});
+ layer.on('tileunload',e=>e.tile.cancelRaster?.());
+ return layer;
 }
 function syncBaseButtons(){
  for(const type of ['street','satellite','terrain'])$(type).setAttribute('aria-pressed',String(type===baseMode));
@@ -787,13 +921,13 @@ function setBaseMode(type){if(!['street','satellite','terrain'].includes(type))r
  let notice=false;
  const layer=type==='terrain'?rasterLayer($('terrainSource').value,true):type==='satellite'?rasterLayer($('aerialSource').value,false):L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxNativeZoom:19,maxZoom:22,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
  baseTiles=layer;
- layer.on('tileerror',()=>{if(!notice&&baseTiles===layer&&baseMode===type){notice=true;toast(type==='terrain'?'Terrain unavailable here. Try zooming out or switching to Satellite.':type==='satellite'?'Some aerial tiles unavailable. Try US aerial or zoom out.':'Street tiles unavailable. Try Satellite.');}});
+ layer.on('tileerror',()=>{if(!notice&&baseTiles===layer&&baseMode===type){notice=true;toast(type==='terrain'?'Some terrain tiles are unavailable. Tap Terrain to retry.':type==='satellite'?'Some satellite tiles are unavailable. Tap Satellite to retry.':'Street tiles unavailable. Try Satellite.');}});
  layer.addTo(map);if(layer.bringToBack)layer.bringToBack();
 }
 $('aerialSource').onchange=()=>{if(baseMode==='satellite')setBaseMode('satellite')};
 $('terrainSource').onchange=()=>{if(baseMode==='terrain')setBaseMode('terrain')};
 $('terrain').onclick=()=>setBaseMode('terrain');
-function loadLeaf(){if(leafLoading)return;leafLoading=true;$('map').textContent='Loading online map…';if(!document.getElementById('leafcss')){let css=document.createElement('link');css.id='leafcss';css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';css.integrity='sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';css.crossOrigin='anonymous';document.head.append(css)}function init(){leafLoading=false;if(provider==='google')return;$('map').textContent='';provider='leaf';const initial=pendingLeafView||{lat:project.origin.lat,lon:project.origin.lon,zoom:19};pendingLeafView=null;map=L.map('map',{maxZoom:22,zoomControl:false}).setView([initial.lat,initial.lon],initial.zoom);baseTiles=null;setBaseMode(baseMode);leafLayer=L.geoJSON(null,{interactive:false,style:f=>({color:f.properties.stencil==='preview'?'#be8f3c':palette[f.properties.category],weight:f.properties.hex?0:2,fillOpacity:f.properties.hex?.20:.10})}).addTo(map);map.on('click',e=>mapClick(e.latlng.lat,e.latlng.lng));if(mode==='map')map.invalidateSize();drawMap()}
+function loadLeaf(){if(leafLoading)return;leafLoading=true;$('map').textContent='Loading online map…';if(!document.getElementById('leafcss')){let css=document.createElement('link');css.id='leafcss';css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';css.integrity='sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';css.crossOrigin='anonymous';document.head.append(css)}function init(){leafLoading=false;if(provider==='google')return;$('map').textContent='';provider='leaf';const initial=pendingLeafView||{lat:project.origin.lat,lon:project.origin.lon,zoom:19};pendingLeafView=null;map=L.map('map',{maxZoom:22,zoomControl:false,zoomSnap:0.25,zoomDelta:0.5,wheelPxPerZoomLevel:100,zoomAnimation:true}).setView([initial.lat,initial.lon],initial.zoom);baseTiles=null;setBaseMode(baseMode);leafLayer=L.geoJSON(null,{interactive:false,style:f=>({color:f.properties.stencil==='preview'?'#be8f3c':palette[f.properties.category],weight:f.properties.hex?0:2,fillOpacity:f.properties.hex?.20:.10})}).addTo(map);map.on('click',e=>mapClick(e.latlng.lat,e.latlng.lng));if(mode==='map')map.invalidateSize();drawMap()}
 if(window.L){init();return}let script=document.createElement('script');script.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';script.integrity='sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';script.crossOrigin='anonymous';script.onload=init;script.onerror=()=>{leafLoading=false;$('map').textContent='Map unavailable. Check your connection or use Design offline. ';const retry=document.createElement('button');retry.textContent='Retry map';retry.onclick=loadLeaf;$('map').append(retry);};document.head.append(script)}
 function mapClick(lat,lon){if(eraseMode){if(!project.origin.confirmed)return;let z=map?.getZoom()??19,tolerance=8*156543.03392*Math.cos(lat*RAD)/2**z;eraseAt(...local(lat,lon),Math.max(.01,tolerance));return}if(!project.origin.confirmed){checkpoint();project.origin={lat,lon,confirmed:true};previewHidden=false;draft.x=0;draft.y=0;sync();save();toast('Site origin set. Place your stencil or tap elsewhere.');return}move(...local(lat,lon))}
 function initGoogle(){googlePending=false;googleLoaded=true;if(provider==='leaf'&&map)map.remove();$('map').replaceChildren();provider='google';map=new google.maps.Map($('map'),{center:{lat:project.origin.lat,lng:project.origin.lon},zoom:19,mapTypeId:'satellite',streetViewControl:false,fullscreenControl:false,mapTypeControl:false,clickableIcons:false,tilt:0});googleLayer=new google.maps.Data({map});googleLayer.setStyle(f=>({clickable:false,strokeColor:f.getProperty('stencil')==='preview'?'#d6ac50':palette[f.getProperty('category')],strokeWeight:f.getProperty('hex')?0:2,fillColor:palette[f.getProperty('category')],fillOpacity:f.getProperty('hex')?.24:.12}));map.addListener('click',e=>mapClick(e.latLng.lat(),e.latLng.lng()));setMode('map');setBaseMode('satellite');toast('Google Maps loaded. If imagery is unavailable, check API authorization.')}

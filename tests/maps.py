@@ -23,12 +23,24 @@ def image(color):
     return buf.getvalue()
 green=image((27,144,82))
 requests=[]
+fail=0
+held=[]
+def is_detail(url):
+    if 'exportImage' in url:
+        nums=list(map(float,url.split('bbox=')[1].split('&')[0].split(',')))
+        return nums[2]-nums[0]<200
+    return '/tile/19/' in url or '/tile/18/' in url
+
 def serve(route):
     url=route.request.url
     if 'unpkg.com' in url:
         ext=url.split('.')[-1]
         return route.fulfill(body=assets[ext],content_type='text/css' if ext=='css' else 'application/javascript',headers={'Access-Control-Allow-Origin':'*'})
     requests.append(url)
+    if fail==3 or (fail==1 and is_detail(url)):return route.abort()
+    if fail==2 and is_detail(url):
+        held.append(route)
+        return
     route.fulfill(body=green,content_type='image/png')
 
 def coverage():
@@ -53,11 +65,69 @@ with sync_playwright() as pw:
     page.click('#mapMode')
     page.wait_for_selector('#map.leaflet-container')
     page.add_style_tag(content='.leaflet-control-container,.leaflet-overlay-pane,.overlay,.board-tools{visibility:hidden!important}.board{border-radius:0!important}')
+    # Unique fixture URLs prevent decoded browser images from masking simulated failures.
+    page.evaluate('''() => {
+        const original=imageryPlan;
+        window.fixture=0;
+        imageryPlan=(c,style)=>original(c,style).map(item=>({...item,url:item.url+(item.url.includes('?')?'&':'?')+'fixture='+window.fixture}));
+    }''')
     results={}
     for layer in ['satellite','terrain']:
         page.click('#'+layer)
         results[layer]=coverage()
     print('Viewport covered by successful tiles (%)',results,flush=True)
     assert min(results.values())>99.9
+    for name in ['satellite','terrain']:
+        page.click('#'+name)
+        for zoom in [17,15.25,18.5,20,22,16.75]:
+            page.evaluate('z=>map.setZoom(z,{animate:false})',zoom)
+            assert coverage()>99.9,(name,zoom)
+        page.evaluate('map.panBy([315,-144],{animate:false})')
+        assert coverage()>99.9
+        for w,h in [(828,390),(1320,880),(360,740)]:
+            page.set_viewport_size(dict(width=w,height=h))
+            page.wait_for_timeout(380)
+            assert coverage()>99.9,(name,w,h)
+        page.evaluate('map.setZoom(19,{animate:false})')
+        assert coverage()>99.9
+        page.evaluate('window.fixture++')
+        fail=1
+        requests.clear()
+        page.click('#'+name)
+        assert coverage()>99.9
+        assert len(requests)==len(set(requests)), 'duplicate image requests'
+        assert page.evaluate("Array.from(document.querySelectorAll('#map canvas.leaflet-tile')).every(t=>Number(t.dataset.level)<=17)")
+        print('PASS zoom, pan, resize and unavailable detail',name,len(requests),flush=True)
+        page.evaluate('window.fixture++')
+        fail=2
+        page.click('#'+name)
+        assert coverage()>99.9
+        assert held
+        fail=0
+        while held:held.pop().fulfill(body=green,content_type='image/png')
+        page.wait_for_function("Array.from(document.querySelectorAll('#map canvas.leaflet-tile')).every(t=>Number(t.dataset.level)>=18)")
+        fail=0
+        page.evaluate("map.setZoom(20,{animate:false})")
+        assert coverage()>99.9
+        requests.clear()
+        page.evaluate("map.setZoom(22,{animate:false})")
+        assert coverage()>99.9
+        assert not requests,'overzoom should reuse native tiles'
+    page.evaluate('''() => {
+      for(let i=0;i<5;i++){
+        map.setZoom(15+i,{animate:false});
+        setBaseMode(i%2?'terrain':'satellite');
+      }
+    }''')
+    assert coverage()>99.9
+    page.evaluate('window.fixture++')
+    fail=3
+    page.click('#terrain')
+    page.wait_for_function("!baseTiles.isLoading()")
+    assert page.is_visible('#toast')
+    fail=0
+    page.click('#terrain')
+    assert coverage()>99.9
+    print('PASS full outage, retry, switching, preview, refinement and overzoom')
     assert not errors,errors
     b.close()
