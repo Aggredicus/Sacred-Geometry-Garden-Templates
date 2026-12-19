@@ -9,7 +9,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parent
 folder = Path(sys.argv[1])
-target = Path('Living-Geometry-Workshop-1.0.0-rc.5.zip')
+target = Path('Living-Geometry-Workshop-1.0.0-rc.6.zip')
 files = {name:(root/name).read_bytes() for name in ['README.md','LICENSE']}
 app = (root/'index.html').read_text().replace('<body><header>', '<body data-studio-first><header>',1)
 assert '<body data-studio-first>' in app
@@ -29,7 +29,7 @@ for index, file in enumerate(projects,1):
                    f'<a href="art/{stem}.svg">SVG</a> · <a href="art/{stem}.png">PNG</a> · '
                    f'<a href="art/{stem}.json" download>Project</a></figcaption></figure>')
 files['WORKSHOP.html']=(root/'WORKSHOP.html').read_text().replace('<!-- gallery -->','\n'.join(gallery)).encode()
-files['START HERE.txt']="""Living Geometry Workshop 1.0.0-rc.5 | Permaculture Works
+files['START HERE.txt']="""Living Geometry Workshop 1.0.0-rc.6 | Permaculture Works
 Extract all files first. Open index.html in a current desktop Chrome or Edge.
 Choose Garden to plan a layout. Studio returns to artwork. Export isolates the current garden stencil.
 Open WORKSHOP.html for four guided exercises. Click an artwork to edit it in Studio.
