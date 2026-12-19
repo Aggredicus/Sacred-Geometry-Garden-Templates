@@ -113,6 +113,21 @@ with sync_playwright() as pw:
         page.evaluate("map.setZoom(22,{animate:false})")
         assert coverage()>99.9
         assert not requests,'overzoom should reuse native tiles'
+    # Load an entire four-child footprint and zoom back to its parent with
+    # requests blocked. The center must come from a local four-way mosaic.
+    page.set_viewport_size(dict(width=1366,height=960))
+    page.wait_for_timeout(400)
+    page.click('#satellite')
+    page.evaluate('''() => {
+        const center=map.project(map.getCenter(),17).divideBy(256).floor().add([0.5,0.5]).multiplyBy(256);
+        map.setView(map.unproject(center,17),18,{animate:false});
+    }''')
+    assert coverage()>99.9
+    page.wait_for_timeout(600)
+    fail=3
+    page.evaluate('map.setZoom(17,{animate:false})')
+    page.wait_for_selector('canvas[data-mosaic=true]')
+    fail=0
     page.evaluate('''() => {
       for(let i=0;i<5;i++){
         map.setZoom(15+i,{animate:false});

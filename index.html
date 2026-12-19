@@ -859,6 +859,22 @@ function rasterLayer(selection,terrain){
     quality=src.level;tile.dataset.level=String(quality);
     complete(null);
    }
+   function useChildren(){
+    // A complete 2 × 2 set is already a detailed image of this exact extent.
+    // Downsample it locally on zoom-out without requesting another tile.
+    if(c.z>=maxNativeZoom)return false;
+    const parts=[];
+    for(let y=0;y<2;y++)for(let x=0;x<2;x++){
+     const child={z:c.z+1,x:c.x*2+x,y:c.y*2+y};
+     const img=imageryPlan(child,selection).filter(src=>src.level===child.z)
+       .map(src=>pool.cached(src.url)).find(Boolean);
+     if(!img)return false;
+     parts.push(img);
+    }
+    parts.forEach((img,i)=>ctx.drawImage(img,(i%2)*128,Math.floor(i/2)*128,128,128));
+    quality=c.z;tile.dataset.level=String(quality);tile.dataset.mosaic='true';
+    complete(null);return true;
+   }
    function refine(){
     if(cancelled)return;
     const src=sources[index++];
@@ -881,6 +897,7 @@ function rasterLayer(selection,terrain){
    // GridLayer registers the tile only after createTile returns.
    queueMicrotask(()=>{
     if(cancelled)return;
+    if(!pool.cached(sources[0].url)&&useChildren())return;
     for(const src of sources){
      const img=pool.cached(src.url);
      if(img){paint(src,img);break}
