@@ -99,7 +99,7 @@ body:has(#studio[open]){overflow:hidden}
 #stCards canvas{flex:none}
 #studio .st-export{flex:none}
 #studio .st-edit{flex:1 0 auto}
-@media(min-width:901px) and (max-height:820px){
+@media(min-width:901px) and (max-height:910px){
  .st-edit,.st-export{gap:9px;padding:12px 15px}
  #studio .st-edit input[type=range]{min-height:17px}
  #studio .st-edit button,#studio .st-edit input[type=number]{min-height:33px}
@@ -116,6 +116,11 @@ body:has(#studio[open]){overflow:hidden}
  #studio #stMobile{grid-column:2;grid-row:1}
  .st-library,.st-tools{grid-column:2;grid-row:2}
  #studio .st-tools{display:block}
+}
+@media(min-width:901px) and (max-height:780px){
+ .st-edit,.st-export{padding:10px 14px;gap:7px}
+ #studio #stResWrap{display:flex;align-items:center;gap:10px}
+ #studio #stRes{flex:1;min-height:32px;margin:0}
 }
 </style></head><body><header><div class="brand"><svg class="mark" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="30" cy="30" r="26"/><circle cx="30" cy="30" r="12"/><circle cx="42" cy="30" r="12"/><circle cx="18" cy="30" r="12"/><circle cx="36" cy="19.6" r="12"/><circle cx="24" cy="19.6" r="12"/><circle cx="36" cy="40.4" r="12"/><circle cx="24" cy="40.4" r="12"/></svg><div><div class="eyebrow">Permaculture Works · design studio</div><h1>Living Geometry</h1></div></div><div class="head-actions"><button id="new" class="desktop-new">New</button><button id="open">Open</button><button id="stLaunch">Pattern studio</button><button id="sceneOpen" title="Analyze image and discover a custom stencil">Scene lab</button><button id="export" class="primary">Export</button><input id="file" type="file" accept=".json,application/json" hidden></div></header>
 <div class="workspace"><aside><div class="eyebrow">01 / choose a pattern</div><h2>Geometry library</h2><div class="hint">Choose a stencil, then tap its center on the canvas or map.</div><h3>Crop circles · Wiltshire</h3><div class="hint">20 documented formations · separated planting regions. Garden-scale interpretations, not exact aerial tracings. <a href="https://temporarytemples.co.uk/crop-circles/1996-crop-circles" target="_blank" rel="noopener noreferrer">Archive reference ↗</a></div><input id="cropFilter" type="search" class="wide" placeholder="Find a crop circle, site or year" aria-label="Filter crop circles" style="margin-top:9px"><div id="cropTemplates" class="templates"></div><p class="hint" id="cropEmpty" hidden>No matching crop circles.</p><p class="hint" id="cropReference" hidden><a id="cropSource" target="_blank" rel="noopener noreferrer">Selected formation archive ↗</a></p><h3>Sacred geometry</h3><div id="templates" class="templates"></div><button id="stFromDraft" class="primary">Export current stencil</button><button class="wide" id="sceneOpen2" style="margin-top:8px">Discover a pattern from a scene ↗</button><button class="wide" id="importScene" style="margin-top:5px">Import custom stencil JSON</button><input type="file" id="sceneFile" accept=".json,application/json" hidden><p class="hint">Fit symbolic geometry to a photo or aerial image, then place it here.</p><div class="eyebrow">02 / refine the form</div><div class="field"><label for="size">Overall width (m)</label><input id="sizeR" type="range" min="2" max="100" step="0.5" value="24" aria-label="Width slider"><input id="size" type="number" min="0.5" max="500" step="0.5" value="24"></div><div class="field"><label for="angle">Rotation (°)</label><input id="angleR" type="range" min="0" max="359" value="0" aria-label="Rotation slider"><input id="angle" type="number" min="0" max="359" value="0"></div><div class="field"><label for="category">Garden use</label><select id="category"><option value="plant">Planting beds</option><option value="path">Paths</option><option value="water">Water features</option><option value="structure">Structures</option></select></div><div class="field"><label for="name">Label</label><input id="name" maxlength="80" placeholder="Optional name" style="width:155px"></div><button id="place" class="primary wide">Place stencil +</button><div class="hint" id="editHint" style="margin-top:6px">Preview is not saved until placed.</div><div class="rule"></div><div class="eyebrow">03 / precision layer</div><div class="field"><label><input id="grid" type="checkbox" checked> Show hex grid</label><label><input id="snap" type="checkbox"> Snap center</label></div><div class="field"><label for="cell">Hex radius (m)</label><input id="cell" type="number" min="0.25" max="25" step="0.25" value="1"></div><div class="field"><label for="hexMode">Cell conversion</label><select id="hexMode"><option value="outline">Trace outlines</option><option value="fill">Fill interiors</option></select></div><div class="field"><label><input id="hexShow" type="checkbox" checked> Preview matching cells</label></div><div class="hint">Hex exports use pointy-top axial coordinates. Radius is center to corner.</div><div class="rule"></div><div class="row" style="justify-content:space-between"><h2 style="margin:0">Placed designs</h2><button id="undo" disabled>Undo</button><button id="redo" disabled>Redo</button></div><div id="layers" style="margin-top:8px"></div><div class="rule"></div><details id="location"><summary>Site location & map connection</summary><div class="hint">Set the project origin. Moving it relocates the entire design. The initial coordinates are only a demo in Grand Rapids.</div><div class="coord"><label>Latitude<input id="lat" type="number" step="any" min="-85" max="85" value="42.9634"></label><label>Longitude<input id="lon" type="number" step="any" min="-180" max="180" value="-85.6681"></label></div><button id="origin" class="wide" style="margin-top:7px">Set / confirm site origin</button><div class="maplinks"><a id="gmLink" href="https://maps.google.com" target="_blank" rel="noopener noreferrer">Find in Google Maps ↗</a><a href="https://developers.google.com/maps/documentation/javascript/get-api-key" target="_blank" rel="noopener noreferrer">Google API key ↗</a></div><div class="field"><label for="key">Maps API key</label><input id="key" type="password" autocomplete="off" placeholder="Optional" style="width:150px"></div><button id="google" class="wide">Connect Google Maps</button><small>Street, aerial and USGS 3DEP terrain are available without a key (internet required). Auto aerial prioritizes Michigan MiSAIL near Grand Rapids (roughly 120 miles); USGS/USDA imagery provides fallback. Michigan imagery is view only. Terrain is a bare-earth DEM visualization; native resolution varies and contour intervals do not guarantee survey accuracy. Google Maps is optional. Key stays in this tab, not in project files. Google Maps may require an HTTPS or localhost origin and a billing-enabled project.</small></details><button id="newMobile" class="wide" style="margin-top:12px">New project</button><p class="hint">Concept planning only. Verify site boundaries, utilities, slope and planting requirements before installation.</p></aside>
@@ -158,9 +163,10 @@ body:has(#studio[open]){overflow:hidden}
         <div class="st-pair st-colors">
           <label><input type="color" id="stInk">Ink</label><label><input type="color" id="stGround">Paper</label>
         </div>
-        <label id="stWeightWrap">Line weight <output id="stWeightVal"></output><input type="range" id="stWeight" min="0.05" max="1.5" step="0.05"></label>
+        <label id="stWeightWrap">Line weight <output id="stWeightVal"></output><input type="range" id="stWeight" min="0.05" max="1.5" step="0.01"></label>
         <label class="st-check" id="stSolidWrap"><input type="checkbox" id="stSolid"> Solid shapes</label>
-        <label class="st-check" id="stJewelWrap"><input type="checkbox" id="stJewel"> Accent rings <input type="color" aria-label="Accent color" id="stAccent"></label>
+        <label class="st-check" id="stPetalWrap"><input type="checkbox" id="stPetals"> Inlaid petals</label>
+        <label class="st-check" id="stJewelWrap"><input type="checkbox" id="stJewel"> Center rings <input type="color" aria-label="Accent color" id="stAccent"></label>
         <button id="stSend">Use motif in garden</button>
       </div>
       <div class="st-export">
@@ -174,7 +180,7 @@ body:has(#studio[open]){overflow:hidden}
     </section>
   </div>
 </dialog>
-<dialog id="exports"><h2>Share your garden</h2><div class="hint">Only placed stencils are exported. Save a project to edit the original geometry later.</div><div class="dialog-actions"><button id="stExportDraft">Current stencil · transparent PNG, SVG or DXF</button><button data-export="project">Project JSON · editable geometry</button><button data-export="kml">Google Earth KML · stencil polygons</button><button data-export="hexkml">Google Earth KML · hex cells</button><button data-export="geojson">GeoJSON · stencil polygons</button><button data-export="hex">Hex editor JSON · compatible map</button><button data-export="copy">Copy hex stencil · paste into existing map</button><button data-export="svg">SVG · scalable vector drawing</button></div><p class="notice">Google Earth and GeoJSON require a confirmed site origin. Hex exports are a cell approximation, not a lossless transfer of circles. Overlapping polygons remain separate.</p><button id="closeExport" class="wide">Close</button></dialog><div id="toast" role="status" aria-live="polite"></div>
+<dialog id="exports"><h2>Share your garden</h2><div class="hint">Export the preview on its own, or save the placed garden layout below.</div><div class="dialog-actions"><button id="stExportDraft">Current stencil · transparent PNG, SVG or DXF</button><button data-export="project">Project JSON · editable geometry</button><button data-export="kml">Google Earth KML · stencil polygons</button><button data-export="hexkml">Google Earth KML · hex cells</button><button data-export="geojson">GeoJSON · stencil polygons</button><button data-export="hex">Hex editor JSON · compatible map</button><button data-export="copy">Copy hex stencil · paste into existing map</button><button data-export="svg">SVG · scalable vector drawing</button></div><p class="notice">Google Earth and GeoJSON require a confirmed site origin. Hex exports are a cell approximation, not a lossless transfer of circles. Overlapping polygons remain separate.</p><button id="closeExport" class="wide">Close</button></dialog><div id="toast" role="status" aria-live="polite"></div>
 <section id="sceneLab" hidden aria-label="Geometric Archaeology research workspace"><div class="lab-bar"><strong>Scene geometry · Research lab</strong><button id="sceneClose">← Garden editor</button></div><iframe id="sceneFrame" title="Geometric Archaeology"></iframe></section><script>
 'use strict';
 const $=id=>document.getElementById(id), TAU=2*Math.PI, SQ=Math.sqrt(3), RAD=Math.PI/180, EARTH=6371008.8, palette={plant:'#517e51',path:'#b38545',water:'#3c8799',structure:'#8b6e90'}, clamp=(n,a,b)=>Math.min(b,Math.max(a,n)), finite=n=>typeof n==='number'&&Number.isFinite(n), clone=x=>JSON.parse(JSON.stringify(x));
@@ -397,9 +403,9 @@ const pick = (n) => {
   return {ink,ground,accent};
 };
 const base = {kind:'flower', mode:'tile',width:180,turn:0,rows:3,count:6,pitch:88,
-  lattice:'drop',weight:.42,solid:false,jewel:true,clear:false,res:2400,...pick(0)};
+  lattice:'drop',weight:.4,petals:false,solid:false,jewel:true,clear:false,res:2400,...pick(0)};
 const examples = [
-  ['Night bloom','flower','tile',0,{count:6,rows:3,jewel:true}],
+  ['Night bloom','flower','tile',0,{count:6,rows:3,petals:true,accent:'#278585'}],
   ['Porcelain lace','flower','grow',1,{count:4,weight:.55}],
   ['Solar wind','galaxy01','single',3,{solid:true}],
   ['Lotus silk','rosette','tile',2,{count:4,rows:2,pitch:115,weight:.5}],
@@ -414,7 +420,11 @@ const examples = [
   ['Star of wonder','east05','single',4,{solid:true}],
   ['Ninefold','cherhill99','single',3,{solid:true}],
   ['Honeycomb','fruit','tile',2,{count:4,rows:2,pitch:100,weight:.55}],
-  ['Winter light','silbury97','single',0,{solid:true}]
+  ['Winter light','silbury97','single',0,{solid:true}],
+  ['Brass inlay','flower','grow',0,{count:3,petals:true,accent:'#c99747'}],
+  ['Iris cloth','flower','tile',3,{count:5,rows:3,petals:true,accent:'#a7546e'}],
+  ['Teal filigree','seed','tile',2,{count:9,rows:4,jewel:true}],
+  ['Temple star','bishops97','single',2,{solid:true}]
 ].map(([name,kind,mode,p,opts])=>({name,state:{...base,kind,mode,jewel:false,...pick(p),...opts}}));
 const designs = templates.map(([kind,name])=>({name,state:{...base,kind,mode:'single',
   ...pick(cropIds.has(kind)?0:2),solid:cropIds.has(kind),jewel:false}}));
@@ -433,8 +443,20 @@ function build(a) {
     if(cost>650000)throw Error('Reduce the repeat count or choose a simpler stencil.');
     shapes.push(shape);
   }
+  // Each lattice edge has one owner. Inset the two 60-degree arcs so
+  // coloring a petal leaves a clean gap along the original construction.
+  function petal(x,y,r,angle) {
+    const points=[];
+    for(const side of [-1,1])for(let i=-12;i<=12;i++){
+      const t=side*i*Math.PI/72;
+      const [u,v]=rot([.5+.82*Math.sin(t),side*.82*(Math.cos(t)-SQ/2)],angle);
+      points.push([x+r*u,y+r*v]);
+    }
+    add({points,inlay:true});
+  }
   function bloom(x,y,r) {
     add({x,y,r});
+    if(a.petals&&tile)for(let j=0;j<3;j++)petal(x,y,r,j*Math.PI/3);
     if(a.jewel)add({x,y,r:r*.22,accent:true});
   }
   if(field&&tile) {
@@ -450,6 +472,7 @@ function build(a) {
     const raw = a.kind==='custom'?a.rings:geomCache[a.kind];
     const rings=raw.map(r=>r.map(p=>rot(p,a.turn*RAD)));
     const [l,t,u,b]=bounds(rings), unit=Math.max(u-l,b-t);
+    if(!(unit>0))throw Error('Empty stencil.');
     function stamp(x,y,scale) {
       for(const ring of rings)add({points:ring.map(([px,py])=>[x+(px-(l+u)/2)*scale,y+(py-(t+b)/2)*scale])});
     }
@@ -466,7 +489,13 @@ function build(a) {
       for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){
         if(Math.abs(i+j)>n)continue;
         const [x,y]=rot([i+j/2,j*SQ/2],a.turn*RAD);
-        if(field)bloom(x,y,1);
+        if(field){
+          bloom(x,y,1);
+          if(a.petals)for(const [di,dj] of [[1,0],[0,1],[-1,1]]){
+            if(Math.max(Math.abs(i+di),Math.abs(j+dj),Math.abs(i+j+di+dj))<=n)
+              petal(x,y,1,a.turn*RAD+Math.atan2(dj*SQ/2,di+dj/2));
+          }
+        }
         else stamp(x,y,(growing?a.pitch/100:1)/unit);
       }
       // Fit the complete outer stroke. The requested width is the artboard.
@@ -494,18 +523,18 @@ function paint(c,art,n=1) {
     ctx.save();
     ctx.setTransform(sx,0,0,sy,col*w*sx,row*h*sy);
     ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();
-    for(const accent of [false,true]){
+    for(const accent of [false,true,2]){
       ctx.fillStyle=ctx.strokeStyle=accent?a.accent:a.ink;
       ctx.beginPath();
       for(const o of shapes){
-        if(!!o.accent!==accent)continue;
+        if((o.inlay?2:!!o.accent)!==accent)continue;
         if(o.points){
           ctx.moveTo(...o.points[0]);
           for(let i=1;i<o.points.length;i++)ctx.lineTo(...o.points[i]);
           ctx.closePath();
         } else {ctx.moveTo(o.x+o.r,o.y);ctx.arc(o.x,o.y,o.r,0,TAU)}
       }
-      if(a.solid)ctx.fill();else ctx.stroke();
+      if(a.solid||accent===2)ctx.fill();else ctx.stroke();
     }
     ctx.restore();
   }
@@ -515,11 +544,11 @@ function vector({w,h,shapes,a}) {
   const lines=['<svg xmlns="http://www.w3.org/2000/svg" width="'+round(w)+'mm" height="'+round(h)+'mm" viewBox="0 0 '+round(w)+' '+round(h)+'" overflow="hidden">'];
   if(!a.clear)lines.push('<rect '+dim+' fill="'+a.ground+'"/>');
   lines.push('<defs><clipPath id="trim"><rect '+dim+'/></clipPath></defs><g clip-path="url(#trim)" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+a.weight+'">');
-  for(const accent of [false,true]){
+  for(const accent of [false,true,2]){
     const ink=accent?a.accent:a.ink;
-    const group=shapes.filter(o=>!!o.accent===accent);
+    const group=shapes.filter(o=>(o.inlay?2:!!o.accent)===accent);
     if(!group.length)continue;
-    lines.push('<g '+(a.solid?'fill="'+ink+'"':'fill="none" stroke="'+ink+'"')+'>');
+    lines.push('<g '+((a.solid||accent===2)?'fill="'+ink+'"':'fill="none" stroke="'+ink+'"')+'>');
     for(const o of group)lines.push(o.points?'<path d="M'+o.points.map(p=>p.map(round).join(',')).join('L')+'Z"/>':
       '<circle cx="'+round(o.x)+'" cy="'+round(o.y)+'" r="'+round(o.r)+'"/>');
     lines.push('</g>');
@@ -645,20 +674,20 @@ function update(skip=''){
   const tile=s.mode==='tile', grow=s.mode==='grow', field=flower(s)&&(tile||grow);
   if(!tile)proof=false;
   if(!cropIds.has(s.kind))s.solid=false;
-  if(s.solid)s.weight=selected.state.weight;
+  
   ui('Name').textContent=label(s.kind);
   tabs('Modes',['single','grow','tile'].indexOf(s.mode));
   tabs('Formats',['PNG','SVG','DXF'].indexOf(format));
-  ui('Count').max=tile?12:flower(s)?12:5;
+  ui('Count').max=tile||!grow||flower(s)?12:5;
   s.count=Math.min(+ui('Count').max,s.count);
-  for(const key of ['width','turn','rows','count','weight','pitch','lattice','ink','ground','res','accent','clear','jewel','solid']){
+  for(const key of ['width','turn','rows','count','weight','pitch','lattice','ink','ground','res','accent','clear','jewel','petals','solid']){
     if(key===skip)continue;
     const el=ui(key[0].toUpperCase()+key.slice(1));
     if(el.type==='checkbox')el.checked=s[key];else el.value=s[key];
   }
   ui('Proof').hidden=!tile;ui('Proof').setAttribute('aria-pressed',String(proof));
   ui('RowsWrap').hidden=!tile;
-  ui('TurnWrap').hidden=tile;
+  ui('TurnWrap').hidden=tile&&field;
   ui('CountWrap').hidden=!tile&&!grow;
   ui('CountName').textContent=grow?'Rings':field?'Circles across':'Columns';
   ui('CountVal').textContent=s.count;
@@ -669,7 +698,8 @@ function update(skip=''){
   ui('WeightWrap').hidden=s.solid;
   ui('SolidWrap').hidden=!cropIds.has(s.kind);
   ui('JewelWrap').hidden=!field;
-  ui('Accent').hidden=!s.jewel;
+  ui('PetalWrap').hidden=!field;
+  ui('Accent').hidden=!s.jewel&&!s.petals;
   ui('Ground').disabled=s.clear;
   ui('ResWrap').hidden=format!=='PNG';
   ui('Clear').parentNode.hidden=format==='DXF';
@@ -700,7 +730,7 @@ onTab('Modes',i=>{
   const mode=['single','grow','tile'][i];
   if(mode===s.mode)return;
   const dense=cropIds.has(s.kind)||s.kind==='custom';
-  s={...s,mode,count:i===1?(flower(s)?3:dense?1:2):dense?3:6,rows:dense?2:3};
+  s={...s,mode,turn:mode==='tile'&&flower(s)?0:s.turn,count:i===1?(flower(s)?3:dense?1:2):dense?3:6,rows:dense?2:3};
   update();
 });
 onTab('Formats',(_,f)=>{format=f;update()});
@@ -726,7 +756,7 @@ function checked(obj){
   if(!Object.hasOwn(geomCache,v.kind)&&!(v.kind==='custom'&&validScene(v)))reject();
   if(!['single','grow','tile'].includes(v.mode)||!['grid','drop'].includes(v.lattice)||![1024,2400,4096].includes(v.res))reject();
   for(const key of ['ink','ground','accent'])if(typeof v[key]!=='string'||!/^#[0-9a-f]{6}$/i.test(v[key]))reject();
-  for(const key of ['solid','jewel','clear'])if(typeof v[key]!=='boolean')reject();
+  for(const key of ['solid','jewel','petals','clear'])if(typeof v[key]!=='boolean')reject();
   for(const [key,[l,h]] of Object.entries(limits)){
     if(!finite(v[key])||v[key]<l||v[key]>h||(['count','rows','pitch','turn'].includes(key)&&!Number.isInteger(v[key])))reject();
   }
@@ -773,6 +803,6 @@ ui('ExportDraft').onclick=()=>{$('exports').close();openStudio(true)};
 studio.querySelector('.st-logo').append(document.querySelector('.brand svg').cloneNode(true));
 new ResizeObserver(preview).observe(ui('Stage'));
 window.addEventListener('hashchange',()=>{if(location.hash==='#studio')openStudio()});
-if(location.hash==='#studio'||document.body.hasAttribute('data-studio-first'))openStudio();
+if(location.hash==='#studio'||(location.hash!=='#garden'&&document.body.hasAttribute('data-studio-first')))openStudio();
 })();
 </script></body></html>
