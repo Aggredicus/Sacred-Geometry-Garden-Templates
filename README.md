@@ -7,6 +7,7 @@ Two workspaces share 12 sacred motifs and 20 crop-circle interpretations. Downlo
 ## Export tab · pattern studio
 
 - Choose the **Export** tab beside Design and Map to isolate the active stencil, or open the studio directly using the link above. Choose an example, browse Sacred or Crops, or search by name, location or year. On phones switch between Library, Edit and Export below the preview.
+- Expand the artwork to inspect details. Pinch or use the zoom buttons, then drag to pan. Tap the percentage to fit. Undo and redo work within the current session. Save an editable project to keep your work.
 - **Single** isolates the current stencil with a small margin. **Grow** adds hexagonal rings of equal-sized motifs. For Flower and Seed, the individual circles form a single lattice with 1 + 3n(n + 1) circles after n rings.
 - **Tile** produces one edge-matched rectangular repeat. Flower and Seed use the same infinite triangular lattice. With width W and N circles across, the radius is W/N, adjacent rows shift by half a radius and each row pair adds √3 radii of height. Other stencils repeat on straight or staggered centers. Motif size controls their overlap. Choose **3 × 3 proof** to inspect adjacent tiles. The proof has no effect on export dimensions.
 - Set the artboard width in millimetres and adjust ink, paper, accents, line weight and available fills. Check **Transparent background** to omit paper from PNG and SVG. Preview checkerboards never export. The PNG long edge can be 1024, 2400 or 4096 pixels. SVG preserves physical dimensions with a trim clip. DXF is 2D polyline linework in millimetres with positive Y up. Cropped lines stay open. Inspect intersections, paths, scale and bridges before fabrication. No tool paths are included.
@@ -21,16 +22,16 @@ ART_PACK="$PWD/art" python /path/to/repo/tests/studio.py
 python /path/to/repo/package.py "$PWD/art"
 ```
 
-The test exercises offline exports and generates 20 matching projects, PNGs and SVGs. The package script adds the rendered workshop gallery and checksums. The HTML workshop template needs the generated art folder. Do not commit generated archives or artwork. Studio integration and workshop material added by Permaculture Works, December 2026. GNU GPL version 3, see LICENSE.
+For the responsive workflow checks, also run tests/workflows.py with the same Chromium setting. The Studio test exercises offline exports and generates 20 matching projects, PNGs and SVGs. The package script adds the rendered workshop gallery and checksums. The HTML workshop template needs the generated art folder. Do not commit generated archives or artwork. Studio integration and workshop material added by Permaculture Works, December 2026. GNU GPL version 3, see LICENSE.
 
 
 ## Garden quick start
 
-The demonstration origin is Riverside Park, Grand Rapids. Confirm your own site before producing geographic files. The Garden files menu saves placed layouts and editable projects.
+The demonstration origin is Riverside Park, Grand Rapids. Confirm your own site before producing geographic files. The **Garden Files** menu (**Files** on phones) saves layouts and editable projects. Choose **Studio** to return to your artwork or **Export** to isolate a garden stencil.
 
 1. Open the live demo in your browser.
-2. Search for a property and choose Street or Satellite map view.
-3. Select a sacred geometry stencil, adjust its size and orientation, and place it on the landscape.
+2. Choose **Map** to search for a property and select Street, Satellite or Terrain. The **Site** panel also accepts coordinates.
+3. Pick a stencil in **Library**, set width and rotation in **Adjust**, then tap its center and choose **Place stencil**. To edit it later, choose it in **Layers**. Pinch to zoom on the canvas. The matching hex cells overlay is optional under **Adjust**.
 4. Open Scene Lab to analyze an image, explore fitted geometric constructions, and transfer a custom pattern into the landscape editor.
 5. Export your design as KML, GeoJSON, SVG, or hex-editor JSON.
 

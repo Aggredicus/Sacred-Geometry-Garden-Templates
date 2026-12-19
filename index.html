@@ -1318,7 +1318,7 @@ ui('Close').onclick=()=>studio.close();
 studio.onclose=()=>{
   expand(false);
   ui('Quick').setAttribute('aria-pressed','false');
-  if(['#studio','#export'].includes(location.hash))try{window.history.replaceState(null,'',location.href.split('#')[0])}catch{}
+  if(['#studio','#export'].includes(location.hash)||location.hash.startsWith('#example-'))try{window.history.replaceState(null,'',location.href.split('#')[0])}catch{}
   requestAnimationFrame(resize);
 };
 ui('Send').onclick=()=>{
@@ -1333,7 +1333,20 @@ ui('FromDraft').onclick=()=>openStudio(true);
 ui('ExportDraft').onclick=()=>{$('exports').close();openStudio(true)};
 studio.querySelector('.st-logo').append(document.querySelector('.brand svg').cloneNode(true));
 new ResizeObserver(preview).observe(ui('Stage'));
-window.addEventListener('hashchange',()=>{if(location.hash==='#studio')openStudio();else if(location.hash==='#export')openStudio(true)});
-if(location.hash==='#export')openStudio(true);else if(location.hash==='#studio'||(location.hash!=='#garden'&&document.body.hasAttribute('data-studio-first')))openStudio();
+function openExample(){
+  const match=location.hash.match(/^#example-(\d+)$/);
+  const example=match&&examples[Number(match[1])-1];
+  if(!example)return false;
+  filter=0;ui('Search').value='';library();
+  select(example);openStudio();
+  const card=ui('Cards').querySelector('[aria-pressed=true]');
+  card?.scrollIntoView({block:'nearest'});
+  return true;
+}
+window.addEventListener('hashchange',()=>{if(location.hash==='#studio')openStudio();else if(location.hash==='#export')openStudio(true);else openExample()});
+if(!openExample()){
+  if(location.hash==='#export')openStudio(true);
+  else if(location.hash==='#studio'||(location.hash!=='#garden'&&document.body.hasAttribute('data-studio-first')))openStudio();
+}
 })();
 </script></body></html>
