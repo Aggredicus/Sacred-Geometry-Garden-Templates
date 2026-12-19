@@ -986,7 +986,9 @@ function traceContours(grid,interval,scale,viewport){
   low=Math.min(low,min);high=Math.max(high,max);variation+=max-min;
  }
  if(!Number.isFinite(low))throw Error('No terrain');
- const stride=Math.max(1,Math.ceil(variation*5/(width*height*step*interval)),Math.ceil((high-low)/(600*interval)));
+ const needed=Math.max(1,variation*5/(width*height*step*interval),(high-low)/(600*interval));
+ const decade=10**Math.floor(Math.log10(needed));
+ const stride=[1,2,5,10].find(n=>n*decade>=needed)*decade;
  const spacing=interval*stride,paths=[new Path2D(),new Path2D()];
  let visible=false;
  for(let y=0;y<height-1;y++)for(let x=0,i=y*width;x<width-1;x++,i++){
@@ -1039,13 +1041,15 @@ function contourLayer(){
  async function update(){
   const {z,size,center,bounds}=frame();
   if(!size.x||!size.y)return;
+  let covered=false;
   if(grid){
    const scale=2**(z-grid.z);
    const area=L.bounds(grid.origin.multiplyBy(scale),grid.end.multiplyBy(scale));
-   if(area.contains(bounds)&&scale<2&&scale>.65){draw();return}
+   covered=area.contains(bounds);
+   if(covered&&scale<2&&scale>.65){draw();return}
   }
   const controller=request=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),12000);
+  const timeout=setTimeout(()=>controller.abort(),20000);
   status.textContent='Loading elevations…';
   try{
    const world=256*2**z,metres=40075016.68557849/world;
@@ -1063,10 +1067,15 @@ function contourLayer(){
    if(!response.ok)throw Error('Elevation service unavailable');
    const values=decodeHeights(await response.arrayBuffer(),width*height);
    if(request!==controller)return;
+   covered=false;
    grid={z,origin,end,width,height,pitch,values,bounds:L.latLngBounds(host.unproject(origin,z),host.unproject(end,z))};
    draw();
   }catch(error){
    if(request!==controller)return;
+   if(covered&&overlay){
+    status.textContent='Earlier detail · tap Terrain to retry';
+    return;
+   }
    grid=null;layer.clearLayers();overlay=null;
    status.textContent='No elevation data · tap Terrain to retry';
   }finally{clearTimeout(timeout);if(request===controller)request=null}
@@ -1086,7 +1095,7 @@ function contourLayer(){
 }
 const feetField=$('contourFeet');
 function applyContourFeet(){
- if(!feetField.checkValidity())return;
+ if(!feetField.checkValidity()||feetField.valueAsNumber===contourFeet)return;
  contourFeet=feetField.valueAsNumber;
  baseTiles?.retrace?.();
 }
