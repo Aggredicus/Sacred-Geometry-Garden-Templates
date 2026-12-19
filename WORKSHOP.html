@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Living Geometry · Workshop</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f6f0;color:#173635;font:16px/1.55 system-ui;margin:0}
+main{margin:auto;max-width:1050px;padding:clamp(16px,4vw,58px)}
+h1,h2,h3{font-family:Georgia,serif;font-weight:400;line-height:1.05}h1{font-size:clamp(35px,6vw,72px);margin:16px 0}
+h2{font-size:32px;margin:40px 0 16px}h3{font-size:24px;margin:8px 0 12px}
+p{max-width:74ch}a{color:#11635b;text-underline-offset:4px}nav{display:flex;gap:12px;flex-wrap:wrap}
+nav a{border-radius:7px;background:#135751;color:white;padding:10px 16px;text-decoration:none}
+section{border-top:1px solid #c7d6cb;padding:22px 0;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center;gap:30px;break-inside:avoid}
+figure{margin:0}img{display:block;width:100%;max-height:300px;object-fit:contain}
+#tiled{aspect-ratio:1.155;background:url(art/01-night-bloom.png) repeat center / 50% 50%}
+#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:18px}
+#gallery img{height:142px;background:#e9ede7;object-fit:contain;margin-bottom:6px}
+#gallery figure{font-size:14px;break-inside:avoid}
+@media(max-width:620px){section{grid-template-columns:1fr;gap:15px}#gallery{grid-template-columns:1fr 1fr}}
+@media print{nav{display:none}*{print-color-adjust:exact}body{background:white;font-size:11pt}main{padding:0}}
+</style>
+<main>
+<small>PERMACULTURE WORKS &nbsp; / &nbsp; LIVING GEOMETRY</small>
+<h1>The pattern workshop</h1>
+<p>Start with an existing design or create a new one. Each project in the <b>art</b> folder has three matching files. Use the PNG as an image, the SVG for scalable artwork, and the JSON to continue editing in Studio.</p>
+<nav><a href="index.html#studio">Open Studio</a><a href="index.html#garden">Open Garden</a><a href="#gallery">Browse artwork</a></nav>
+<h2>Make your first repeat</h2>
+<section><div id="tiled" role="img" aria-label="Four copies of Night bloom meeting edge to edge"></div><div>
+<h3>Night bloom · wrapping paper</h3>
+<p>Select <b>Night bloom</b> and turn on <b>3 × 3 proof</b>. Follow a gold arc across an edge. On a phone use <b>Edit</b> for the controls. Set Width to 180 mm, Circles across to 6 and Row pairs to 3. Every circle has a radius of 30 mm. Change the number across to 9 for a finer weave.</p>
+<p>Turn off Inlaid petals for linework. Choose <b>Export</b> on a phone, then PNG or SVG. Download one tile and repeat it without gaps at its original aspect ratio. The illustration uses four copies of the included PNG.</p>
+</div></section>
+<section><img src="art/02-porcelain-lace.svg" alt="Blue four-ring flower"><div>
+<h3>Porcelain lace · a round print</h3>
+<p>Choose <b>Porcelain lace</b> and move Rings from 2 to 4. The flower grows from 19 to 61 equal circles. Width controls the page, including a small margin. Set Width to 120 mm and download SVG. Print at actual size and measure the page width before making a stencil.</p>
+<p>For a transparent overlay, check <b>Transparent background</b>. The checkerboard is only a preview. When printing a pale design on white paper, choose darker ink.</p>
+</div></section>
+<section><img src="art/03-solar-wind.svg" alt="Spiral of dots"><div>
+<h3>Milk Hill Galaxy · a garden stencil</h3>
+<p>Choose <b>Solar wind</b> and switch Solid shapes off to see the outlines. Choose <b>Use motif in garden</b>. Set the garden width in metres, tap a center on the canvas, then Place. This transfers the base stencil and angle. Print colors, repeated copies and the millimetre page stay in Studio.</p>
+<p>To go back, select a garden template or an existing layer, then choose <b>Export → Current stencil</b>. The transparent artwork excludes your map, location, labels and grid. Crop-circle designs interpret recorded formations and simplify their details.</p>
+</div></section>
+<section><img src="art/05-star-quilt.svg" alt="Interlocking triangles"><div>
+<h3>Star quilt · a CAD drawing</h3>
+<p>Open <b>Star quilt</b>. Compare straight and staggered repeats. Change the motif size until the spacing fits your project. Save a project before downloading DXF. Open it in a CAD editor in millimetres, with positive Y up.</p>
+<p>DXF exports 2D outlines, including open polylines at trimmed edges. Inspect scale, overlapping paths, loose islands, bridges, material thickness and kerf before cutting. These drawings do not specify machine movements.</p>
+</div></section>
+<h2>Artwork and editable projects</h2>
+<p>Choose <b>Open project</b> in Studio and select the matching JSON. Use Garden's own Open and Export controls for garden project files. Keep backups of both kinds.</p>
+<div id="gallery"><!-- gallery --></div>
+<h2>Working offline</h2>
+<p>Extract the whole ZIP and open <b>index.html</b> in a current desktop Chrome or Edge browser. Allow downloads. Local design and export work offline. Search, online maps, terrain and archive links use external services. Verify real distances on site.</p>
+<p>If a design is too dense, reduce the repeat count. A smaller PNG can help on phones. Use SVG for large graphics. PNG dimensions are specified in pixels. Use SVG when printed size matters.</p>
+<p>Permaculture Works · GNU GPL v3 · <a href="LICENSE">License</a> · <a href="README.md">Sources and credits</a></p>
+</main></html>

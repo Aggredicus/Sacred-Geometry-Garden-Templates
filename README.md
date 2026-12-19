@@ -1,12 +1,30 @@
-# Living Geometry — Sacred Geometry Garden Templates
+# Living Geometry — Sacred Geometry Studio & Garden Templates
 
-**[Launch the live demo](https://aggredicus.github.io/Sacred-Geometry-Garden-Templates/)**
+**[Open the pattern studio](https://aggredicus.github.io/Sacred-Geometry-Garden-Templates/#studio)** · **[Open the garden](https://aggredicus.github.io/Sacred-Geometry-Garden-Templates/)**
 
-A mobile-friendly, single-file sacred geometry landscape design tool with an integrated Scene Lab for geometric research and symbolic construction.
+Two workspaces share 12 sacred motifs and 20 crop-circle interpretations. Download index.html for local use. The packaged workshop opens in Studio and includes a gallery of prepared artwork with four exercises. The public editor remains available with its GPL source.
 
-Mobile-friendly and offline-capable for local design and research.
+## Pattern studio
 
-## Quick start
+- Choose an example, browse Sacred or Crops, or search by name, location or year. On phones switch between Library, Edit and Export below the preview.
+- **Single** isolates the current stencil with a small margin. **Grow** adds hexagonal rings of equal-sized motifs. For Flower and Seed, the individual circles form a single lattice with 1 + 3n(n + 1) circles after n rings.
+- **Tile** produces one edge-matched rectangular repeat. Flower and Seed use the same infinite triangular lattice. With width W and N circles across, the radius is W/N, adjacent rows shift by half a radius and each row pair adds √3 radii of height. Other stencils repeat on straight or staggered centers. Motif size controls their overlap. Choose **3 × 3 proof** to inspect adjacent tiles. The proof has no effect on export dimensions.
+- Set the artboard width in millimetres and adjust ink, paper, accents, line weight and available fills. Check **Transparent background** to omit paper from PNG and SVG. Preview checkerboards never export. The PNG long edge can be 1024, 2400 or 4096 pixels. SVG preserves physical dimensions with a trim clip. DXF is 2D polyline linework in millimetres with positive Y up. Cropped lines stay open. Inspect intersections, paths, scale and bridges before fabrication. No tool paths are included.
+- **Use motif in garden** transfers the base stencil and angle for placement in metres. In Garden choose **Export → Current stencil** to open the preview in Studio without the map, text or hex grid. The garden project remains separate. Save Studio JSON and Garden JSON with their respective controls. Keep the earlier standalone 0.9 editor to reopen its older files.
+
+## Workshop build and tests
+
+Use Python with Playwright, Pillow and Chromium. Set CHROMIUM to a local executable if needed. In an empty working directory, run the following with paths adjusted to your checkout.
+
+```sh
+ART_PACK="$PWD/art" python /path/to/repo/tests/studio.py
+python /path/to/repo/package.py "$PWD/art"
+```
+
+The test exercises offline exports and generates 20 matching projects, PNGs and SVGs. The package script adds the rendered workshop gallery and checksums. The HTML workshop template needs the generated art folder. Do not commit generated archives or artwork. Studio integration and workshop material added by Permaculture Works, December 2026. GNU GPL version 3, see LICENSE.
+
+
+## Garden quick start
 
 1. Open the live demo in your browser.
 2. Search for a property and choose Street or Satellite map view.
