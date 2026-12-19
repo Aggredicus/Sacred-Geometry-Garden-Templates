@@ -418,7 +418,11 @@ body:has(#sceneLab:not([hidden])) #toast{display:none!important}
 #studio .st-tools:has(#stHexOptions:not([hidden])){overflow-y:auto}
 #studio .st-tools:has(#stHexOptions:not([hidden])) .st-edit{min-height:175px}
 #exports [data-export=hex]{color:var(--green);font-weight:650;border-color:#96baae}
-#map.contour-paper{background:#fffcf3}
+#map.contour-paper{background:#fffaf0}
+#map .contour-label{pointer-events:none}
+.contour-label span{display:block;position:absolute;width:max-content;white-space:nowrap;background:#fffaf0;color:#562f15;font:bold 13px/1.14 system-ui,sans-serif;letter-spacing:.2px;padding:1px 4px;border-radius:5px;box-shadow:0 0 3px 1px #fffaf0}
+#contourReference{display:block;font-size:11px;color:#745135;margin-top:2px;line-height:1.2}
+#contourBar>div{line-height:1.1}
 #contourBar{display:flex;align-items:center;gap:10px;margin:0 0 7px;min-height:39px}
 #contourBar label{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink);margin:0;white-space:nowrap;font-weight:600}
 #contourFeet{width:78px;font-size:16px;padding:7px 8px;background:white;min-height:38px}
@@ -442,7 +446,7 @@ body:has(#sceneLab:not([hidden])) #toast{display:none!important}
 <div class="rule"></div><h2>Hex grid</h2><div class="field"><label><input id="grid" type="checkbox" checked> Show hex grid</label><label><input id="snap" type="checkbox"> Snap center</label></div><div class="field"><label for="cell">Hex radius (m)</label><input id="cell" type="number" min="0.25" max="25" step="0.25" value="1"></div><div class="field"><label for="hexMode">Cell conversion</label><select id="hexMode"><option value="outline">Trace outlines</option><option value="fill">Fill interiors</option></select></div><div class="field"><label><input id="hexShow" type="checkbox"> Preview matching cells</label></div><div class="hint">Hex exports use pointy-top axial coordinates. Radius is center to corner.</div></section>
 <section id="layersPane" class="garden-pane" hidden><div class="row" style="justify-content:space-between"><h2 style="margin:0">Placed designs</h2><button id="undo" disabled>Undo</button><button id="redo" disabled>Redo</button></div><div id="layers" style="margin-top:8px"></div><p class="hint">Select a layer to adjust its position, size or label.</p></section>
 <section id="sitePane" class="garden-pane" hidden><h2>Project site</h2><button id="showSite" class="primary wide">Find on map</button><details id="location" open><summary>Site location & map connection</summary><div class="hint">Set the project origin. Moving it relocates the entire design. The demonstration origin is in Riverside Park, Grand Rapids. Confirm a site before exporting geographic files.</div><div class="coord"><label>Latitude<input id="lat" type="number" step="any" min="-85" max="85" value=""></label><label>Longitude<input id="lon" type="number" step="any" min="-180" max="180" value=""></label></div><button id="origin" class="wide" style="margin-top:7px">Set / confirm site origin</button><div class="maplinks"><a id="gmLink" href="https://maps.google.com" target="_blank" rel="noopener noreferrer">Find in Google Maps ↗</a><a href="https://developers.google.com/maps/documentation/javascript/get-api-key" target="_blank" rel="noopener noreferrer">Google API key ↗</a></div><div class="field"><label for="key">Maps API key</label><input id="key" type="password" autocomplete="off" placeholder="Optional" style="width:150px"></div><button id="google" class="wide">Connect Google Maps</button><small>Street, aerial and USGS 3DEP terrain are available without a key (internet required). Auto aerial prioritizes Michigan MiSAIL near Grand Rapids (roughly 120 miles); USGS/USDA imagery provides fallback. Michigan imagery is view only. Terrain is a bare-earth DEM visualization; native resolution varies and contour intervals do not guarantee survey accuracy. Google Maps is optional. Key stays in this tab, not in project files. Google Maps may require an HTTPS or localhost origin and a billing-enabled project.</small></details><button id="newMobile" class="wide" style="margin-top:12px">New project</button><p class="hint">Concept planning only. Verify site boundaries, utilities, slope and planting requirements before installation.</p></section>
-</aside><main class="stage"><div class="stage-top"><div><div class="eyebrow" id="draftState">Stencil preview</div><h2 id="stageTitle">Flower of life</h2></div><div class="seg"><button id="designMode" aria-pressed="true">Design</button><button id="mapMode" aria-pressed="false">Map</button><button id="stQuick" aria-haspopup="dialog" aria-pressed="false" title="Export individual artwork without a map">Export</button></div><div class="seg" id="mapChoice" role="group" aria-label="Map imagery"><button id="street" aria-pressed="true">Street</button><button id="satellite" aria-pressed="false">Satellite</button><button id="terrain" aria-pressed="false">Terrain</button><select id="aerialSource" hidden aria-label="Aerial imagery source"><option value="auto">Auto aerial</option><option value="michigan">Michigan aerial</option><option value="us">US aerial</option></select><select id="terrainSource" hidden aria-label="DEM visualization"><option value="hillshade">Hillshade</option><option value="elevation">Elevation relief</option><option value="slope">Slope</option><option value="aspect">Aspect</option><option value="contours">Contours</option></select></div></div><div class="site-search" hidden><div id="contourBar" hidden><label for="contourFeet">Interval <input id="contourFeet" type="number" inputmode="decimal" min="0.1" max="1000" required step="any" value="2" aria-label="Vertical contour interval in feet"> ft</label><span id="contourStatus" role="status"></span></div><form id="addressForm" role="search"><label class="search-field" for="addressQuery"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="addressQuery" type="search" autocomplete="off" maxlength="250" placeholder="Find an address, city or ZIP code" aria-label="Find your property address" aria-controls="addressResults" aria-expanded="false"></label><button class="primary" id="addressSubmit" type="submit">Find site</button></form><div class="search-meta" id="addressStatus" role="status" aria-live="polite">Search online or paste latitude, longitude.</div><div id="addressResults" class="search-results" hidden></div></div><div class="board" id="board"><canvas id="canvas" aria-label="Geometry design canvas. Tap to position stencil; use controls to move or zoom."></canvas><div id="map" aria-label="Interactive site map"></div><div class="overlay"><div class="chip" id="siteChip">Concept design · Riverside Park</div><div class="chip" id="modeChip">Tap to move preview</div><div class="chip" id="scaleChip">10 m</div></div><div class="board-tools"><button id="plus" title="Zoom in" aria-label="Zoom in">+</button><button id="minus" title="Zoom out" aria-label="Zoom out">−</button><button id="fit" title="Fit design" aria-label="Fit design">⌂</button><button id="pan" title="Pan canvas" aria-label="Pan canvas" aria-pressed="false">✥</button></div></div><div class="edit-tools" role="group" aria-label="Design editing tools"><button id="erase" aria-label="Eraser" type="button" aria-pressed="false" title="Tap a placed stencil to erase it"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m7 20-5-5a2 2 0 0 1 0-3L12 2a2 2 0 0 1 3 0l7 7a2 2 0 0 1 0 3l-8 8H7Z"/><path d="m7 7 10 10M12 20h10"/></svg> Eraser</button><button id="clearAll" type="button" class="clear-design">Clear all</button><button id="quickUndo" type="button" disabled>Undo</button><button id="quickRedo" disabled>Redo</button><button class="primary" id="placeMobile">Place stencil</button></div><div class="status"><span id="stats"></span><span id="pos"></span></div><div class="hint">Concept planning only · verify boundaries, slope, utilities, access and plant spacing before installation.</div></main></div>
+</aside><main class="stage"><div class="stage-top"><div><div class="eyebrow" id="draftState">Stencil preview</div><h2 id="stageTitle">Flower of life</h2></div><div class="seg"><button id="designMode" aria-pressed="true">Design</button><button id="mapMode" aria-pressed="false">Map</button><button id="stQuick" aria-haspopup="dialog" aria-pressed="false" title="Export individual artwork without a map">Export</button></div><div class="seg" id="mapChoice" role="group" aria-label="Map imagery"><button id="street" aria-pressed="true">Street</button><button id="satellite" aria-pressed="false">Satellite</button><button id="terrain" aria-pressed="false">Terrain</button><select id="aerialSource" hidden aria-label="Aerial imagery source"><option value="auto">Auto aerial</option><option value="michigan">Michigan aerial</option><option value="us">US aerial</option></select><select id="terrainSource" hidden aria-label="DEM visualization"><option value="hillshade">Hillshade</option><option value="elevation">Elevation relief</option><option value="slope">Slope</option><option value="aspect">Aspect</option><option value="contours">Contours</option></select></div></div><div class="site-search" hidden><div id="contourBar" hidden><label for="contourFeet">Interval <input id="contourFeet" type="number" inputmode="decimal" min="0.1" max="1000" required step="any" value="2" aria-label="Vertical contour interval in feet"> ft</label><div><span id="contourStatus" role="status"></span><small id="contourReference" title="USGS elevation reference varies by region. Check the local datum before field use.">Elevation in ft above sea level</small></div></div><form id="addressForm" role="search"><label class="search-field" for="addressQuery"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="addressQuery" type="search" autocomplete="off" maxlength="250" placeholder="Find an address, city or ZIP code" aria-label="Find your property address" aria-controls="addressResults" aria-expanded="false"></label><button class="primary" id="addressSubmit" type="submit">Find site</button></form><div class="search-meta" id="addressStatus" role="status" aria-live="polite">Search online or paste latitude, longitude.</div><div id="addressResults" class="search-results" hidden></div></div><div class="board" id="board"><canvas id="canvas" aria-label="Geometry design canvas. Tap to position stencil; use controls to move or zoom."></canvas><div id="map" aria-label="Interactive site map"></div><div class="overlay"><div class="chip" id="siteChip">Concept design · Riverside Park</div><div class="chip" id="modeChip">Tap to move preview</div><div class="chip" id="scaleChip">10 m</div></div><div class="board-tools"><button id="plus" title="Zoom in" aria-label="Zoom in">+</button><button id="minus" title="Zoom out" aria-label="Zoom out">−</button><button id="fit" title="Fit design" aria-label="Fit design">⌂</button><button id="pan" title="Pan canvas" aria-label="Pan canvas" aria-pressed="false">✥</button></div></div><div class="edit-tools" role="group" aria-label="Design editing tools"><button id="erase" aria-label="Eraser" type="button" aria-pressed="false" title="Tap a placed stencil to erase it"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m7 20-5-5a2 2 0 0 1 0-3L12 2a2 2 0 0 1 3 0l7 7a2 2 0 0 1 0 3l-8 8H7Z"/><path d="m7 7 10 10M12 20h10"/></svg> Eraser</button><button id="clearAll" type="button" class="clear-design">Clear all</button><button id="quickUndo" type="button" disabled>Undo</button><button id="quickRedo" disabled>Redo</button><button class="primary" id="placeMobile">Place stencil</button></div><div class="status"><span id="stats"></span><span id="pos"></span></div><div class="hint">Concept planning only · verify boundaries, slope, utilities, access and plant spacing before installation.</div></main></div>
 <dialog id="studio" aria-label="Sacred Geometry Studio">
   <div class="st-head">
     <div class="st-logo"></div><h2>Sacred Geometry <em>Studio</em></h2>
@@ -974,6 +978,70 @@ function contourSegments(a,b,c,d,h,line){
   else if(left)line(1,r,0,l);
  }else if(bottom&&left)line(u,1,0,l);
 }
+// Join index segments in screen space. Walk both ways from an anchor to
+// estimate the local direction over the width of the text, not one pixel.
+function contourLabels(segments,viewport){
+ const width=viewport.max.x-viewport.min.x,height=viewport.max.y-viewport.min.y;
+ const mapRect=$('map').getBoundingClientRect();
+ const obstacles=[...document.querySelectorAll('.mapping .overlay .chip,.mapping .board-tools,.mapping .leaflet-control-attribution')].map(el=>{
+  const r=el.getBoundingClientRect();
+  return [r.left-mapRect.left,r.top-mapRect.top,r.right-mapRect.left,r.bottom-mapRect.top];
+ });
+ const candidates=[];
+ for(const [level,edges] of segments){
+  const nodes=new Map();
+  function point(x,y){
+   const key=Math.round(x*1000)+','+Math.round(y*1000);
+   if(!nodes.has(key))nodes.set(key,{x:x-viewport.min.x,y:y-viewport.min.y,next:[]});
+   return nodes.get(key);
+  }
+  for(let i=0;i<edges.length;i+=4){
+   const a=point(edges[i],edges[i+1]),b=point(edges[i+2],edges[i+3]);
+   if(a!==b){a.next.push(b);b.next.push(a)}
+  }
+  function walk(start,p,distance){
+   let prev=start;
+   for(let j=0;j<100;j++){
+    const length=Math.hypot(p.x-prev.x,p.y-prev.y);
+    if(length>=distance)return {x:prev.x+(p.x-prev.x)*distance/length,y:prev.y+(p.y-prev.y)*distance/length};
+    if(p===start||p.next.length!==2)return p;
+    distance-=length;
+    const other=p.next[0]===prev?p.next[1]:p.next[0];
+    prev=p;p=other;
+   }
+   return p;
+  }
+  const text=Number(level.toFixed(3)).toLocaleString('en-US',{maximumFractionDigits:3})+' ft';
+  const half=text.length*3.95+4,seen=new Set();
+  for(const p of nodes.values()){
+   if(p.next.length!==2||p.x<10||p.y<10||p.x>width-10||p.y>height-10)continue;
+   const cell=Math.floor(p.x/12)+','+Math.floor(p.y/12);
+   if(seen.has(cell))continue;
+   const a=walk(p,p.next[0],half),b=walk(p,p.next[1],half);
+   const length=Math.hypot(a.x-b.x,a.y-b.y);
+   if(length<half*1.15)continue;
+   const angle=Math.atan((b.y-a.y)/(b.x-a.x)),cos=Math.cos(angle),sin=Math.abs(Math.sin(angle));
+   const dx=half*cos+10*sin+4,dy=half*sin+10*cos+4;
+   if(p.x<dx||p.y<dy||p.x+dx>width||p.y+dy>height)continue;
+   if(obstacles.some(([x,y,x2,y2])=>p.x+dx>x&&p.y+dy>y&&p.x-dx<x2&&p.y-dy<y2))continue;
+   seen.add(cell);
+   const distance=Math.hypot(p.x-width/2,p.y-height/2);
+   const bend=Math.abs((a.x-p.x)*(b.y-p.y)-(a.y-p.y)*(b.x-p.x))/length;
+   const score=bend*2+(2*half-length)+sin*5+Math.abs(distance-Math.min(width,height)*.32)*.04;
+   candidates.push({x:p.x,y:p.y,dx,dy,angle,level,text,score});
+  }
+ }
+ const placed=[],used=new Set();
+ candidates.sort((a,b)=>a.score-b.score);
+ for(const repeat of [false,true])for(const c of candidates){
+  if(!repeat&&used.has(c.level))continue;
+  if(placed.some(p=>(Math.abs(p.x-c.x)<p.dx+c.dx+10&&Math.abs(p.y-c.y)<p.dy+c.dy+10)||
+   Math.hypot(p.x-c.x,p.y-c.y)<(p.level===c.level?270:62)))continue;
+  placed.push(c);used.add(c.level);
+  if(placed.length>=Math.max(3,width*height/14500))return placed;
+ }
+ return placed;
+}
 function traceContours(grid,interval,scale,viewport){
  const {values,width,height}=grid,step=grid.pitch*scale;
  let low=Infinity,high=-Infinity,variation=0,holes=false;
@@ -989,6 +1057,7 @@ function traceContours(grid,interval,scale,viewport){
  const needed=Math.max(1,variation*5/(width*height*step*interval),(high-low)/(600*interval));
  const decade=10**Math.floor(Math.log10(needed));
  const stride=[1,2,5,10].find(n=>n*decade>=needed)*decade;
+ const major=new Map();
  const spacing=interval*stride,paths=[new Path2D(),new Path2D()];
  let visible=false;
  for(let y=0;y<height-1;y++)for(let x=0,i=y*width;x<width-1;x++,i++){
@@ -1000,6 +1069,16 @@ function traceContours(grid,interval,scale,viewport){
     if(x1===x2&&y1===y2)return;
     const ax=(x+x1+.5)*step,ay=(y+y1+.5)*step,bx=(x+x2+.5)*step,by=(y+y2+.5)*step;
     path.moveTo(ax,ay);path.lineTo(bx,by);
+    if(n%5===0){
+     const level=n*spacing;
+     if(!major.has(level))major.set(level,[]);
+     const edges=major.get(level);
+     // A single cell may span a whole label at deep zoom.
+     if(Math.hypot(ax-bx,ay-by)>10){
+      const mx=(ax+bx)/2,my=(ay+by)/2;
+      edges.push(ax,ay,mx,my,mx,my,bx,by);
+     }else edges.push(ax,ay,bx,by);
+    }
     if(!visible&&Math.max(ax,bx)>=viewport.min.x&&Math.min(ax,bx)<=viewport.max.x&&
       Math.max(ay,by)>=viewport.min.y&&Math.min(ay,by)<=viewport.max.y)visible=true;
    });
@@ -1009,13 +1088,14 @@ function traceContours(grid,interval,scale,viewport){
  const ratio=Math.min(devicePixelRatio||1,2,3072/(Math.max(width,height)*step));
  canvas.width=Math.ceil(width*step*ratio);canvas.height=Math.ceil(height*step*ratio);
  ctx.scale(canvas.width/(width*step),canvas.height/(height*step));ctx.lineCap='round';
- ctx.strokeStyle='#708e80';ctx.lineWidth=1.05;ctx.stroke(paths[0]);
- ctx.strokeStyle='#24584f';ctx.lineWidth=1.8;ctx.stroke(paths[1]);
- return {url:canvas.toDataURL(),visible,spacing,stride,holes};
+ ctx.strokeStyle='#b08861';ctx.lineWidth=1;ctx.stroke(paths[0]);
+ ctx.strokeStyle='#754322';ctx.lineWidth=1.9;ctx.stroke(paths[1]);
+ return {url:canvas.toDataURL(),labels:contourLabels(major,viewport),visible,spacing,stride,holes};
 }
 let contourFeet=2;
 function contourLayer(){
- const layer=L.layerGroup(),status=$('contourStatus');
+ const labels=L.layerGroup();
+ const layer=L.layerGroup([labels]),status=$('contourStatus');
  layer.getAttribution=()=>'<a href="https://www.usgs.gov/3d-elevation-program" target="_blank" rel="noopener noreferrer">USGS 3DEP</a> · variable resolution';
  let grid,overlay,request,timer,host;
  // One buffered grid avoids contour breaks at tile edges. Reuse its samples
@@ -1034,6 +1114,16 @@ function contourLayer(){
   layer.addLayer(img);
   if(overlay)layer.removeLayer(overlay);
   overlay=img;
+  labels.clearLayers();
+  for(const mark of result.labels){
+   const pos=host.unproject(bounds.min.add([mark.x,mark.y]),z);
+   const caption=document.createElement('span');
+   caption.textContent=mark.text;
+   caption.style.transform='translate(-50%,-50%) rotate('+mark.angle+'rad)';
+   caption.setAttribute('aria-label',mark.text+' above sea level, USGS elevation');
+   const icon=L.divIcon({className:'contour-label',html:caption,iconSize:[0,0]});
+   L.marker(pos,{icon,pane:'tilePane',keyboard:false,interactive:false,zIndexOffset:2000}).addTo(labels);
+  }
   status.textContent=result.stride>1?'Showing '+Number(result.spacing.toFixed(3))+' ft · zoom in for finer lines':
    result.holes?'Partial elevation coverage':!result.visible?'No line here · reduce interval or zoom out':'Bold every '+Number((contourFeet*5).toFixed(3))+' ft';
  }
@@ -1076,7 +1166,7 @@ function contourLayer(){
     status.textContent='Earlier detail · tap Terrain to retry';
     return;
    }
-   grid=null;layer.clearLayers();overlay=null;
+   grid=null;labels.clearLayers();if(overlay)layer.removeLayer(overlay);overlay=null;
    status.textContent='No elevation data · tap Terrain to retry';
   }finally{clearTimeout(timeout);if(request===controller)request=null}
  }
