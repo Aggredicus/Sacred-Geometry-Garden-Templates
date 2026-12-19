@@ -571,6 +571,16 @@ function redraw(){if(!frame)frame=requestAnimationFrame(draw)}
 function fit(){if(mode==='map'&&map){let rs=(previewHidden&&project.stencils.length?project.stencils:project.stencils.concat(draft)).flatMap(polygons),b=bounds(rs),pts=[[b[0],b[1]],[b[2],b[3]]].map(p=>geo(...p));if(provider==='leaf')map.fitBounds(pts.map(p=>[p[1],p[0]]),{padding:[55,55],maxZoom:20});else{let bb=new google.maps.LatLngBounds();pts.forEach(p=>bb.extend({lat:p[1],lng:p[0]}));map.fitBounds(bb,60)}return}let b=bounds((previewHidden&&project.stencils.length?project.stencils:project.stencils.concat(draft)).flatMap(polygons));view.x=(b[0]+b[2])/2;view.y=(b[1]+b[3])/2;view.zoom=clamp(Math.min(W/(b[2]-b[0]+6),H/(b[3]-b[1]+6))*.94,.08,150);redraw()}
 function resize(){let rect=$('board').getBoundingClientRect();W=rect.width;H=rect.height;let d=Math.min(devicePixelRatio||1,2.5);canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);redraw()}
 new ResizeObserver(resize).observe($('board'));
+// The map also resizes when search, layer controls, or the phone toolbar reflow.
+let mapResizeFrame=0;
+function syncMapSize(){
+ cancelAnimationFrame(mapResizeFrame);
+ mapResizeFrame=requestAnimationFrame(()=>{
+  if(mode==='map'&&provider==='leaf'&&map&&$('map').clientWidth&&$('map').clientHeight)
+   map.invalidateSize({animate:false,pan:true,debounceMoveend:true});
+ });
+}
+new ResizeObserver(syncMapSize).observe($('map'));
 function sync(){let source=cropTemplates.find(t=>t[0]===draft.kind);$('cropReference').hidden=!source;if(source)$('cropSource').href=source[2];for(let id of ['size','angle','name'])$(id).value=draft[id];$('sizeR').value=clamp(draft.size,2,100);$('angleR').value=draft.angle;$('category').value=draft.category;$('cell').value=project.cell;$('hexMode').value=project.hexMode;$('lat').value=project.origin.lat;$('lon').value=project.origin.lon;document.querySelectorAll('.template').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kind===draft.kind)));$('place').textContent=editing?'Update stencil ✓':'Place stencil +';$('placeMobile').textContent=editing?'Update':'Place stencil';$('editHint').textContent=editing?'Editing a placed stencil. Update to save changes.':'Preview is not saved until placed.';$('siteChip').textContent=project.origin.confirmed?(typeof project.origin.label==='string'&&project.origin.label?project.origin.label:'Site origin confirmed'):'Concept design · Riverside Park';$('gmLink').href=`https://www.google.com/maps/search/?api=1&query=${project.origin.lat},${project.origin.lon}`;updateLayers();refresh()}
 function updateLayers(){const el=$('layers');el.replaceChildren();if(!project.stencils.length){let p=document.createElement('small');p.textContent='Nothing placed yet. Your preview is ready.';el.append(p)}for(const s of project.stencils){let row=document.createElement('div');row.className='layer';let b=document.createElement('button');b.setAttribute('aria-pressed',String(editing===s.id));let dot=document.createElement('span');dot.className='swatch';dot.style.background=palette[s.category];b.append(dot,document.createTextNode(s.name||label(s.kind)));b.onclick=()=>{eraseMode=false;previewHidden=false;editing=s.id;draft=clone(s);panMode=false;sync();gardenPane('adjust')};let del=document.createElement('button');del.textContent='×';del.setAttribute('aria-label','Delete '+(s.name||label(s.kind)));del.onclick=()=>removeStencil(s.id);row.append(b,del);el.append(row)}$('undo').disabled=!history.length;$('redo').disabled=!future.length;}
 let mapTimer=0;function refresh(){syncEditTools();let count=project.stencils.length;
@@ -723,7 +733,7 @@ function geographicFeatures(stencils=project.stencils,hex=false){if(hex){let res
 function feature(ring,properties){let coords=ring.map(p=>geo(...p));let area=0;for(let i=0;i<coords.length;i++){let a=coords[i],b=coords[(i+1)%coords.length];area+=a[0]*b[1]-b[0]*a[1]}if(area<0)coords.reverse();coords.push([...coords[0]]);return {type:'Feature',properties,geometry:{type:'Polygon',coordinates:[coords]}}}
 function mapData(){let st=eraseMode||previewHidden?project.stencils:project.stencils.filter(s=>s.id!==editing).concat({...draft,id:'preview'}),features=geographicFeatures(st);if(showHex){let c=cellize(st,project.cell,project.hexMode,15000);features=features.concat(c.cells.slice(0,2500).map(v=>feature(hexRing(v.q,v.r,project.cell),{category:v.type,hex:true})));}return {type:'FeatureCollection',features}}
 function drawMap(){if(mode!=='map'||!map)return;let data=mapData();if(provider==='leaf'){leafLayer.clearLayers();leafLayer.addData(data)}else if(provider==='google'){googleLayer.forEach(f=>googleLayer.remove(f));googleLayer.addGeoJson(data)}}
-function setMode(m){mode=m;document.querySelector('.stage').classList.toggle('mapping',m==='map');document.querySelector('.site-search').hidden=m!=='map';$('designMode').setAttribute('aria-pressed',String(m==='design'));$('mapMode').setAttribute('aria-pressed',String(m==='map'));canvas.style.display=m==='design'?'block':'none';$('map').style.display=m==='map'?'block':'none';$('pan').classList.toggle('hidden',m==='map');$('scaleChip').classList.toggle('hidden',m==='map');$('mapChoice').style.display=m==='map'?'flex':'none';if(m==='map'&&!map)loadLeaf();else if(m==='map'&&provider==='leaf')setTimeout(()=>map.invalidateSize(),50);refresh()}
+function setMode(m){mode=m;document.querySelector('.stage').classList.toggle('mapping',m==='map');document.querySelector('.site-search').hidden=m!=='map';$('designMode').setAttribute('aria-pressed',String(m==='design'));$('mapMode').setAttribute('aria-pressed',String(m==='map'));canvas.style.display=m==='design'?'block':'none';$('map').style.display=m==='map'?'block':'none';$('pan').classList.toggle('hidden',m==='map');$('scaleChip').classList.toggle('hidden',m==='map');$('mapChoice').style.display=m==='map'?'flex':'none';if(m==='map'&&!map)loadLeaf();else if(m==='map'&&provider==='leaf')syncMapSize();refresh()}
 $('designMode').onclick=()=>setMode('design');$('mapMode').onclick=()=>setMode('map');
 let leafLoading=false,baseMode='street',baseTiles=null,pendingLeafView=null;
 function imageryPlan(c,selection){
@@ -745,7 +755,7 @@ function imageryPlan(c,selection){
 function rasterLayer(selection,terrain){
  const Layer=L.GridLayer.extend({
   createTile(c,done){
-   const tile=document.createElement('div');tile.style.overflow='hidden';tile.style.position='relative';
+   const tile=document.createElement('div');tile.style.overflow='hidden';tile.style.position='absolute';
    const sources=imageryPlan(c,selection);let index=0,cancelled=false,timer=0,img=null;
    function stop(){clearTimeout(timer);if(img){img.onload=null;img.onerror=null;img.removeAttribute('src');img.remove();img=null}}
    tile.cancelRaster=()=>{cancelled=true;stop()};
