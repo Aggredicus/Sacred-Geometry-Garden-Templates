@@ -9,7 +9,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parent
 folder = Path(sys.argv[1])
-target = Path('Living-Geometry-Workshop-1.0.0-rc.3.zip')
+target = Path('Living-Geometry-Workshop-1.0.0-rc.4.zip')
 files = {name:(root/name).read_bytes() for name in ['README.md','LICENSE']}
 app = (root/'index.html').read_text().replace('<body><header>', '<body data-studio-first><header>',1)
 assert '<body data-studio-first>' in app
@@ -29,12 +29,13 @@ for index, file in enumerate(projects,1):
                    f'<a href="art/{stem}.svg">SVG</a> · <a href="art/{stem}.png">PNG</a> · '
                    f'<a href="art/{stem}.json" download>Project</a></figcaption></figure>')
 files['WORKSHOP.html']=(root/'WORKSHOP.html').read_text().replace('<!-- gallery -->','\n'.join(gallery)).encode()
-files['START HERE.txt']="""Living Geometry Workshop 1.0.0-rc.3 | Permaculture Works
+files['START HERE.txt']="""Living Geometry Workshop 1.0.0-rc.4 | Permaculture Works
 Extract all files first. Open index.html in a current desktop Chrome or Edge.
 Choose Garden to plan a layout. Studio returns to artwork. Export isolates the current garden stencil.
 Open WORKSHOP.html for four guided exercises. Click an artwork to edit it in Studio.
 The art folder contains each example in PNG, SVG and editable Studio JSON.
 Use Open project in Studio for those JSON files. Garden uses its own project format.
+Use Export > Hex for an editable map in Hex Map Editor. See WORKSHOP.html for import steps.
 Keep previous editions to open earlier Sacred Geometry Studio 0.9 project files.
 Download permission is required for exports. Maps and search need internet.
 The program, guide and examples are supplied under GNU GPL v3. See LICENSE.
