@@ -13,6 +13,14 @@ Two workspaces share 12 sacred motifs and 20 crop-circle interpretations. Downlo
 - Set the artboard width in millimetres and adjust ink, paper, accents, line weight and available fills. Check **Transparent background** to omit paper from PNG and SVG. Preview checkerboards never export. The PNG long edge can be 1024, 2400 or 4096 pixels. SVG preserves physical dimensions with a trim clip. DXF is 2D polyline linework in millimetres with positive Y up. Cropped lines stay open. Inspect intersections, paths, scale and bridges before fabrication. No tool paths are included.
 - **Use motif in garden** transfers the base stencil and angle for placement in metres. In Garden choose the **Export** tab to open the preview in Studio without the map, text or hex grid. The garden project remains separate. Save Studio JSON and Garden JSON with their respective controls. Keep the earlier standalone 0.9 editor to reopen its older files.
 
+## Hex Map Editor
+
+- In Studio, choose **Export → Hex**. Pick grid detail and a cell type, then inspect the editable-cell preview. **Download hex map · JSON** converts the current artboard, including a single repeat for Tile. The paper background is excluded. Finer grids retain more detail.
+- In Garden, use **Adjust** to choose hex radius in metres and select outlines or filled interiors. Place the designs, then use **Garden Files → Download hex map · JSON**. The last placed design determines the label, type and color of a shared cell. The file omits the site origin and imagery. User-entered layer labels become notes.
+- In [Permaculture Hex Grid Map Editor](https://github.com/Aggredicus/permaculture-hex-map-editor), save any existing work. Under **Import / Export Map**, select the downloaded file and press **Import JSON**. This replaces the open map. The pointy grid, cell coordinates, types, notes and colors are editable. Cell radius metadata is informational. The editor works in grid units and does not automatically georeference the layout.
+- To add cells instead, use **Copy cells for an existing map**. In the editor set orientation to pointy, choose **Select**, tap your target center and choose **Paste**. Leave room for the reported radius on every side. Paste overwrites occupied cells and skips positions outside the grid. Clipboard access depends on the browser. A blocked copy downloads a complete JSON map.
+- Keep the original Studio or Garden project to edit curves and layout settings. Hex conversion approximates curves and can merge fine detail. The map format is permahex-map-v2 and paste uses permahex-clipboard-v1. To run tests/hex_editor.py, set HEX_EDITOR to the editor's local index.html. The integration check uses the editor's Import JSON, Paste and Export JSON controls.
+
 ## Workshop build and tests
 
 Use Python with Playwright, Pillow and Chromium. Set CHROMIUM to a local executable if needed. In an empty working directory, run the following with paths adjusted to your checkout.

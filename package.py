@@ -35,6 +35,7 @@ Choose Garden to plan a layout. Studio returns to artwork. Export isolates the c
 Open WORKSHOP.html for four guided exercises. Click an artwork to edit it in Studio.
 The art folder contains each example in PNG, SVG and editable Studio JSON.
 Use Open project in Studio for those JSON files. Garden uses its own project format.
+Use Export > Hex for an editable map in Hex Map Editor. See WORKSHOP.html for import steps.
 Keep previous editions to open earlier Sacred Geometry Studio 0.9 project files.
 Download permission is required for exports. Maps and search need internet.
 The program, guide and examples are supplied under GNU GPL v3. See LICENSE.
