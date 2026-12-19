@@ -11,6 +11,24 @@ Explore the shape of a site, test a layout at real-world scale, and export desig
 3. Choose **Contours** and try a 2 ft interval. Trace a brown line to follow equal elevation. Compare a 1 ft interval in gentle terrain with 5 or 10 ft for a broader view. If a close view falls between lines, reduce the interval or zoom out.
 4. Switch back to **Satellite** to see how the terrain relates to paths, buildings and vegetation. The map stays centered when switching the built-in layers. Pinch or scroll for fractional zoom. Use **Fit** to bring the design back into view.
 
+### Finding the right property
+
+For a numbered address, choose a matching house number and street. If only a street is found, the map previews the area. Tap the correct point to confirm it, paste latitude and longitude, or choose **Try US Census address lookup** to request a US address-range estimate. Verify the pin against Satellite. A street match alone cannot locate a parcel.
+
+### Save the map or all five terrain views
+
+- Choose **Export all terrain ↓** above the map to save one ZIP with hillshade, elevation relief, slope, aspect and labeled contours. No placed stencil is required. The files cover the same area, even if you move the map during export. Each PNG includes the visible design, north arrow and ground scale. **2×** increases output dimensions up to 3,072 pixels per side.
+- Each PNG has a matching PGW world file for GIS. Assign EPSG:3857. The manifest records the extent, dimensions, contour spacing, local calculations and any missing views. **The ZIP includes location data.** Review it before sharing.
+- If a rendered USGS image fails, the app can calculate that view from the elevation grid. Derived views can differ in color and detail from online tiles. If coverage fails, check the export message for partial results.
+- **Map PNG** saves the current view without controls. For satellite downloads select **US aerial**. MiSAIL and optional Google backgrounds are view-only. Map and terrain exports use the built-in map.
+
+## Building footprints and the satellite grid
+
+1. Center the map on a US property and zoom in to a block or smaller. Choose **Structures** to query [USA Structures from FEMA and Oak Ridge National Laboratory](https://services2.arcgis.com/FiaPA4ga0iQKduv3/arcgis/rest/services/USA_Structures_View/FeatureServer/0). The lookup uses the map bounds. Review distance and direction, choose **Closest only** or uncheck neighbors, then **Add selected**. The map extent is not a parcel boundary. Dates, offsets and coverage vary. Complex polygons with holes, multipart buildings and oversized features may be skipped.
+2. For a missing rectangular building, center the map, enter width, depth and rotation, then use **Add rectangle**. Edit individual layers or undo an import as a group. Compare with imagery and field measurements before relying on dimensions.
+3. Return to **Design**. After viewing the map or confirming a site, the satellite backdrop follows the grid. Uncheck **Satellite** on the canvas for a plain grid. Imagery is view-only and stays outside project and Hex Editor files.
+4. Buildings retain straight polygon edges and receive sequential IDs. **Layers → Show structure hex fills** controls the preview. Structure cells use center inclusion even with outline conversion selected. Decrease **Adjust → Hex radius** to capture small features. Hex Map Editor receives numeric structure IDs. GeoJSON preserves the vector outlines. A later overlapping layer can overwrite a cell.
+
 ## Terrain analysis
 
 All five views use the [USGS 3DEP bare-earth elevation model](https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer). Use them together to decide where to inspect the site in person.
@@ -60,7 +78,7 @@ Choose **Design** for an offline drawing canvas or **Map** to work against a rea
 | Reopen artwork with its settings | Studio → Save | Studio project JSON |
 | Edit cells on a hex grid | Studio → Export → Hex or Garden Files | Hex map JSON or clipboard cells |
 
-Geographic files require placed designs and a confirmed site. The **Export** tab beside Map opens the current motif in Studio. Use **Garden Files** for the placed layout. Map imagery, terrain and contour labels are viewing layers and stay outside design exports.
+Geographic files require placed designs and a confirmed site. The **Export** tab beside Map opens the current motif in Studio. Use **Garden Files** for the placed layout. Use the buttons above the map for imagery and terrain. Artwork exports keep these backgrounds separate.
 
 ## Scene Lab
 
@@ -99,7 +117,7 @@ References: [Temporary Temples photographic archives](https://temporarytemples.c
 
 Download `index.html` and open it directly in a current desktop Chrome or Edge browser. The workshop ZIP starts in Studio and includes a gallery, 20 editable projects with PNG and SVG artwork, and four exercises. Extract it before opening `WORKSHOP.html`.
 
-Design, Studio and local image work run offline. Maps, search, archive links and GitHub require internet. Text searches use Photon/OpenStreetMap or the optional Google Maps connection. Map providers receive requests for the area being viewed. Check garden projects and geographic exports for location information before sharing. Hex map exports omit the origin but keep user-entered labels as notes.
+Design, Studio and local image work run offline. Maps, search, archive links and GitHub require internet. Text searches use Photon/OpenStreetMap or the optional Google Maps connection. The optional Census lookup sends the typed query to the US Census Bureau. Structures sends map bounds to the building service. Map providers receive requests for the area being viewed. Check garden projects and geographic exports for location information before sharing. Hex map exports omit the origin but keep user-entered labels as notes.
 
 ## Report an issue
 
@@ -113,6 +131,7 @@ Use Python with Playwright, Pillow and Chromium. Set `CHROMIUM` if using a local
 python tests/workflows.py
 python tests/maps.py
 python tests/contours.py
+python tests/site.py
 HEX_EDITOR=/path/to/hex-editor/index.html python tests/hex_editor.py
 ART_PACK="$PWD/art" python tests/studio.py
 python package.py "$PWD/art"

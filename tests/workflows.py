@@ -14,7 +14,7 @@ def check_report(page,area):
     params=parse_qs(url.query)
     assert set(params)=={'title','body'} and params['title'][0].startswith('['+area+']')
     body=params['body'][0]
-    assert 'public' in body and 'Steps to reproduce' in body and 'rc.6' in body
+    assert 'public' in body and 'Steps to reproduce' in body and 'rc.7' in body
     assert 'Riverside' not in body and '43.0143' not in body and 'test-private' not in body
     assert link.evaluate('el=>el.getBoundingClientRect().right<=innerWidth+1')
 
