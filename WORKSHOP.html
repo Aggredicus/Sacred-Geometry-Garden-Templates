@@ -16,6 +16,13 @@ figure{margin:0}img{display:block;width:100%;max-height:300px;object-fit:contain
 #gallery figure{font-size:14px;break-inside:avoid}
 @media(max-width:620px){section{grid-template-columns:1fr;gap:15px}#gallery{grid-template-columns:1fr 1fr}}
 @media print{nav{display:none}*{print-color-adjust:exact}body{background:white;font-size:11pt}main{padding:0}}
+#gallery figure{background:#fffefa;border:1px solid #d2ded6;border-radius:12px;padding:9px}
+#gallery .edit{font-weight:600;display:block;text-decoration:none}
+#gallery .edit:hover{text-decoration:underline}
+#gallery img{border-radius:6px}
+#gallery figcaption{display:flex;gap:6px;flex-wrap:wrap;padding-top:5px}
+#gallery figcaption a{padding:6px 0}
+@media(max-width:420px){#gallery{gap:8px}#gallery figure{font-size:12px;padding:7px}}
 </style>
 <main>
 <small>PERMACULTURE WORKS &nbsp; / &nbsp; LIVING GEOMETRY</small>
@@ -25,7 +32,7 @@ figure{margin:0}img{display:block;width:100%;max-height:300px;object-fit:contain
 <h2>Make your first repeat</h2>
 <section><div id="tiled" role="img" aria-label="Four copies of Night bloom meeting edge to edge"></div><div>
 <h3>Night bloom · wrapping paper</h3>
-<p>Select <b>Night bloom</b> and turn on <b>3 × 3 proof</b>. Follow a gold arc across an edge. On a phone use <b>Edit</b> for the controls. Set Width to 180 mm, Circles across to 6 and Row pairs to 3. Every circle has a radius of 30 mm. Change the number across to 9 for a finer weave.</p>
+<p>Select <b>Night bloom</b> and turn on <b>3 × 3 proof</b>. Follow a gold arc across an edge. Tap the expand icon to inspect the seams. Pinch to zoom and drag to pan. Tap the percentage to fit the artwork, then exit the enlarged view. On a phone use <b>Edit</b> for the controls. Set Width to 180 mm, Circles across to 6 and Row pairs to 3. Every circle has a radius of 30 mm. Change the number across to 9 for a finer weave.</p>
 <p>Turn off Inlaid petals for linework. Choose <b>Export</b> on a phone, then PNG or SVG. Download one tile and repeat it without gaps at its original aspect ratio. The illustration uses four copies of the included PNG.</p>
 </div></section>
 <section><img src="art/02-porcelain-lace.svg" alt="Blue four-ring flower"><div>
@@ -35,7 +42,7 @@ figure{margin:0}img{display:block;width:100%;max-height:300px;object-fit:contain
 </div></section>
 <section><img src="art/03-solar-wind.svg" alt="Spiral of dots"><div>
 <h3>Milk Hill Galaxy · a garden stencil</h3>
-<p>Choose <b>Solar wind</b> and switch Solid shapes off to see the outlines. Choose <b>Use motif in garden</b>. Set the garden width in metres, tap a center on the canvas, then Place. This transfers the base stencil and angle. Print colors, repeated copies and the millimetre page stay in Studio.</p>
+<p>Choose <b>Solar wind</b> and switch Solid shapes off to see the outlines. Choose <b>Use motif in garden</b>. Open <b>Adjust</b> to set the width in metres, tap a center on the canvas, then choose <b>Place stencil</b>. Reopen a placed design under <b>Layers</b>. This transfers the base stencil and angle. Print colors, repeated copies and the millimetre page stay in Studio.</p>
 <p>To go back, select a garden template or an existing layer, then choose the <b>Export</b> tab. The transparent artwork excludes your map, location, labels and grid. Crop-circle designs interpret recorded formations and simplify their details.</p>
 </div></section>
 <section><img src="art/05-star-quilt.svg" alt="Interlocking triangles"><div>
@@ -44,7 +51,7 @@ figure{margin:0}img{display:block;width:100%;max-height:300px;object-fit:contain
 <p>DXF exports 2D outlines, including open polylines at trimmed edges. Inspect scale, overlapping paths, loose islands, bridges, material thickness and kerf before cutting. These drawings do not specify machine movements.</p>
 </div></section>
 <h2>Artwork and editable projects</h2>
-<p>Choose <b>Open project</b> in Studio and select the matching JSON. Use Garden's own Open and Garden files controls for garden project files. Keep backups of both kinds.</p>
+<p>Select a design to edit it immediately. Download the PNG or SVG to use it as artwork, or save the JSON to reopen in Studio. Use Files in Garden for landscape projects.</p>
 <div id="gallery"><!-- gallery --></div>
 <h2>Working offline</h2>
 <p>Extract the whole ZIP and open <b>index.html</b> in a current desktop Chrome or Edge browser. Allow downloads. Local design and export work offline. Search, online maps, terrain and archive links use external services. Verify real distances on site.</p>

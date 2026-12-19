@@ -137,7 +137,7 @@ with sync_playwright() as p:
     page.locator('#stCards button').last.click()
     page.click('#stSend')
     assert page.locator('.template[aria-pressed=true]').get_attribute('data-kind')=='galaxy01'
-    page.click('#place')
+    page.click('#placeMobile')
     # An explicit tab is accessible at desktop and phone widths.
     assert page.locator('#stQuick').inner_text()=='Export'
     page.click('#stQuick')
