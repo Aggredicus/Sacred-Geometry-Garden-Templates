@@ -63,6 +63,11 @@ with sync_playwright() as pw:
     p.select_option('#terrainSource','contours')
     ready('Bold every 10 ft')
     assert lines()==10
+    labels=p.locator('#map .contour-label span')
+    assert '10 ft' in labels.all_text_contents(),labels.all_text_contents()
+    assert p.is_visible('#contourReference')
+    assert labels.first.evaluate("el=>el.getAttribute('aria-label').includes('above sea level')")
+    assert labels.first.evaluate("el=>getComputedStyle(el).pointerEvents==='none'")
     assert p.evaluate("""()=>{
       const segments=(...v)=>{const out=[];contourSegments(...v,(...line)=>out.push(line));return out};
       return JSON.stringify(segments(-2,2,2,-2,0))==='[[0.5,0,0.5,1]]' &&
@@ -74,6 +79,14 @@ with sync_playwright() as pw:
         p.fill('#contourFeet',feet)
         p.locator('#contourFeet').blur()
         assert lines()==n,(feet,lines())
+        if feet=='2.5':assert '12.5 ft' in labels.all_text_contents()
+        if feet=='5':assert not labels.count()
+        if feet=='0.5':
+            assert labels.count()>=2
+            boxes=[el.bounding_box() for el in labels.all()]
+            for i,a in enumerate(boxes):
+                for b2 in boxes[:i]:
+                    assert any(a[k]+a[d]<=b2[k] or b2[k]+b2[d]<=a[k] for k,d in [('x','width'),('y','height')])
     assert len(requests)==total
     for invalid in ['0','-1','1001','']:
         p.fill('#contourFeet',invalid)
@@ -100,6 +113,7 @@ with sync_playwright() as pw:
         ready(msg)
         if msg=='retry':assert not p.locator('#map .leaflet-image-layer').count()
     p.click('#street')
+    assert not labels.count()
     assert not p.is_visible('#contourFeet') and not p.locator('.contour-paper').count()
     p.click('#terrain')
     ready('Bold every')

@@ -1,10 +1,76 @@
-# Living Geometry — Sacred Geometry Studio & Garden Templates
+# Living Geometry
 
-**[Open the pattern studio](https://aggredicus.github.io/Sacred-Geometry-Garden-Templates/#studio)** · **[Open the garden](https://aggredicus.github.io/Sacred-Geometry-Garden-Templates/)**
+**[Open the garden and map](https://aggredicus.github.io/Sacred-Geometry-Garden-Templates/#garden)** · **[Open Sacred Geometry Studio](https://aggredicus.github.io/Sacred-Geometry-Garden-Templates/#studio)** · **[Report an issue](https://github.com/Aggredicus/Sacred-Geometry-Garden-Templates/issues/new)**
 
-Two workspaces share 12 sacred motifs and 20 crop-circle interpretations. Download index.html for local use. The packaged workshop opens in Studio and includes a gallery of prepared artwork with four exercises. The public editor remains available with its GPL source.
+Explore the shape of a site, test a layout at real-world scale, and export designs to GIS, illustration, CAD or the Hex Map Editor. The terrain viewer works independently. You can study a slope without placing a single stencil.
 
-## Export tab · pattern studio
+## Explore a site in two minutes
+
+1. Open **Garden → Map**. Start at Riverside Park in Grand Rapids or use **Find site** to search by address, city or ZIP. You can also paste latitude and longitude. Check the selected location against **Satellite**.
+2. Choose **Terrain → Hillshade** to spot ridges and shallow hollows. Switch to **Slope** to compare possible paths or garden beds, then **Aspect** to compare which way those slopes face.
+3. Choose **Contours** and try a 2 ft interval. Trace a brown line to follow equal elevation. Compare a 1 ft interval in gentle terrain with 5 or 10 ft for a broader view. If a close view falls between lines, reduce the interval or zoom out.
+4. Switch back to **Satellite** to see how the terrain relates to paths, buildings and vegetation. The map stays centered when switching the built-in layers. Pinch or scroll for fractional zoom. Use **Fit** to bring the design back into view.
+
+## Terrain analysis
+
+All five views use the [USGS 3DEP bare-earth elevation model](https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer). Use them together to decide where to inspect the site in person.
+
+| Terrain view | What to look for |
+| --- | --- |
+| Hillshade | Simulated illumination reveals breaks in slope, banks, ridges and depressions. Shadows do not represent sunlight at a particular time. |
+| Elevation relief | Tinted relief helps distinguish broad high and low areas across a property. |
+| Slope | Compare steepness across candidate routes, beds and access areas. |
+| Aspect | Compare downhill compass directions. Aspect alone cannot predict shading from trees or structures. |
+| Contours | Read elevation in feet and follow lines of equal height. Closely spaced lines indicate steeper ground at the same interval and zoom. |
+
+### Reading the contour map
+
+- **Interval** is the vertical change between lines in feet, independent of garden widths in metres. Enter 0.1 to 1,000 ft, including decimals. The default is 2 ft. Changes reuse the current elevation grid.
+- **Bold lines** mark every fifth displayed contour. At a 2 ft interval, the four thin lines between 610 and 620 ft represent 612, 614, 616 and 618 ft. Labels follow the line where there is room. Tight bends, short segments and crowded areas may have fewer labels.
+- **Wide views** show a multiple of the requested interval when the lines would be too dense. The readout gives the current spacing. Zoom in to return to finer detail.
+- **Elevation reference** uses USGS ground heights converted to feet above sea level. The [source vertical datum](https://www.usgs.gov/faqs/what-projection-horizontal-datum-vertical-datum-and-resolution-a-usgs-digital-elevation-model) is typically NAVD 88 in the contiguous US and can vary by location. Check the local datum before comparing with a survey or GPS reading.
+- **Field checks** matter. Grid resolution and coverage vary. Choosing a smaller interval or zooming in cannot improve source accuracy. Use the [3DEP availability index](https://index.nationalmap.gov/arcgis/rest/services/3DEPElevationIndex/MapServer) and verify grades and drainage on site before excavation.
+
+### Street and aerial views
+
+**Street** uses OpenStreetMap. **Satellite → Auto aerial** prioritizes Michigan MiSAIL within about 120 miles of Grand Rapids where available, then tries USGS sources. Choose Michigan aerial or US aerial manually to compare imagery. Michigan imagery is view-only. Image dates and coverage vary.
+
+Satellite and rendered terrain layers reuse recent imagery and can show a lower-resolution overview while details load. Contours use a buffered elevation grid. If a request fails, tap the active layer to retry. A blank contour area may also mean no level crosses the view. Check the interval message above the map.
+
+[MiSAIL](https://www.michigan.gov/dtmb/services/maps/misail) · [USGS 3DEP products](https://www.usgs.gov/3d-elevation-program/about-3dep-products-services) · [USGS NAIP imagery](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer)
+
+## Plan and edit a garden
+
+Choose **Design** for an offline drawing canvas or **Map** to work against a real site. The same layout appears in both. Pick from 12 sacred motifs, 20 crop-circle interpretations or a custom stencil from Scene Lab.
+
+1. In **Adjust**, set width in metres, rotation, name and category. Preview the matching hex cells if useful.
+2. Confirm a site for geographic work. Tap to position the preview, then choose **Place stencil**. Changing the project origin relocates the layout.
+3. Select a placed design under **Layers** to edit it. **Eraser** removes the topmost matching stencil. **Clear all** keeps the site and grid settings. Use **Undo** and **Redo** during the session.
+4. Use **Garden Files** (**Files** on phones) to save an editable project. Browser storage can be cleared. Keep a downloaded copy.
+
+## Choose the right export
+
+| Goal | Where to go | Output |
+| --- | --- | --- |
+| Reopen a garden layout | Garden Files → Save garden project | Garden JSON, including site and placed designs |
+| Take a design into Google Earth | Garden Files → Google Earth KML | Stencil polygons or hex cells at the confirmed site |
+| Use a layout in GIS | Garden Files → GeoJSON | Geographic stencil polygons |
+| Edit placed outlines in a vector app | Garden Files → Drawing | SVG |
+| Export an isolated design or repeating tile | Studio → Export | PNG, SVG or DXF |
+| Reopen artwork with its settings | Studio → Save | Studio project JSON |
+| Edit cells on a hex grid | Studio → Export → Hex or Garden Files | Hex map JSON or clipboard cells |
+
+Geographic files require placed designs and a confirmed site. The **Export** tab beside Map opens the current motif in Studio. Use **Garden Files** for the placed layout. Map imagery, terrain and contour labels are viewing layers and stay outside design exports.
+
+## Scene Lab
+
+Open **Scene Lab** from Garden to explore the sample or load a reference image. Add landmarks and compare candidate constructions in **Discover**. In **Construct**, fit a template, adjust its scale and orientation, and choose **Use as landscape stencil** to transfer the outlines into Garden. Points and infinite lines are omitted.
+
+**Research** compares saved experiments, scores and fit complexity. It can export metrics and an HTML report. **Agents** provides a browser-based JSON interface. A geometric fit is a hypothesis about an image and cannot establish historical intent.
+
+## Sacred Geometry Studio
+
+Start with one of 20 editable examples, a sacred motif or a crop-circle pattern.
 
 - Choose the **Export** tab beside Design and Map to isolate the active stencil, or open the studio directly using the link above. Choose an example, browse Sacred or Crops, or search by name, location or year. On phones switch between Library, Edit and Export below the preview.
 - Expand the artwork to inspect details. Pinch or use the zoom buttons, then drag to pan. Tap the percentage to fit. Undo and redo work within the current session. Save an editable project to keep your work.
@@ -19,29 +85,7 @@ Two workspaces share 12 sacred motifs and 20 crop-circle interpretations. Downlo
 - In Garden, use **Adjust** to choose hex radius in metres and select outlines or filled interiors. Place the designs, then use **Garden Files → Download hex map · JSON**. The last placed design determines the label, type and color of a shared cell. The file omits the site origin and imagery. User-entered layer labels become notes.
 - In [Permaculture Hex Grid Map Editor](https://github.com/Aggredicus/permaculture-hex-map-editor), save any existing work. Under **Import / Export Map**, select the downloaded file and press **Import JSON**. This replaces the open map. The pointy grid, cell coordinates, types, notes and colors are editable. Cell radius metadata is informational. The editor works in grid units and does not automatically georeference the layout.
 - To add cells instead, use **Copy cells for an existing map**. In the editor set orientation to pointy, choose **Select**, tap your target center and choose **Paste**. Leave room for the reported radius on every side. Paste overwrites occupied cells and skips positions outside the grid. Clipboard access depends on the browser. A blocked copy downloads a complete JSON map.
-- Keep the original Studio or Garden project to edit curves and layout settings. Hex conversion approximates curves and can merge fine detail. The map format is permahex-map-v2 and paste uses permahex-clipboard-v1. To run tests/hex_editor.py, set HEX_EDITOR to the editor's local index.html. The integration check uses the editor's Import JSON, Paste and Export JSON controls.
-
-## Workshop build and tests
-
-Use Python with Playwright, Pillow and Chromium. Set CHROMIUM to a local executable if needed. In an empty working directory, run the following with paths adjusted to your checkout.
-
-```sh
-ART_PACK="$PWD/art" python /path/to/repo/tests/studio.py
-python /path/to/repo/package.py "$PWD/art"
-```
-
-For the responsive workflow checks, also run tests/workflows.py with the same Chromium setting. The Studio test exercises offline exports and generates 20 matching projects, PNGs and SVGs. The package script adds the rendered workshop gallery and checksums. The HTML workshop template needs the generated art folder. Do not commit generated archives or artwork. Studio integration and workshop material added by Permaculture Works, December 2026. GNU GPL version 3, see LICENSE.
-
-
-## Garden quick start
-
-The demonstration origin is Riverside Park, Grand Rapids. Confirm your own site before producing geographic files. The **Garden Files** menu (**Files** on phones) saves layouts and editable projects. Choose **Studio** to return to your artwork or **Export** to isolate a garden stencil.
-
-1. Open the live demo in your browser.
-2. Choose **Map** to search for a property and select Street, Satellite or Terrain. The **Site** panel also accepts coordinates.
-3. Pick a stencil in **Library**, set width and rotation in **Adjust**, then tap its center and choose **Place stencil**. To edit it later, choose it in **Layers**. Pinch to zoom on the canvas. The matching hex cells overlay is optional under **Adjust**.
-4. Open Scene Lab to analyze an image, explore fitted geometric constructions, and transfer a custom pattern into the landscape editor.
-5. Export your design as KML, GeoJSON, SVG, or hex-editor JSON.
+- Keep the original Studio or Garden project to edit curves and layout settings. Hex conversion approximates curves and can merge fine detail. The map format is permahex-map-v2 and paste uses permahex-clipboard-v1.
 
 ## Wiltshire crop-circle stencils
 
@@ -51,36 +95,29 @@ Filter by name, location, or year in the crop-circle library; select a formation
 
 References: [Temporary Temples photographic archives](https://temporarytemples.co.uk/crop-circles/1996-crop-circles), [Milk Hill Galaxy](https://temporarytemples.co.uk/product/milk-hill-2001-overhead), [Barbury Castle 1991](https://www.cropcirclearchives.co.uk/archives/1991/barbry91.html), [2008 formations](https://temporarytemples.co.uk/crop-circles/2008-crop-circles).
 
-## Editing designs
+## Local use and privacy
 
-- **Eraser:** enable the tool under the canvas or map, then click or tap a placed stencil to remove the entire stencil. When shapes overlap, the topmost matching stencil is removed first. Select a template or toggle Eraser off to leave erase mode.
-- **Clear All:** remove all placed stencils after confirmation while keeping the property location and hex grid settings.
-- **Undo:** restores the prior project state, including after an erasure or Clear All. Undo history is session-local; export a project for durable backups.
+Download `index.html` and open it directly in a current desktop Chrome or Edge browser. The workshop ZIP starts in Studio and includes a gallery, 20 editable projects with PNG and SVG artwork, and four exercises. Extract it before opening `WORKSHOP.html`.
 
-## Regional aerial imagery and terrain
+Design, Studio and local image work run offline. Maps, search, archive links and GitHub require internet. Text searches use Photon/OpenStreetMap or the optional Google Maps connection. Map providers receive requests for the area being viewed. Check garden projects and geographic exports for location information before sharing. Hex map exports omit the origin but keep user-entered labels as notes.
 
-Pinch or scroll for fractional zoom. The map adjusts to screen rotation and changes in the controls. Satellite and Terrain fill the viewport with available imagery, reuse loaded images as you zoom and replace temporary overviews when sharper imagery arrives. Zooming past the source resolution enlarges existing pixels. A missing detailed tile can fall back to a correctly aligned lower-resolution image. If the service is unavailable at every level, tap the selected layer again to retry.
+## Report an issue
 
-The active layer shares requests and keeps a bounded set of decoded images in memory. Map pixels stay separate from the design and its exports. Run tests/maps.py with Chromium and Playwright to check layout, unavailable images, zoom, and recovery. It uses simulated map images and the app's integrity-checked Leaflet assets. Set LEAFLET_DIR to a directory containing leaflet.js and leaflet.css for an offline run.
+Choose **Report Issue** in Garden Files, Studio’s Export panel or the Scene Lab header. The link opens an editable GitHub draft with the release and workspace. Describe the steps, expected result and what happened. For terrain issues, include the layer, interval and approximate zoom. Use a public example where possible. Remove private details and crop screenshots before submitting. You can also [open a blank issue](https://github.com/Aggredicus/Sacred-Geometry-Garden-Templates/issues/new).
 
-In Map mode choose **Satellite → Auto aerial** to prioritize Michigan's publicly viewable MiSAIL 12-inch imagery near Grand Rapids (approximately 120 miles), with USGS NAIP and National Map imagery as fallbacks. Choose Michigan aerial or US aerial manually if a source is blank. Michigan imagery is view-only; it is not downloaded into the project or redistributed. Coverage and image dates vary, and zooming past a source's native resolution adds no detail.
+## Workshop build and tests
 
-In **Map → Terrain → Contours**, enter the vertical interval in feet (0.1 to 1,000, initially 2). A darker line marks every fifth displayed contour. Small intervals can reveal more lines on gentle slopes but do not improve the accuracy of the elevation data. If lines crowd together, the interval readout shows the wider spacing in use. Zoom in to restore the requested spacing. If no level crosses your view, decrease the interval or zoom out.
+Use Python with Playwright, Pillow and Chromium. Set `CHROMIUM` if using a local executable. Run from the repository root. Set `LEAFLET_DIR` to a directory containing the integrity-checked Leaflet 1.9.4 JS and CSS files for offline map tests.
 
-The browser derives linework from an online USGS 3DEP elevation grid. Changing the interval reuses the current grid. The contour background is view-only and stays out of exports. Run tests/contours.py with the same setup as tests/maps.py for the synthetic terrain checks.
+```sh
+python tests/workflows.py
+python tests/maps.py
+python tests/contours.py
+HEX_EDITOR=/path/to/hex-editor/index.html python tests/hex_editor.py
+ART_PACK="$PWD/art" python tests/studio.py
+python package.py "$PWD/art"
+```
 
-Choose **Terrain** to explore the [USGS 3DEP bare-earth DEM](https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer) using hillshade, elevation relief, slope, aspect, or adjustable contours. Existing stencil positions remain in geographic coordinates. Michigan's QL2 LiDAR collected in 2015–2020 is available via the National Map; the online DEM is a multi-resolution mosaic, not a guarantee of one-meter coverage everywhere. These views are not raw point clouds or survey-grade measurements. Use the [3DEP index](https://index.nationalmap.gov/arcgis/rest/services/3DEPElevationIndex/MapServer) and field measurements to verify local resolution and terrain before installation.
+The map tests simulate imagery, outages and elevation grids. The contour checks cover line counts, interpolation, labels, interval changes and recovery. The hex integration test imports and re-exports through the companion editor. The build adds gallery links and checksums. Keep generated archives and example artwork out of source control.
 
-Sources: [Michigan MiSAIL](https://www.michigan.gov/dtmb/services/maps/misail), [USGS 3DEP products](https://www.usgs.gov/3d-elevation-program/about-3dep-products-services), [USGS NAIP imagery](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer).
-
-## Local use
-
-Download `index.html` and open it in a browser. Local design and research functions do not require a server. Online address search and map imagery require an internet connection.
-
-## Research notes
-
-Geometric fits are hypotheses, not proof of historical intent. Scene Lab is an exploratory research tool; the browser-native JSON agent interface is not a standalone MCP server. Verify real-world scale, orientation, and site conditions before construction.
-
-## Deployment
-
-The GitHub Pages workflow deploys the main branch. See the [Actions tab](https://github.com/Aggredicus/Sacred-Geometry-Garden-Templates/actions) for deployment status.
+[Deployment status](https://github.com/Aggredicus/Sacred-Geometry-Garden-Templates/actions) · [GNU GPL version 3](LICENSE) · Workshop by Permaculture Works

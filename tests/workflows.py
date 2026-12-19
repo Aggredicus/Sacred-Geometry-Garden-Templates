@@ -1,9 +1,23 @@
 """Offline browser checks for the garden, Studio and the embedded Scene Lab."""
 import os
+from urllib.parse import urlparse, parse_qs
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 url=Path(os.getenv('STUDIO',Path(__file__).resolve().parents[1]/'index.html')).resolve().as_uri()
+def check_report(page,area):
+    link=page.locator('a.issue-link[data-area="'+area+'"]')
+    assert link.is_visible() and link.get_attribute('target')=='_blank'
+    assert 'noreferrer' in link.get_attribute('rel')
+    url=urlparse(link.get_attribute('href'))
+    assert url.netloc=='github.com' and url.path=='/Aggredicus/Sacred-Geometry-Garden-Templates/issues/new'
+    params=parse_qs(url.query)
+    assert set(params)=={'title','body'} and params['title'][0].startswith('['+area+']')
+    body=params['body'][0]
+    assert 'public' in body and 'Steps to reproduce' in body and 'rc.6' in body
+    assert 'Riverside' not in body and '43.0143' not in body and 'test-private' not in body
+    assert link.evaluate('el=>el.getBoundingClientRect().right<=innerWidth+1')
+
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or None)
     errors=[]
@@ -29,7 +43,9 @@ with sync_playwright() as pw:
         assert p.is_visible('#size')
         p.click('#placeMobile')
         assert p.evaluate('project.stencils.length===1')
+        p.evaluate("document.querySelector('#addressQuery').value='test-private'")
         p.click('#export')
+        check_report(p,'Garden')
         assert p.is_enabled('[data-export=svg]') and p.is_disabled('[data-export=kml]')
         p.click('#closeExport')
         p.click('#mapMode')
@@ -37,6 +53,7 @@ with sync_playwright() as pw:
         assert p.is_visible('#addressQuery')
         p.click('#designMode')
         p.click('#sceneOpen')
+        check_report(p,'Scene Lab')
         f=p.frame_locator('#sceneFrame')
         for name in ['construct','research','agents','discover']:
             f.locator('[data-tab='+name+']').click()
@@ -56,6 +73,7 @@ with sync_playwright() as pw:
         p.keyboard.press('Escape')
         assert p.is_visible('#studio') and not p.is_visible('#stZoomTools')
         if w<=900:p.click('#stMobile button:last-child')
+        check_report(p,'Studio')
         p.check('#stClear')
         p.select_option('#stRes','1024')
         if w<=900:p.click('#stMobile button:first-child')
