@@ -477,6 +477,39 @@ a.issue-link{display:inline-flex;align-items:center;justify-content:center;gap:4
 #mapActions button{touch-action:manipulation}
 #scanNote{font-size:13px;color:#0b5950}
 #map .structure-id{color:white;background:#392544;border:1px solid white;border-radius:6px;font:600 12px/18px system-ui;text-align:center;pointer-events:none}
+#structureDialog{width:min(940px,96vw);padding:16px;max-height:96dvh}
+#structureDialog .pane-title{margin-bottom:12px}
+#structureDialog .pane-title h2{margin:0}
+#reviewTabs{display:flex;gap:3px;margin-bottom:12px}
+#reviewTabs button{flex:1;min-height:39px;white-space:nowrap}
+#reviewTabs [aria-pressed=true]{background:#0f6058;color:white}
+#reviewLayout{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(280px,1fr);gap:16px}
+#reviewLayout section{min-width:0}
+#reviewLayout p{margin:0 0 9px;line-height:1.4;font-size:13px}
+#reviewMap{height:clamp(310px,53dvh,550px);background:#274843;border-radius:12px;min-width:0}
+#reviewMap .leaflet-tile-pane{filter:brightness(.82)}
+#reviewMap .leaflet-control-attribution{font-size:10px}
+#reviewMap .leaflet-tooltip{font:bold 12px system-ui;padding:2px 6px;background:#143d3d;border:1px solid #ffffffe0;color:white;border-radius:6px}
+#reviewMap .leaflet-tooltip:before{display:none}
+#reviewMap .corner{background:#fff;border:3px solid #086d60;border-radius:50%;box-shadow:0 0 0 2px #fff9}
+#selectTools{display:flex;justify-content:space-between;gap:4px}
+#selectTools button{min-height:36px;font-size:12px;padding:4px 7px}
+#scanList{max-height:clamp(105px,24dvh,270px)}
+#scanList label{padding:6px 8px;font-size:12px;border-radius:8px;border:1px solid var(--line);margin:0 0 5px;min-height:42px}
+#scanList label:has(input:checked){background:#e2f3e9;border-color:#8bb7a7}
+#reviewLayout .areaReadout{padding:9px 10px;margin:9px 0;background:#eef2ec;border-radius:8px;color:#174d43;font-weight:600}
+#reviewProblem:empty,#scanArea:empty,#selectTools:has(#selectToggle[hidden]){display:none}
+#reviewLayout #reviewProblem{color:#963825;margin:8px 0}
+#turnRect{width:100%;accent-color:#12635a}
+#structureDialog small{font-size:11px;line-height:1.4;color:#49625a}
+#structureDialog .wide{min-height:43px}
+@media(max-width:670px){
+ #structureDialog{padding:11px}
+ #reviewTabs button{font-size:12px;padding:4px 6px}
+ #reviewLayout{grid-template-columns:1fr;gap:10px}
+ #reviewMap{height:clamp(178px,32dvh,325px)}
+ #scanList{max-height:clamp(84px,15dvh,180px)}
+}
 </style></head><body><header><div class="brand"><svg class="mark" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="30" cy="30" r="26"/><circle cx="30" cy="30" r="12"/><circle cx="42" cy="30" r="12"/><circle cx="18" cy="30" r="12"/><circle cx="36" cy="19.6" r="12"/><circle cx="24" cy="19.6" r="12"/><circle cx="36" cy="40.4" r="12"/><circle cx="24" cy="40.4" r="12"/></svg><div><div class="eyebrow">Permaculture Works</div><h1>Living Geometry</h1></div></div><div class="head-actions"><button id="studioHome" title="Open pattern Studio">Studio</button><button id="new" class="desktop-new">New</button><button id="open">Open</button><button id="sceneOpen" title="Analyze image and discover a custom stencil">Scene Lab</button><button id="export" class="primary"><span>Garden </span>Files</button><input id="file" type="file" accept=".json,application/json" hidden></div></header>
 <div class="workspace"><aside aria-label="Garden tools">
 <nav id="gardenNav" class="seg" aria-label="Garden tools"><button data-pane="library" aria-pressed="true">Library</button><button data-pane="adjust">Adjust</button><button data-pane="layers">Layers</button><button data-pane="site">Site</button></nav>
@@ -563,15 +596,41 @@ a.issue-link{display:inline-flex;align-items:center;justify-content:center;gap:4
   </div>
 </dialog>
 <dialog id="structureDialog" aria-labelledby="structureTitle">
-<div class="pane-title"><h2 id="structureTitle">Structures</h2><button id="scanClose">Close</button></div>
-<p>Scan the visible area for US buildings. This can include neighboring properties. Check outlines against Satellite.</p>
-<p id="scanNote" role="status"></p><div id="scanList"></div>
-<div class="row7"><button id="nearestOnly">Closest only</button><button class="primary" id="addScanned">Add selected</button></div>
-<small>FEMA / ORNL · USA Structures. New IDs follow the last structure number. Each structure adds an editable outline and filled hex cells.</small>
-<hr><form id="rectangleForm"><h3>Rectangle at map center</h3>
-<div class="row7"><label>Width · m<input id="rectWidth" type="number" min="0.5" max="500" step="any" required value="10"></label><label>Depth · m<input id="rectDepth" type="number" min="0.5" max="500" step="any" required value="8"></label><label>Rotate · °<input id="rectBearing" type="number" min="0" max="359" required value="0"></label></div>
-<button class="wide">Add rectangle</button></form>
-<p class="hint">Adjust each layer under Layers. Adding to a demo project sets its site to the map center.</p></dialog>
+ <div class="pane-title"><h2 id="structureTitle">Structures</h2><button id="scanClose">Close</button></div>
+ <div id="reviewTabs" class="seg" aria-label="Building tools">
+  <button data-review="scan" aria-pressed="true">Find buildings</button>
+  <button data-review="trace">Trace</button>
+  <button data-review="rect">Rectangle</button>
+ </div>
+ <div id="reviewLayout">
+  <div id="reviewMap" aria-label="Satellite view of building outlines"></div>
+  <section>
+   <div id="scanPanel">
+    <p id="scanNote" role="status"></p>
+    <div id="scanList"></div>
+    <div id="selectTools"><button id="nearestOnly">Closest only</button><button id="selectToggle">Clear selection</button></div>
+    <p id="scanArea" class="areaReadout"></p>
+    <button class="wide primary" id="addScanned">Add selected</button>
+    <small>FEMA / ORNL · USA Structures. Check for missing buildings and neighboring properties.</small>
+   </div>
+   <div id="tracePanel" hidden>
+    <p>Tap each corner in order. The last point connects to the first. Drag a point to refine it.</p>
+    <div class="row7"><button id="backPoint">Undo corner</button><button id="clearTrace">Start over</button></div>
+    <p id="traceArea" class="areaReadout" role="status"></p>
+    <button class="primary wide" id="addTrace">Add outline</button>
+   </div>
+   <form id="rectangleForm" hidden>
+    <p>Tap the roof center. Enter the dimensions and turn the outline to match its edges.</p>
+    <div class="row7"><label>Width · m<input id="rectWidth" type="number" min="0.5" max="500" step="any" required value="10"></label><label>Depth · m<input id="rectDepth" type="number" min="0.5" max="500" step="any" required value="8"></label><label>Angle · °<input id="rectBearing" type="number" min="0" max="359" required value="0"></label></div>
+    <input aria-label="Rotate rectangle" type="range" id="turnRect" min="0" max="359" value="0">
+    <p id="rectArea" class="areaReadout"></p>
+    <button class="primary wide">Add rectangle</button>
+   </form>
+   <p id="reviewProblem" role="alert"></p>
+   <small id="siteHelp">Estimates only. Check dimensions on site.</small>
+  </section>
+ </div>
+</dialog>
 <dialog id="exports"><div class="pane-title"><h2>Garden files</h2><a class="issue-link" data-area="Garden" href="https://github.com/Aggredicus/Sacred-Geometry-Garden-Templates/issues/new" rel="noopener noreferrer" target="_blank" title="Open a public GitHub issue draft in a new tab">Report Issue <span aria-hidden="true">↗</span></a><button id="closeExport">Close</button></div><div class="hint">Save the layout as a project to continue editing it later.</div><div class="dialog-actions"><button id="openGarden">Open garden project</button><button data-export="project">Save garden project · JSON</button><button id="stExportDraft">Export current stencil · PNG, SVG or DXF</button><h3>Placed designs</h3><div class="hint" id="fileHint"></div><button data-export="svg">Drawing · SVG</button><button data-export="kml">Google Earth KML · stencil polygons</button><button data-export="hexkml">Google Earth KML · hex cells</button><button data-export="geojson">GeoJSON · stencil polygons</button><h3>Hex Map Editor</h3><div class="hint" id="gardenHexInfo"></div><button data-export="hex">Download hex map · JSON</button><button data-export="copy">Copy cells for an existing map</button></div><p class="notice">Geographic files include the confirmed site. Hex files approximate outlines or fills. Overlapping polygons remain separate.</p><p id="fileFeedback" role="status"></p></dialog><div id="toast" role="status" aria-live="polite"></div>
 <section id="sceneLab" hidden aria-label="Geometric Archaeology research workspace"><div class="lab-bar"><strong>Scene Lab</strong><a class="issue-link" data-area="Scene Lab" href="https://github.com/Aggredicus/Sacred-Geometry-Garden-Templates/issues/new" rel="noopener noreferrer" target="_blank" title="Open a public GitHub issue draft in a new tab">Report Issue <span aria-hidden="true">↗</span></a><button id="sceneClose">Back to garden</button></div><iframe id="sceneFrame" title="Geometric Archaeology"></iframe></section><script>
 'use strict';
@@ -1079,14 +1138,14 @@ function nearbyStructures(data,f){
 function addStructures(items){
  if(!items.length)return;
  if(survey.project!==project||survey.source!==project.origin){toast('Site changed. Reopen Structures.');return}
- if(project.stencils.length+items.length>100){$('scanNote').textContent='Select fewer structures. A project holds 100 layers.';return}
+ if(project.stencils.length+items.length>100){$('reviewProblem').textContent='Select fewer structures. A project holds 100 layers.';return}
  let number=Math.max(0,...project.stencils.filter(isBuilding).map(s=>s.structureId));
  const additions=items.map(item=>{
   const {distance,contains,...s}=item;
   const structureId=++number;
-  return {...s,structureId,name:'S'+structureId+' · '+(s.sourceId?'Building':'Rectangle'),id:'structure-'+Date.now()+'-'+structureId};
+  return {...s,structureId,name:'S'+structureId+' · '+(s.sourceId?'Building':s.traced?'Outline':'Rectangle'),id:'structure-'+Date.now()+'-'+structureId};
  });
- if(!valid({...project,stencils:project.stencils.concat(additions)})){$('scanNote').textContent='Unsupported geometry. Try a smaller selection.';return}
+ if(!valid({...project,stencils:project.stencils.concat(additions)})){$('reviewProblem').textContent='Unsupported geometry. Try a smaller selection.';return}
  checkpoint();
  if(!project.origin.confirmed)project.origin=survey.origin;
  project.stencils.push(...additions);
@@ -1096,26 +1155,154 @@ function addStructures(items){
  const missing=additions.length-new Set(sampled.cells.map(c=>c.value)).size;
  toast('Added '+items.length+' structure'+(items.length===1?'':'s')+'. '+(missing?'Some lack cells. Adjust hex radius.':'Undo to remove this group.'));
 }
-function selectionCount(){
- const n=$('scanList').querySelectorAll('input:checked').length;
- $('addScanned').disabled=!n;$('addScanned').textContent='Add selected ('+n+')';
+// Distances are computed from the vector vertices in the garden's local
+// metre plane. Grid resolution never changes a measured footprint.
+function footprintMetrics(ring){
+ let area=0,perimeter=0;
+ for(let i=0;i<ring.length;i++){
+  const [x,y]=ring[i],[u,v]=ring[(i+1)%ring.length];
+  area+=x*v-y*u;perimeter+=Math.hypot(x-u,y-v);
+ }
+ return {area:Math.abs(area)/2,perimeter};
 }
+function areaText(area){
+ return area.toLocaleString('en-US',{maximumFractionDigits:1})+' m² · '+Math.round(area/.09290304).toLocaleString('en-US')+' ft²';
+}
+function traceIssue(points){
+ if(points.length<3)return 'Add at least three corners.';
+ const side=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ const touches=(a,b,c)=>segDist(...c,a,b)<1e-6;
+ const n=points.length;
+ for(let i=0;i<n;i++){
+  const a=points[i],b=points[(i+1)%n];
+  if(Math.hypot(a[0]-b[0],a[1]-b[1])<.05)return 'Separate adjacent corners by at least 5 cm.';
+  for(let j=i+2;j<n;j++){
+   if(!i&&j===n-1)continue;
+   const c=points[j],d=points[(j+1)%n];
+   if((side(a,b,c)*side(a,b,d)<0&&side(c,d,a)*side(c,d,b)<0)||
+     touches(a,b,c)||touches(a,b,d)||touches(c,d,a)||touches(c,d,b))return 'Edges cross or touch. Move a corner.';
+  }
+ }
+ if(footprintMetrics(points).area<.25||!asFootprint(points,null))return 'Check size and distance from the site.';
+ return '';
+}
+function reviewLocation(p){
+ const [lng,lat]=geo(...p,survey.origin);return [lat,lng];
+}
+function reviewPoint(latlng){return local(latlng.lat,latlng.lng,survey.origin)}
+function rectangleItem(){
+ if(!$('rectangleForm').checkValidity())return null;
+ const w=$('rectWidth').valueAsNumber,h=$('rectDepth').valueAsNumber,[cx,cy]=survey.anchor;
+ const item=asFootprint([[-w,-h],[w,-h],[w,h],[-w,h]].map(([x,y])=>[cx+x/2,cy+y/2]),null);
+ if(item)item.angle=$('rectBearing').valueAsNumber;
+ return item;
+}
+function previewTrace(){
+ const {trace,sketch}=survey;
+ sketch.clearLayers();
+ const pts=trace.map(reviewLocation);
+ const issue=traceIssue(trace);
+ const color=issue&&pts.length>2?'#ff7758':'#ffd377';
+ if(pts.length>=2)(pts.length>2?L.polygon:L.polyline)(pts,{interactive:false,color,weight:3}).addTo(sketch);
+ $('addTrace').disabled=!!issue;
+ $('backPoint').disabled=$('clearTrace').disabled=!trace.length;
+ $('traceArea').textContent=issue||areaText(footprintMetrics(trace).area)+' · '+trace.length+' corners';
+}
+function drawReview(){
+ if(!survey?.viewer)return;
+ const {tool,sketch,handles,trace}=survey;
+ sketch.clearLayers();handles.clearLayers();
+ if(tool==='rect'){
+  const item=rectangleItem();
+  if(item)L.polygon(polygons(item)[0].map(reviewLocation),{interactive:false,color:'#ffd377',weight:3}).addTo(sketch);
+  $('rectArea').textContent=item?areaText(footprintMetrics(polygons(item)[0]).area):'Check the dimensions and angle.';
+  return;
+ }
+ if(tool==='trace'){
+  previewTrace();
+  trace.forEach((p,i)=>{
+   L.marker(reviewLocation(p),{icon:L.divIcon({className:'corner',iconSize:[17,17]}),draggable:true,title:'Corner '+(i+1)}).on('drag',e=>{
+    trace[i]=reviewPoint(e.target.getLatLng());previewTrace();
+   }).addTo(handles);
+  });
+  return;
+ }
+ const boxes=$('scanList').querySelectorAll('input');
+ survey.items.forEach((item,i)=>{
+  const input=boxes[i];if(!input)return;
+  const selected=input.checked;
+  const style={color:selected?'#8fffd4':'#fff',weight:selected?3:2,dashArray:selected?null:'5 5',fillColor:selected?'#007a62':'#303b44',fillOpacity:selected?.45:.21};
+  const shape=L.polygon(polygons(item)[0].map(reviewLocation),style).addTo(sketch);
+  shape.bindTooltip(String(i+1),{permanent:true,direction:'center'});
+  shape.on('click',()=>{input.checked=!input.checked;selectionCount()});
+ });
+}
+function selectionCount(){
+ const chosen=[...$('scanList').querySelectorAll('input:checked')];
+ const n=chosen.length,total=survey.items.length;
+ const area=chosen.reduce((sum,el)=>sum+footprintMetrics(polygons(survey.items[+el.value])[0]).area,0);
+ $('selectToggle').hidden=!total;
+ $('selectToggle').textContent=n===total?'Clear selection':'Select all';
+ $('scanArea').textContent=total?n+' of '+total+' · '+areaText(area):'';
+ $('addScanned').disabled=!n;$('addScanned').textContent='Add selected ('+n+')';
+ drawReview();
+}
+function selectTool(tool){
+ survey.tool=tool;$('reviewProblem').textContent='';
+ for(const b of $('reviewTabs').children)b.setAttribute('aria-pressed',String(tool===b.dataset.review));
+ $('scanPanel').hidden=tool!=='scan';$('rectangleForm').hidden=tool!=='rect';$('tracePanel').hidden=tool!=='trace';
+ drawReview();
+}
+function openReview(){
+ const f=survey;
+ $('structureDialog').showModal();
+ $('siteHelp').textContent=(project.origin.confirmed?'':'Adding a building sets the site at the original map center. ')+'Estimates only. Check dimensions on site.';
+ f.viewer=L.map('reviewMap',{maxZoom:22,zoomSnap:.25,zoomDelta:.5,attributionControl:true});
+ f.viewer.attributionControl.setPrefix(false);
+ f.viewer.fitBounds(f.b,{animate:false});
+ rasterLayer($('aerialSource').value,false).addTo(f.viewer);
+ f.sketch=L.layerGroup().addTo(f.viewer);f.handles=L.layerGroup().addTo(f.viewer);
+ f.trace=[];f.anchor=[f.x,f.y];
+ f.viewer.on('click',e=>{
+  const pt=reviewPoint(e.latlng);
+  if(f.tool==='rect')f.anchor=pt;
+  else if(f.tool==='trace'){
+   if(f.trace.length>=200){$('reviewProblem').textContent='Maximum 200 corners.';return}
+   f.trace.push(pt);
+  }else return;
+  drawReview();
+ });
+ f.resize=new ResizeObserver(()=>f.viewer?.invalidateSize({animate:false}));f.resize.observe($('reviewMap'));
+ selectTool('scan');
+}
+for(const button of $('reviewTabs').children)button.onclick=()=>selectTool(button.dataset.review);
+$('backPoint').onclick=()=>{survey.trace.pop();drawReview()};
+$('clearTrace').onclick=()=>{survey.trace=[];drawReview()};
+$('addTrace').onclick=()=>{if(!traceIssue(survey.trace))addStructures([{...asFootprint(survey.trace,null),traced:true}])};
+$('selectToggle').onclick=()=>{
+ const boxes=[...$('scanList').querySelectorAll('input')],all=boxes.every(el=>el.checked);
+ boxes.forEach(el=>el.checked=!all);selectionCount();
+};
 $('scanList').onchange=selectionCount;
 $('addScanned').onclick=()=>addStructures([...$('scanList').querySelectorAll('input:checked')].map(el=>survey.items[+el.value]));
 $('nearestOnly').onclick=()=>{[...$('scanList').querySelectorAll('input')].forEach((box,i)=>box.checked=!i);selectionCount()};
 $('scanClose').onclick=()=>$('structureDialog').close();
-$('structureDialog').onclose=()=>scanAbort?.abort();
+$('structureDialog').onclose=()=>{
+ scanAbort?.abort();survey.resize?.disconnect();survey.viewer?.remove();survey.viewer=null;
+};
+$('rectangleForm').oninput=e=>{
+ if(e.target.id==='turnRect')$('rectBearing').value=e.target.value;
+ else $('turnRect').value=$('rectBearing').value;
+ drawReview();
+};
 $('rectangleForm').onsubmit=e=>{
- e.preventDefault();
- const w=$('rectWidth').valueAsNumber,h=$('rectDepth').valueAsNumber;
- const s=asFootprint([[-w,-h],[w,-h],[w,h],[-w,h]].map(([x,y])=>[survey.x+x/2,survey.y+y/2]),null);
- s.angle=$('rectBearing').valueAsNumber;addStructures([s]);
+ e.preventDefault();const item=rectangleItem();if(item)addStructures([item]);
 };
 $('scanBuildings').onclick=async()=>{
  try{survey=siteFrame()}catch(e){toast(e.message);return}
  const current=survey,{b}=survey;
  $('scanList').replaceChildren();selectionCount();$('nearestOnly').hidden=true;
- $('structureDialog').showModal();
+ openReview();
  $('scanNote').textContent='Looking up mapped US building footprints…';
  const controller=scanAbort=new AbortController();
  const timer=setTimeout(()=>controller.abort(),30000);
@@ -1128,13 +1315,12 @@ $('scanBuildings').onclick=async()=>{
   const data=await r.json();if(current!==survey||controller.signal.aborted)return;
   const omitted=nearbyStructures(data,current);
   const list=current.items;
-  $('scanNote').textContent=(list.length?list.length+' new · nearest first. Uncheck neighbors before adding.':'No new mapped buildings. Try a wider view or add a rectangle.')+(omitted?' Skipped '+omitted+' complex or invalid features.':'');
+  $('scanNote').textContent=(list.length?list.length+' new · tap roofs to select. Check for neighbors.':'No new buildings here. Trace an outline or add a rectangle.')+(omitted?' Skipped '+omitted+' complex or invalid features.':'');
   for(const [i,item] of list.entries()){
    const row=document.createElement('label'),input=document.createElement('input');
    input.type='checkbox';input.checked=true;input.value=i;
-   const [x0,y0,x1,y1]=bounds(polygons(item));
    const where=item.contains?'At center':Math.round(item.distance)+' m '+['E','SE','S','SW','W','NW','N','NE'][(Math.round(Math.atan2(item.y-current.y,item.x-current.x)*4/Math.PI)+8)%8];
-   row.append(input,where+' · '+(x1-x0).toFixed(1)+' × '+(y1-y0).toFixed(1)+' m bounds');
+   row.append(input,(i+1)+' · '+where+' · '+Math.round(footprintMetrics(polygons(item)[0]).area)+' m²');
    $('scanList').append(row);
   }
   $('nearestOnly').hidden=list.length<2;selectionCount();
