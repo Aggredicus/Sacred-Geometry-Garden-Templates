@@ -32,6 +32,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        # The Git remote uses SHA-256. Match it when checkout initializes the runner.
+        env:
+          GIT_DEFAULT_HASH: sha256
         with:
           # Publish the current main branch rather than an unavailable event SHA.
           ref: refs/heads/main
