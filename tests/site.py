@@ -1,5 +1,5 @@
 """Headless address, footprint, grid and terrain export regressions with known geography."""
-import base64,hashlib,io,json,os,struct,zipfile
+import csv,base64,hashlib,io,json,os,struct,zipfile
 from urllib.parse import urlparse,parse_qs
 from urllib.request import urlopen
 from pathlib import Path
@@ -61,6 +61,14 @@ with sync_playwright() as pw:
     p.click('#addressSubmit')
     assert p.evaluate("Math.abs(map.getCenter().lng+85.67)<.000005&&project.origin.lat===43.02")
     assert p.evaluate("""rankAddress([{label:'124 Demo St',precision:'address'},{label:'123 Demo St',precision:'address'}],'123 Demo St')[0].label==='123 Demo St'""")
+    assert p.evaluate('''()=> {
+        const row={label:"123 Pine Grove Ave",street:"Pine Grove Avenue",house:"123",city:"Test City",zip:"49000",precision:"address"};
+        const preview=q=>!!rankAddress([row],q)[0].preview;
+        return !preview('123 Pine Grove Ave, Test City, MI 49000') &&
+               preview('123 Pine Street, Test City, MI 49000') &&
+               preview('123 Pine Grove Ave, Test City, MI 49001') &&
+               preview('123 Pine Grove Ave, Other Town, MI 49000')
+    }''')
     print('PASS street preview, exact pin, address ranking, Census and coordinate centering')
     fixtures=p.evaluate("""[0,18].map((x,i)=>({attributes:{OBJECTID:i+1},geometry:{rings:[[[-5,-4],[5,-4],[5,4],[-5,4],[-5,-4]].map(([a,b])=>geo(x+a,b))]}}))""")
     p.click('#scanBuildings')
@@ -101,17 +109,35 @@ with sync_playwright() as pw:
     assert any(c['q']==c['r']==0 and c['value']==1 for c in cells)
     assert p.evaluate("geographicFeatures().every(f=>f.geometry.coordinates[0].length===5&&f.properties.structureId)")
     print('PASS numbered footprint fills, straight corners, deduplication, rectangle, undo')
+    p.click('#export')
+    with p.expect_download() as d:p.click('#downloadInventory')
+    report=d.value.path().read_bytes()
+    metrics=list(csv.DictReader(io.StringIO(report.decode())))
+    assert [row['structure_id'] for row in metrics]==['S1','S2']
+    assert all(row['area_m2']=='80.00' and row['perimeter_m']=='36.00' for row in metrics)
+    p.click('#closeExport')
     p.check('#doubleMap')
     with p.expect_download() as dl:p.click('#exportTerrain')
     with zipfile.ZipFile(dl.value.path()) as z:
         assert z.testzip() is None
         manifest=json.loads(z.read('manifest.json'))
+        assert z.read('buildings.csv')==report
+        assert manifest['buildingCount']==2 and manifest['layers']=='shown'
         assert manifest['locallyDerived']==['slope'] and not manifest['unavailable']
         assert len({z.read(k) for k in z.namelist() if k.endswith('.pgw')})==1
         for key in ('hillshade','elevation','aspect','slope','contours'):
             im=Image.open(io.BytesIO(z.read(key+'.png')))
             assert im.size==(manifest['width'],manifest['height'])
     assert p.evaluate("terrainGradient(1,0).aspect===270 && terrainGradient(0,1).aspect===0 && Math.abs(terrainGradient(1,0).slope-45)<1e-6")
+    p.select_option('#exportContent','base')
+    with p.expect_download() as dl:p.click('#exportTerrain')
+    with zipfile.ZipFile(dl.value.path()) as z:
+        assert 'buildings.csv' not in z.namelist()
+        assert json.loads(z.read('manifest.json'))['buildingCount']==0
+        im=Image.open(io.BytesIO(z.read('hillshade.png')))
+        assert im.getpixel((im.width//2,im.height//2))[:3]==(36,165,69)
+    p.select_option('#exportContent','placed')
+    assert p.evaluate('captureFrame().marks.length===2')
     p.click('#terrain')
     with p.expect_download() as dl:p.click('#exportMap')
     assert dl.value.suggested_filename=='living-hillshade.png'
@@ -130,6 +156,12 @@ with sync_playwright() as pw:
         p.click('#mapMode')
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
         p.click('#designMode')
-    print('PASS satellite switch and responsive map controls')
+    p.click('#mapMode')
+    p.route('**/FeatureServer/0/query?*',lambda r:r.abort())
+    p.click('#scanBuildings')
+    p.click('[data-review=trace]')
+    assert p.is_visible('#tracePanel') and p.is_enabled('[data-review=rect]')
+    p.click('#scanClose')
+    print('PASS satellite switch, offline footprint fallback and responsive map controls')
     assert not errors,errors
     b.close()
