@@ -77,6 +77,11 @@ with sync_playwright() as pw:
     p.locator('#reviewMap path.leaflet-interactive').first.click()
     assert p.inner_text('#addScanned')=='Add selected (1)'
     assert '80 m²' in p.inner_text('#scanArea')
+    reviewZoom=p.evaluate('survey.viewer.getZoom()')
+    p.click('button[aria-label="Zoom to footprint 1"]')
+    assert p.evaluate('survey.viewer.getZoom()')>reviewZoom
+    p.click('#allRoofs')
+    assert p.evaluate('survey.viewer.getZoom()')==reviewZoom
     p.click('#selectToggle')
     assert p.inner_text('#addScanned')=='Add selected (2)'
     p.click('#addScanned')

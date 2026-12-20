@@ -17,17 +17,21 @@ For a numbered address, choose a matching house number and street. If only a str
 
 ### Save the map or all five terrain views
 
-- Choose **Export all terrain ↓** above the map to save one ZIP with hillshade, elevation relief, slope, aspect and labeled contours. No placed stencil is required. The files cover the same area, even if you move the map during export. Each PNG includes the visible design, north arrow and ground scale. **2×** increases output dimensions up to 3,072 pixels per side.
+- Choose **Export all terrain ↓** above the map to save one ZIP with hillshade, elevation relief, slope, aspect and labeled contours. No placed stencil is required. The files cover the same area, even if you move the map during export. Each PNG includes a north arrow and ground scale. **Export layers** controls both Map PNG and the ZIP. **As shown** includes the current preview, **Placed designs** uses saved layers, and **Base map only** leaves out all designs and structure labels. **2×** increases output dimensions up to 3,072 pixels per side.
 - Each PNG has a matching PGW world file for GIS. Assign EPSG:3857. The manifest records the extent, dimensions, contour spacing, local calculations and any missing views. **The ZIP includes location data.** Review it before sharing.
 - If a rendered USGS image fails, the app can calculate that view from the elevation grid. Derived views can differ in color and detail from online tiles. If coverage fails, check the export message for partial results.
 - **Map PNG** saves the current view without controls. For satellite downloads select **US aerial**. MiSAIL and optional Google backgrounds are view-only. Map and terrain exports use the built-in map.
 
 ## Building footprints and the satellite grid
 
-1. Center the map on a US property and zoom in to a block or smaller. Choose **Structures** to query [USA Structures from FEMA and Oak Ridge National Laboratory](https://services2.arcgis.com/FiaPA4ga0iQKduv3/arcgis/rest/services/USA_Structures_View/FeatureServer/0). The lookup uses the map bounds. Review distance and direction, choose **Closest only** or uncheck neighbors, then **Add selected**. The map extent is not a parcel boundary. Dates, offsets and coverage vary. Complex polygons with holes, multipart buildings and oversized features may be skipped.
-2. For a missing rectangular building, center the map, enter width, depth and rotation, then use **Add rectangle**. Edit individual layers or undo an import as a group. Compare with imagery and field measurements before relying on dimensions.
+1. Center the map on a US property and zoom in to a block or smaller. Choose **Structures** to query [USA Structures from FEMA and Oak Ridge National Laboratory](https://services2.arcgis.com/FiaPA4ga0iQKduv3/arcgis/rest/services/USA_Structures_View/FeatureServer/0). The lookup uses the map bounds. Tap a numbered roof or check its row to change the selection. Use **Zoom** for a closer look and **Fit area** to return. The review numbers match the list. **Add selected** assigns sequential structure IDs to your selection. The map extent is not a parcel boundary. Dates, offsets and coverage vary. Complex polygons with holes, multipart buildings and oversized features may be skipped.
+2. For a missing building choose **Trace**, tap its corners in order and drag any corner to refine it. Fix crossing edges before adding. For a measured rectangle, select **Rectangle**, tap its center, enter width and depth in metres and adjust rotation. Both tools work if the footprint lookup fails. Edit individual layers or undo an import as a group. Compare with imagery and field measurements before relying on dimensions.
 3. Return to **Design**. After viewing the map or confirming a site, the satellite backdrop follows the grid. Uncheck **Satellite** on the canvas for a plain grid. Imagery is view-only and stays outside project and Hex Editor files.
 4. Buildings retain straight polygon edges and receive sequential IDs. **Layers → Show structure hex fills** controls the preview. Structure cells use center inclusion even with outline conversion selected. Decrease **Adjust → Hex radius** to capture small features. Hex Map Editor receives numeric structure IDs. GeoJSON preserves the vector outlines. A later overlapping layer can overwrite a cell.
+
+### Measure footprints
+
+The selection total includes each selected footprint, even if two overlap. **Files → Building measurements · CSV** lists all placed structures by ID, source, area and perimeter in metric and US customary units. The terrain ZIP includes a CSV for exported structures whose centers are in the frame. Base map only omits that CSV. Each row uses the full local outline, independent of hex radius or clipping at the map edge. Plan area does not account for roof pitch or multiple floors.
 
 ## Terrain analysis
 
@@ -70,6 +74,9 @@ Choose **Design** for an offline drawing canvas or **Map** to work against a rea
 
 | Goal | Where to go | Output |
 | --- | --- | --- |
+| Download one map | Map → Map PNG | Current extent and selected overlay mode |
+| Compare five terrain views | Map → Export all terrain | Aligned PNGs, PGW world files and manifest in a ZIP |
+| Measure buildings | Garden Files → Building measurements | CSV by structure ID |
 | Reopen a garden layout | Garden Files → Save garden project | Garden JSON, including site and placed designs |
 | Take a design into Google Earth | Garden Files → Google Earth KML | Stencil polygons or hex cells at the confirmed site |
 | Use a layout in GIS | Garden Files → GeoJSON | Geographic stencil polygons |
@@ -78,7 +85,7 @@ Choose **Design** for an offline drawing canvas or **Map** to work against a rea
 | Reopen artwork with its settings | Studio → Save | Studio project JSON |
 | Edit cells on a hex grid | Studio → Export → Hex or Garden Files | Hex map JSON or clipboard cells |
 
-Geographic files require placed designs and a confirmed site. The **Export** tab beside Map opens the current motif in Studio. Use **Garden Files** for the placed layout. Use the buttons above the map for imagery and terrain. Artwork exports keep these backgrounds separate.
+GeoJSON and KML require placed designs and a confirmed site. The **Export** tab beside Map opens the current motif in Studio. Use **Garden Files** for the placed layout. Use the buttons above the map for imagery and terrain. Artwork exports keep these backgrounds separate.
 
 ## Scene Lab
 
