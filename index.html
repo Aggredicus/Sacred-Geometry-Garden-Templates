@@ -477,6 +477,51 @@ a.issue-link{display:inline-flex;align-items:center;justify-content:center;gap:4
 #mapActions button{touch-action:manipulation}
 #scanNote{font-size:13px;color:#0b5950}
 #map .structure-id{color:white;background:#392544;border:1px solid white;border-radius:6px;font:600 12px/18px system-ui;text-align:center;pointer-events:none}
+#structureDialog{width:min(940px,96vw);padding:16px;max-height:96dvh}
+#structureDialog .pane-title{margin-bottom:12px}
+#structureDialog .pane-title h2{margin:0}
+#reviewTabs{display:flex;gap:3px;margin-bottom:12px}
+#reviewTabs button{flex:1;min-height:39px;white-space:nowrap}
+#reviewTabs [aria-pressed=true]{background:#0f6058;color:white}
+#reviewLayout{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(280px,1fr);gap:16px}
+#reviewLayout section{min-width:0}
+#reviewLayout p{margin:0 0 9px;line-height:1.4;font-size:13px}
+#reviewMap{height:clamp(310px,53dvh,550px);background:#274843;border-radius:12px;min-width:0}
+#reviewMap .leaflet-tile-pane{filter:brightness(.82)}
+#reviewMap .leaflet-control-attribution{font-size:10px}
+#reviewMap .leaflet-tooltip{font:bold 12px system-ui;padding:2px 6px;background:#143d3d;border:1px solid #ffffffe0;color:white;border-radius:6px}
+#reviewMap .leaflet-tooltip:before{display:none}
+#reviewMap .corner{background:#fff;border:3px solid #086d60;border-radius:50%;box-shadow:0 0 0 2px #fff9}
+#selectTools{display:flex;justify-content:space-between;gap:4px}
+#selectTools button{min-height:36px;font-size:12px;padding:4px 7px}
+#scanList{max-height:clamp(105px,24dvh,270px)}
+#scanList label{padding:6px 8px;font-size:12px;border-radius:8px;border:1px solid var(--line);margin:0 0 5px;min-height:42px}
+#scanList label:has(input:checked){background:#e2f3e9;border-color:#8bb7a7}
+#reviewLayout .areaReadout{padding:9px 10px;margin:9px 0;background:#eef2ec;border-radius:8px;color:#174d43;font-weight:600}
+#reviewProblem:empty,#scanArea:empty,#selectTools:has(#selectToggle[hidden]){display:none}
+#reviewLayout #reviewProblem{color:#963825;margin:8px 0}
+#turnRect{width:100%;accent-color:#12635a}
+#structureDialog small{font-size:11px;line-height:1.4;color:#49625a}
+#structureDialog .wide{min-height:43px}
+@media(max-width:670px){
+ #structureDialog{padding:11px}
+ #reviewTabs button{font-size:12px;padding:4px 6px}
+ #reviewLayout{grid-template-columns:1fr;gap:10px}
+ #reviewMap{height:clamp(178px,32dvh,325px)}
+ #scanList{max-height:clamp(84px,15dvh,180px)}
+}
+#mapOptions{display:none}
+.mapping #mapOptions{display:flex;align-items:center;gap:9px}
+#mapOptions label{display:flex;align-items:center;gap:5px;margin:0;font-size:12px;font-weight:600}
+#mapOptions select{font-size:13px;flex:1;min-width:0;width:0;padding:4px 8px;min-height:34px}
+#mapOptions input{accent-color:#12635a;width:17px;height:17px;margin:0}
+@media(max-width:365px){.mapping #mapOptions{gap:5px}#mapOptions label{font-size:11px}}
+.reviewFrame{position:relative;align-self:start}
+#allRoofs{position:absolute;right:10px;top:10px;z-index:500;padding:6px 10px;min-height:34px;font-size:12px;background:#fffdf9ef}
+#scanList .roofRow{display:flex;gap:5px;margin-bottom:5px}
+#scanList .roofRow label{flex:1;margin:0;min-width:0}
+#scanList .roofRow button{font-size:12px;padding:5px 9px;min-height:40px}
+#reviewMap .leaflet-tooltip{pointer-events:none}
 </style></head><body><header><div class="brand"><svg class="mark" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="30" cy="30" r="26"/><circle cx="30" cy="30" r="12"/><circle cx="42" cy="30" r="12"/><circle cx="18" cy="30" r="12"/><circle cx="36" cy="19.6" r="12"/><circle cx="24" cy="19.6" r="12"/><circle cx="36" cy="40.4" r="12"/><circle cx="24" cy="40.4" r="12"/></svg><div><div class="eyebrow">Permaculture Works</div><h1>Living Geometry</h1></div></div><div class="head-actions"><button id="studioHome" title="Open pattern Studio">Studio</button><button id="new" class="desktop-new">New</button><button id="open">Open</button><button id="sceneOpen" title="Analyze image and discover a custom stencil">Scene Lab</button><button id="export" class="primary"><span>Garden </span>Files</button><input id="file" type="file" accept=".json,application/json" hidden></div></header>
 <div class="workspace"><aside aria-label="Garden tools">
 <nav id="gardenNav" class="seg" aria-label="Garden tools"><button data-pane="library" aria-pressed="true">Library</button><button data-pane="adjust">Adjust</button><button data-pane="layers">Layers</button><button data-pane="site">Site</button></nav>
@@ -497,9 +542,12 @@ a.issue-link{display:inline-flex;align-items:center;justify-content:center;gap:4
 <section id="sitePane" class="garden-pane" hidden><h2>Project site</h2><button id="showSite" class="primary wide">Find on map</button><details id="location" open><summary>Site location & map connection</summary><div class="hint">Set the project origin. Moving it relocates the entire design. The demonstration origin is in Riverside Park, Grand Rapids. Confirm a site before exporting geographic files.</div><div class="coord"><label>Latitude<input id="lat" type="number" step="any" min="-85" max="85" value=""></label><label>Longitude<input id="lon" type="number" step="any" min="-180" max="180" value=""></label></div><button id="origin" class="wide" style="margin-top:7px">Set / confirm site origin</button><div class="maplinks"><a id="gmLink" href="https://maps.google.com" target="_blank" rel="noopener noreferrer">Find in Google Maps ↗</a><a href="https://developers.google.com/maps/documentation/javascript/get-api-key" target="_blank" rel="noopener noreferrer">Google API key ↗</a></div><div class="field"><label for="key">Maps API key</label><input id="key" type="password" autocomplete="off" placeholder="Optional" style="width:150px"></div><button id="google" class="wide">Connect Google Maps</button><small>Street, aerial and USGS 3DEP terrain are available without a key (internet required). Auto aerial prioritizes Michigan MiSAIL near Grand Rapids (roughly 120 miles); USGS/USDA imagery provides fallback. Michigan imagery is view only. Terrain is a bare-earth DEM visualization; native resolution varies and contour intervals do not guarantee survey accuracy. Google Maps is optional. Key stays in this tab, not in project files. Google Maps may require an HTTPS or localhost origin and a billing-enabled project.</small></details><button id="newMobile" class="wide" style="margin-top:12px">New project</button><p class="hint">Concept planning only. Verify site boundaries, utilities, slope and planting requirements before installation.</p></section>
 </aside><main class="stage"><div class="stage-top"><div><div class="eyebrow" id="draftState">Stencil preview</div><h2 id="stageTitle">Flower of life</h2></div><div class="seg"><button id="designMode" aria-pressed="true">Design</button><button id="mapMode" aria-pressed="false">Map</button><button id="stQuick" aria-haspopup="dialog" aria-pressed="false" title="Export individual artwork without a map">Export</button></div><div class="seg" id="mapChoice" role="group" aria-label="Map imagery"><button id="street" aria-pressed="true">Street</button><button id="satellite" aria-pressed="false">Satellite</button><button id="terrain" aria-pressed="false">Terrain</button><select id="aerialSource" hidden aria-label="Aerial imagery source"><option value="auto">Auto aerial</option><option value="michigan">Michigan aerial</option><option value="us">US aerial</option></select><select id="terrainSource" hidden aria-label="DEM visualization"><option value="hillshade">Hillshade</option><option value="elevation">Elevation relief</option><option value="slope">Slope</option><option value="aspect">Aspect</option><option value="contours">Contours</option></select></div></div><div class="site-search" hidden><div id="contourBar" hidden><label for="contourFeet">Interval <input id="contourFeet" type="number" inputmode="decimal" min="0.1" max="1000" required step="any" value="2" aria-label="Vertical contour interval in feet"> ft</label><div><span id="contourStatus" role="status"></span><small id="contourReference" title="USGS elevation reference varies by region. Check the local datum before field use.">Elevation in ft above sea level</small></div></div><form id="addressForm" role="search"><label class="search-field" for="addressQuery"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="addressQuery" type="search" autocomplete="off" maxlength="250" placeholder="Find an address, city or ZIP code" aria-label="Find your property address" aria-controls="addressResults" aria-expanded="false"></label><button class="primary" id="addressSubmit" type="submit">Find site</button></form><div class="search-meta" id="addressStatus" role="status" aria-live="polite">Search online or paste latitude, longitude.</div><div id="pinSite" hidden>Tap the exact site on the map <button id="cancelPin" type="button">Cancel</button></div><div id="addressResults" class="search-results" hidden></div></div><div id="mapActions">
 <button id="exportTerrain" class="primary" title="Five aligned PNGs and geographic world files">Export all terrain ↓</button>
-<button id="exportMap">Map PNG</button><label title="Double export resolution"><input type="checkbox" id="doubleMap">2×</label>
+<button id="exportMap">Map PNG</button>
 <button id="scanBuildings">Structures</button>
-</div><div id="exportState"><span id="mapProgress" role="status"></span><button id="cancelMapExport" hidden>Cancel</button></div>
+</div><div id="mapOptions"><label for="exportContent">Export layers</label>
+<select id="exportContent"><option value="shown">As shown</option><option value="placed">Placed designs</option><option value="base">Base map only</option></select>
+<label title="Double export resolution"><input type="checkbox" id="doubleMap">2× size</label></div>
+<div id="exportState"><span id="mapProgress" role="status"></span><button id="cancelMapExport" hidden>Cancel</button></div>
 <div class="board" id="board"><canvas id="sitePhoto" hidden aria-hidden="true"></canvas><canvas id="canvas" aria-label="Geometry design canvas. Tap to position stencil; use controls to move or zoom."></canvas><div id="map" aria-label="Interactive site map"></div><div class="overlay"><div class="chip" id="siteChip">Concept design · Riverside Park</div><div class="chip" id="modeChip">Tap to move preview</div><div class="chip" id="scaleChip">10 m</div></div><label id="gridSwitch"><input id="gridPhoto" type="checkbox">Satellite</label><small id="photoCredit" hidden></small><div class="board-tools"><button id="plus" title="Zoom in" aria-label="Zoom in">+</button><button id="minus" title="Zoom out" aria-label="Zoom out">−</button><button id="fit" title="Fit design" aria-label="Fit design">⌂</button><button id="pan" title="Pan canvas" aria-label="Pan canvas" aria-pressed="false">✥</button></div></div><div class="edit-tools" role="group" aria-label="Design editing tools"><button id="erase" aria-label="Eraser" type="button" aria-pressed="false" title="Tap a placed stencil to erase it"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m7 20-5-5a2 2 0 0 1 0-3L12 2a2 2 0 0 1 3 0l7 7a2 2 0 0 1 0 3l-8 8H7Z"/><path d="m7 7 10 10M12 20h10"/></svg> Eraser</button><button id="clearAll" type="button" class="clear-design">Clear all</button><button id="quickUndo" type="button" disabled>Undo</button><button id="quickRedo" disabled>Redo</button><button class="primary" id="placeMobile">Place stencil</button></div><div class="status"><span id="stats"></span><span id="pos"></span></div><div class="hint">Concept planning only · verify boundaries, slope, utilities, access and plant spacing before installation.</div></main></div>
 <dialog id="studio" aria-label="Sacred Geometry Studio">
   <div class="st-head">
@@ -563,16 +611,45 @@ a.issue-link{display:inline-flex;align-items:center;justify-content:center;gap:4
   </div>
 </dialog>
 <dialog id="structureDialog" aria-labelledby="structureTitle">
-<div class="pane-title"><h2 id="structureTitle">Structures</h2><button id="scanClose">Close</button></div>
-<p>Scan the visible area for US buildings. This can include neighboring properties. Check outlines against Satellite.</p>
-<p id="scanNote" role="status"></p><div id="scanList"></div>
-<div class="row7"><button id="nearestOnly">Closest only</button><button class="primary" id="addScanned">Add selected</button></div>
-<small>FEMA / ORNL · USA Structures. New IDs follow the last structure number. Each structure adds an editable outline and filled hex cells.</small>
-<hr><form id="rectangleForm"><h3>Rectangle at map center</h3>
-<div class="row7"><label>Width · m<input id="rectWidth" type="number" min="0.5" max="500" step="any" required value="10"></label><label>Depth · m<input id="rectDepth" type="number" min="0.5" max="500" step="any" required value="8"></label><label>Rotate · °<input id="rectBearing" type="number" min="0" max="359" required value="0"></label></div>
-<button class="wide">Add rectangle</button></form>
-<p class="hint">Adjust each layer under Layers. Adding to a demo project sets its site to the map center.</p></dialog>
-<dialog id="exports"><div class="pane-title"><h2>Garden files</h2><a class="issue-link" data-area="Garden" href="https://github.com/Aggredicus/Sacred-Geometry-Garden-Templates/issues/new" rel="noopener noreferrer" target="_blank" title="Open a public GitHub issue draft in a new tab">Report Issue <span aria-hidden="true">↗</span></a><button id="closeExport">Close</button></div><div class="hint">Save the layout as a project to continue editing it later.</div><div class="dialog-actions"><button id="openGarden">Open garden project</button><button data-export="project">Save garden project · JSON</button><button id="stExportDraft">Export current stencil · PNG, SVG or DXF</button><h3>Placed designs</h3><div class="hint" id="fileHint"></div><button data-export="svg">Drawing · SVG</button><button data-export="kml">Google Earth KML · stencil polygons</button><button data-export="hexkml">Google Earth KML · hex cells</button><button data-export="geojson">GeoJSON · stencil polygons</button><h3>Hex Map Editor</h3><div class="hint" id="gardenHexInfo"></div><button data-export="hex">Download hex map · JSON</button><button data-export="copy">Copy cells for an existing map</button></div><p class="notice">Geographic files include the confirmed site. Hex files approximate outlines or fills. Overlapping polygons remain separate.</p><p id="fileFeedback" role="status"></p></dialog><div id="toast" role="status" aria-live="polite"></div>
+ <div class="pane-title"><h2 id="structureTitle">Structures</h2><button id="scanClose">Close</button></div>
+ <div id="reviewTabs" class="seg" aria-label="Building tools">
+  <button data-review="scan" aria-pressed="true">Find buildings</button>
+  <button data-review="trace">Trace</button>
+  <button data-review="rect">Rectangle</button>
+ </div>
+ <div id="reviewLayout">
+  <div class="reviewFrame">
+   <div id="reviewMap" aria-label="Satellite view of building outlines"></div>
+   <button id="allRoofs" title="Return to the scanned area">Fit area</button>
+  </div>
+  <section>
+   <div id="scanPanel">
+    <p id="scanNote" role="status"></p>
+    <div id="scanList"></div>
+    <div id="selectTools"><button id="nearestOnly">Closest only</button><button id="selectToggle">Clear selection</button></div>
+    <p id="scanArea" class="areaReadout"></p>
+    <button class="wide primary" id="addScanned">Add selected</button>
+    <small>FEMA / ORNL · USA Structures. Check for missing buildings and neighboring properties.</small>
+   </div>
+   <div id="tracePanel" hidden>
+    <p>Tap each corner in order. The last point connects to the first. Drag a point to refine it.</p>
+    <div class="row7"><button id="backPoint">Undo corner</button><button id="clearTrace">Start over</button></div>
+    <p id="traceArea" class="areaReadout" role="status"></p>
+    <button class="primary wide" id="addTrace">Add outline</button>
+   </div>
+   <form id="rectangleForm" hidden>
+    <p>Tap the roof center. Enter the dimensions and turn the outline to match its edges.</p>
+    <div class="row7"><label>Width · m<input id="rectWidth" type="number" min="0.5" max="500" step="any" required value="10"></label><label>Depth · m<input id="rectDepth" type="number" min="0.5" max="500" step="any" required value="8"></label><label>Angle · °<input id="rectBearing" type="number" min="0" max="359" required value="0"></label></div>
+    <input aria-label="Rotate rectangle" type="range" id="turnRect" min="0" max="359" value="0">
+    <p id="rectArea" class="areaReadout"></p>
+    <button class="primary wide">Add rectangle</button>
+   </form>
+   <p id="reviewProblem" role="alert"></p>
+   <small id="siteHelp">Estimates only. Check dimensions on site.</small>
+  </section>
+ </div>
+</dialog>
+<dialog id="exports"><div class="pane-title"><h2>Garden files</h2><a class="issue-link" data-area="Garden" href="https://github.com/Aggredicus/Sacred-Geometry-Garden-Templates/issues/new" rel="noopener noreferrer" target="_blank" title="Open a public GitHub issue draft in a new tab">Report Issue <span aria-hidden="true">↗</span></a><button id="closeExport">Close</button></div><div class="hint">Save the layout as a project to continue editing it later.</div><div class="dialog-actions"><button id="openGarden">Open garden project</button><button data-export="project">Save garden project · JSON</button><button id="stExportDraft">Export current stencil · PNG, SVG or DXF</button><h3>Placed designs</h3><div class="hint" id="fileHint"></div><button id="downloadInventory">Building measurements · CSV</button><button data-export="svg">Drawing · SVG</button><button data-export="kml">Google Earth KML · stencil polygons</button><button data-export="hexkml">Google Earth KML · hex cells</button><button data-export="geojson">GeoJSON · stencil polygons</button><h3>Hex Map Editor</h3><div class="hint" id="gardenHexInfo"></div><button data-export="hex">Download hex map · JSON</button><button data-export="copy">Copy cells for an existing map</button></div><p class="notice">Geographic files include the confirmed site. Hex files approximate outlines or fills. Overlapping polygons remain separate.</p><p id="fileFeedback" role="status"></p></dialog><div id="toast" role="status" aria-live="polite"></div>
 <section id="sceneLab" hidden aria-label="Geometric Archaeology research workspace"><div class="lab-bar"><strong>Scene Lab</strong><a class="issue-link" data-area="Scene Lab" href="https://github.com/Aggredicus/Sacred-Geometry-Garden-Templates/issues/new" rel="noopener noreferrer" target="_blank" title="Open a public GitHub issue draft in a new tab">Report Issue <span aria-hidden="true">↗</span></a><button id="sceneClose">Back to garden</button></div><iframe id="sceneFrame" title="Geometric Archaeology"></iframe></section><script>
 'use strict';
 const $=id=>document.getElementById(id), TAU=2*Math.PI, SQ=Math.sqrt(3), RAD=Math.PI/180, EARTH=6371008.8, palette={plant:'#517e51',path:'#b38545',water:'#3c8799',structure:'#8b6e90'}, clamp=(n,a,b)=>Math.min(b,Math.max(a,n)), finite=n=>typeof n==='number'&&Number.isFinite(n), clone=x=>JSON.parse(JSON.stringify(x));
@@ -853,14 +930,14 @@ function touchCanvas(e){
 for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,touchCanvas,true);
 
 let pointer=null;canvas.addEventListener('pointerdown',e=>{if(e.button!==0&&e.button!==1)return;canvas.setPointerCapture(e.pointerId);pointer={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,erase:eraseMode&&e.button===0&&!e.shiftKey,pan:panMode||e.button===1||e.shiftKey};if(!pointer.pan&&!pointer.erase){let r=canvas.getBoundingClientRect();move(...world(e.clientX-r.left,e.clientY-r.top))}});canvas.addEventListener('pointermove',e=>{if(!pointer||e.pointerId!==pointer.id)return;if(pointer.erase)return;if(pointer.pan){view.x-=(e.clientX-pointer.x)/view.zoom;view.y-=(e.clientY-pointer.y)/view.zoom;redraw()}else{let r=canvas.getBoundingClientRect();move(...world(e.clientX-r.left,e.clientY-r.top))}pointer.x=e.clientX;pointer.y=e.clientY});canvas.addEventListener('pointerup',e=>{if(pointer&&pointer.id===e.pointerId&&pointer.erase&&eraseMode&&Math.hypot(e.clientX-pointer.startX,e.clientY-pointer.startY)<=8){let r=canvas.getBoundingClientRect();eraseAt(...world(e.clientX-r.left,e.clientY-r.top),8/view.zoom)}pointer=null});for(const ev of ['pointercancel','lostpointercapture'])canvas.addEventListener(ev,()=>pointer=null);canvas.addEventListener('wheel',e=>{e.preventDefault();let r=canvas.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,old=world(px,py);view.zoom=clamp(view.zoom*Math.exp(-e.deltaY*.0015),.08,150);let nw=world(px,py);view.x+=old[0]-nw[0];view.y+=old[1]-nw[1];redraw()},{passive:false});function zoom(d){if(mode==='map'&&map){map.setZoom(map.getZoom()+d);return}view.zoom=clamp(view.zoom*1.3**d,.08,150);redraw()}$('plus').onclick=()=>zoom(1);$('minus').onclick=()=>zoom(-1);$('fit').onclick=fit;$('pan').onclick=()=>{eraseMode=false;panMode=!panMode;$('pan').setAttribute('aria-pressed',String(panMode));canvas.style.cursor=panMode?'grab':'crosshair';refresh()};
-function applySite(lat,lon,label='',openMap=false){if(!finite(lat)||!finite(lon)||Math.abs(lat)>85||Math.abs(lon)>180)return false;if(project.origin.confirmed&&project.stencils.length&&(Math.abs(lat-project.origin.lat)>1e-8||Math.abs(lon-project.origin.lon)>1e-8)&&!confirm('Move all placed designs to this new site? Their dimensions and relative positions will stay the same.'))return false;checkpoint();project.origin={lat,lon,confirmed:true,...(label?{label:String(label).slice(0,250)}:{})};if(!editing){draft.x=0;draft.y=0}view.x=view.y=0;pinMode(false);sync();save();if(openMap)setMode('map');if(map){if(provider==='leaf')map.stop().setView([lat,lon],19,{animate:false});else if(provider==='google'){map.setCenter({lat,lng:lon});map.setZoom(19)}}toast('Site origin confirmed.');return true}
+function applySite(lat,lon,label='',openMap=false){if(!finite(lat)||!finite(lon)||Math.abs(lat)>85||Math.abs(lon)>180)return false;if(project.origin.confirmed&&project.stencils.length&&(Math.abs(lat-project.origin.lat)>1e-8||Math.abs(lon-project.origin.lon)>1e-8)&&!confirm(project.stencils.some(isBuilding)?'Relocate the whole plan, including building outlines? Buildings will move with your design and may no longer match the roofs. Start a new project for a different property.':'Move all placed designs to this new site? Their dimensions and relative positions will stay the same.'))return false;checkpoint();project.origin={lat,lon,confirmed:true,...(label?{label:String(label).slice(0,250)}:{})};if(!editing){draft.x=0;draft.y=0}view.x=view.y=0;pinMode(false);sync();save();if(openMap)setMode('map');if(map){if(provider==='leaf')map.stop().setView([lat,lon],19,{animate:false});else if(provider==='google'){map.setCenter({lat,lng:lon});map.setZoom(19)}}toast('Site origin confirmed.');return true}
 function setOrigin(){let lat=Number($('lat').value),lon=Number($('lon').value);if(!$('lat').value||!$('lon').value||!finite(lat)||!finite(lon)||Math.abs(lat)>85||Math.abs(lon)>180){toast('Enter valid latitude and longitude.');return}applySite(lat,lon)}$('origin').onclick=setOrigin;
 
 const addressCache=new Map();let lastSearchAt=0,addressBusy=false;
 const addrStatus=message=>{$('addressStatus').textContent=message};
 function closeAddressResults(){ $('addressResults').hidden=true;$('addressQuery').setAttribute('aria-expanded','false'); }
 function coordinateQuery(q){let m=q.match(/^\s*([+-]?\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)\s*$/);if(!m)return null;let lat=Number(m[1]),lon=Number(m[2]);return {lat,lon,label:`${lat.toFixed(6)}, ${lon.toFixed(6)}`,detail:'Pasted coordinates',precision:'coordinate'}}
-function photonResult(f){let p=f?.properties||{},c=f?.geometry?.coordinates;if(!Array.isArray(c)||c.length<2)return null;let street=[p.housenumber,p.street].filter(Boolean).join(' '),name=p.name||'',title=street||name||p.city||p.postcode||'Map location',area=[p.city||p.town||p.village||p.locality,p.state,p.postcode,p.country].filter(Boolean);return {lat:Number(c[1]),lon:Number(c[0]),house:p.housenumber,street:p.street,zip:p.postcode,label:[title,...area.filter(x=>x!==title)].join(', '),detail:p.housenumber?'Address match · verify on the map':'Approximate location · verify on the map',precision:p.housenumber?'address':'approximate'}}
+function photonResult(f){let p=f?.properties||{},c=f?.geometry?.coordinates;if(!Array.isArray(c)||c.length<2)return null;let street=[p.housenumber,p.street].filter(Boolean).join(' '),name=p.name||'',title=street||name||p.city||p.postcode||'Map location',area=[p.city||p.town||p.village||p.locality,p.state,p.postcode,p.country].filter(Boolean);return {lat:Number(c[1]),lon:Number(c[0]),house:p.housenumber,street:p.street,city:p.city||p.town||p.village,zip:p.postcode,label:[title,...area.filter(x=>x!==title)].join(', '),detail:p.housenumber?'Address match · verify on the map':'Approximate location · verify on the map',precision:p.housenumber?'address':'approximate'}}
 // A street centroid can be useful for navigating, never as a numbered site.
 let pendingPin=false,siteDot=null;
 function updateSiteDot(){
@@ -892,15 +969,25 @@ function chooseSite(r){
 function houseNumber(q){return q.match(/^\s*(\d+[a-z]?(?:-\d+)?)(?=\s+\S)/i)?.[1].toLowerCase()}
 function rankAddress(rows,q){
  const num=houseNumber(q),zip=q.match(/\b(\d{5})(?:-\d{4})?\s*$/)?.[1];
+ const words=s=>(String(s).normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g,'').match(/[a-z0-9]+/g)||[]);
+ const abbreviations=new Map(Object.entries({
+  north:'n',south:'s',east:'e',west:'w',northeast:'ne',northwest:'nw',southeast:'se',southwest:'sw',
+  street:'st',avenue:'ave',road:'rd',drive:'dr',lane:'ln',boulevard:'blvd',court:'ct',parkway:'pkwy',
+  circle:'cir',terrace:'ter',place:'pl',highway:'hwy',trail:'trl',square:'sq'
+ }));
+ const normalize=s=>words(s).map(t=>abbreviations.get(t)||t);
+ const query=normalize(q.slice(num?.length||0).split(',')[0]);
+ const locality=words(q.split(',').slice(1).join(' '));
  return rows.map(r=>{
   if(!num||r.precision==='coordinate')return r;
   const correct=String(r.house||houseNumber(r.label)||'').toLowerCase()===num;
-  const street=(r.street||r.label.split(',')[0].replace(/^\S+\s+/,'')).toLowerCase();
-  const tokens=street.match(/[a-z0-9]+/g)||[];
-  const query=q.toLowerCase().match(/[a-z0-9]+/g)||[];
-  const matches=tokens.some(t=>!['nw','ne','se','sw','n','s','e','w','north','south','east','west','street','st','ave','avenue','road','rd','drive','dr','lane','ln','blvd','boulevard'].includes(t)&&query.includes(t));
-  const preview=!correct||!matches||!['range','address'].includes(r.precision)||!!(zip&&r.zip&&zip!==r.zip);
-  return preview?{...r,preview,detail:'Area only · tap to locate, then pin the site'}:r;
+  const street=normalize(r.street||r.label.split(',')[0].replace(/^\S+\s+/,''));
+  const matches=street.length>0&&street.every((t,i)=>query[i]===t);
+  const conflict=locality.length>0&&r.city&&q.split(',').length>=3&&
+    !words(r.city).every(word=>locality.includes(word));
+  const badZip=zip&&r.zip&&zip!==String(r.zip).slice(0,5);
+  const preview=!correct||!matches||conflict||!['range','address'].includes(r.precision)||badZip;
+  return preview?{...r,preview:true,detail:'Area only · tap to locate, then pin the site'}:r;
  }).sort((a,b)=>Number(!!a.preview)-Number(!!b.preview));
 }
 // Census supports JSONP. Keep the script in an opaque, isolated frame with
@@ -916,7 +1003,7 @@ function censusLookup(q){
   if($('addressQuery').value.trim()!==q)return;
   const data=event.data?.result?.addressMatches;
   const rows=(Array.isArray(data)?data:[]).slice(0,6).map(m=>({
-   label:String(m?.matchedAddress||'').slice(0,240),lat:m?.coordinates?.y,lon:m?.coordinates?.x,zip:m?.addressComponents?.zip,
+   label:String(m?.matchedAddress||'').slice(0,240),lat:m?.coordinates?.y,lon:m?.coordinates?.x,zip:m?.addressComponents?.zip,city:m?.addressComponents?.city,
    precision:'range',detail:'US Census · estimated along an address range'
   })).filter(r=>r.label&&finite(r.lat)&&finite(r.lon)&&Math.abs(r.lat)<=85&&Math.abs(r.lon)<=180);
   showAddressResults(rows,'US Census',q);
@@ -933,9 +1020,13 @@ function showAddressResults(matches,source,q=$('addressQuery').value.trim()){
  if(rows.length===1&&(rows[0].precision==='coordinate'||(numbered&&!rows[0].preview&&rows[0].precision==='address'&&q.includes(',')&&rows[0].label.toLowerCase()===q.toLowerCase()))){chooseSite(rows[0]);return}
  const missing=numbered&&!rows.some(r=>!r.preview);
  const top=document.createElement('div');top.className='result-heading';
- const heading=document.createElement('strong');heading.textContent=missing?'House number not matched':rows.length?'Choose your site':'No matching locations';
+ const heading=document.createElement('strong');heading.textContent=missing?'Exact address not matched':rows.length?'Choose your site':'No matching locations';
  const close=document.createElement('button');close.type='button';close.textContent='Close';close.onclick=closeAddressResults;
  top.append(heading,close);el.append(top);
+ if(!rows.length&&map){
+  const manual=document.createElement('button');manual.type='button';manual.textContent='Pin a site on this map';
+  manual.onclick=()=>{closeAddressResults();eraseMode=false;pinMode(true);refresh()};el.append(manual);
+ }
  if(missing&&source!=='US Census'){
   const alt=document.createElement('button');alt.type='button';alt.id='tryCensus';
   alt.textContent='Try US Census address lookup ↗';alt.onclick=()=>censusLookup(q);el.append(alt);
@@ -948,14 +1039,32 @@ function showAddressResults(matches,source,q=$('addressQuery').value.trim()){
  const foot=document.createElement('div');foot.className='hint';
  foot.textContent=rows.length?'Results from '+source+'. Check the location on the map.':'Add a city, state or ZIP code, or paste latitude, longitude.';
  el.append(foot);el.hidden=false;$('addressQuery').setAttribute('aria-expanded','true');
- addrStatus(missing?'No matching house number. Check the spelling or paste coordinates.':rows.length?'Select the correct result.':'No results. Try a more complete address.');
+ addrStatus(missing?'No exact address match. Check the spelling or paste coordinates.':rows.length?'Select the correct result.':'No results. Try a more complete address.');
 }
 async function findAddress(e){e.preventDefault();if(addressBusy)return;let q=$('addressQuery').value.trim();if(q.length<3){addrStatus('Enter a street address, town or ZIP code.');return}closeAddressResults();let coords=coordinateQuery(q);if(coords){if(Math.abs(coords.lat)>85||Math.abs(coords.lon)>180){addrStatus('Enter valid latitude, longitude (latitude ±85°, longitude ±180°).');return}showAddressResults([coords],'your coordinates');return}let useGoogle=provider==='google'&&window.google?.maps?.Geocoder,source=useGoogle?'Google Maps':'Photon / OpenStreetMap';let cacheKey=q.toLowerCase();if(!useGoogle&&addressCache.has(cacheKey)){showAddressResults(addressCache.get(cacheKey),source);return}if(Date.now()-lastSearchAt<1100){addrStatus('Please try the search again in a moment.');return}lastSearchAt=Date.now();addressBusy=true;$('addressSubmit').disabled=true;addrStatus('Finding locations…');try{let rows;if(useGoogle){let result=await Promise.race([new google.maps.Geocoder().geocode({address:q}),new Promise((_,reject)=>setTimeout(()=>reject(Error('Search timed out')),12000))]);rows=(result.results||[]).slice(0,6).map(r=>({lat:r.geometry.location.lat(),lon:r.geometry.location.lng(),label:r.formatted_address,precision:r.partial_match?'approximate':r.geometry.location_type==='ROOFTOP'?'address':r.geometry.location_type==='RANGE_INTERPOLATED'?'range':'approximate',detail:r.geometry.location_type==='ROOFTOP'?'Address match · verify on the map':'Approximate location · verify on the map'}))}else{let ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);try{let url='https://photon.komoot.io/api/?'+new URLSearchParams({q,limit:'6'});let response=await fetch(url,{signal:ctrl.signal,credentials:'omit',referrerPolicy:'no-referrer'});if(!response.ok)throw Error('Search service unavailable');let data=await response.json();rows=(Array.isArray(data.features)?data.features:[]).slice(0,6).map(photonResult).filter(Boolean)}finally{clearTimeout(timer)}}rows=rows.filter(r=>finite(r.lat)&&finite(r.lon)&&Math.abs(r.lat)<=85&&Math.abs(r.lon)<=180);if(!useGoogle){if(addressCache.size>=30)addressCache.delete(addressCache.keys().next().value);addressCache.set(cacheKey,rows)}showAddressResults(rows,source,q)}catch(err){if($('addressQuery').value.trim()===q){if(houseNumber(q))showAddressResults([],source,q);addrStatus('Address search unavailable. Try again or paste coordinates.')}}finally{addressBusy=false;$('addressSubmit').disabled=false}}
 $('addressForm').addEventListener('submit',findAddress);$('addressQuery').addEventListener('keydown',e=>{if(e.key==='Escape'){closeAddressResults();e.stopPropagation()}});document.addEventListener('pointerdown',e=>{if(!e.target.closest('.site-search'))closeAddressResults()});
 
-function geographicFeatures(stencils=project.stencils,hex=false){if(hex){let result=cellize(stencils,project.cell,project.hexMode);if(result.limited)throw Error('Too many hex cells. Increase the hex radius.');return result.cells.map(c=>feature(hexRing(c.q,c.r,project.cell),{name:c.notes,category:c.type,q:c.q,r:c.r}))}return stencils.flatMap(s=>polygons(s).map((p,i)=>feature(p,{name:s.name||label(s.kind),category:s.category,structureId:isBuilding(s)?s.structureId:undefined,source:s.sourceId?'FEMA / ORNL':undefined,stencil:s.id||'preview',part:i+1}))) }
+function geographicFeatures(stencils=project.stencils,hex=false){if(hex){let result=cellize(stencils,project.cell,project.hexMode);if(result.limited)throw Error('Too many hex cells. Increase the hex radius.');return result.cells.map(c=>feature(hexRing(c.q,c.r,project.cell),{name:c.notes,category:c.type,q:c.q,r:c.r}))}return stencils.flatMap(s=>polygons(s).map((p,i)=>feature(p,{name:s.name||label(s.kind),category:s.category,structureId:isBuilding(s)?s.structureId:undefined,source:s.sourceId?'FEMA / ORNL':s.traced?'traced':isBuilding(s)?'rectangle':undefined,stencil:s.id||'preview',part:i+1}))) }
 function feature(ring,properties){let coords=ring.map(p=>geo(...p));let area=0;for(let i=0;i<coords.length;i++){let a=coords[i],b=coords[(i+1)%coords.length];area+=a[0]*b[1]-b[0]*a[1]}if(area<0)coords.reverse();coords.push([...coords[0]]);return {type:'Feature',properties,geometry:{type:'Polygon',coordinates:[coords]}}}
-function mapData(){let st=pendingPin||eraseMode||previewHidden?project.stencils:project.stencils.filter(s=>s.id!==editing).concat({...draft,id:'preview'}),features=geographicFeatures(st);if(showHex||($('structureFill').checked&&st.some(isBuilding))){let c=cellize(showHex?st:st.filter(isBuilding),project.cell,project.hexMode,80000);features=features.concat(c.cells.slice(0,8000).map(v=>feature(hexRing(v.q,v.r,project.cell),{category:v.type,hex:true})));}return {type:'FeatureCollection',features}}
+function inventoryCsv(list){
+ const rows=['structure_id,source,area_m2,area_ft2,perimeter_m,perimeter_ft'];
+ for(const item of list){
+  const {area,perimeter}=footprintMetrics(polygons(item)[0]);
+  const source=item.sourceId?'FEMA-ORNL':item.traced?'traced':'rectangle';
+  rows.push(['S'+item.structureId,source,area.toFixed(2),(area/.09290304).toFixed(2),
+   perimeter.toFixed(2),(perimeter/.3048).toFixed(2)].join(','));
+ }
+ return rows.join('\r\n')+'\r\n';
+}
+$('downloadInventory').onclick=()=>{
+ const list=project.stencils.filter(isBuilding);
+ if(list.length)download('building-inventory.csv',inventoryCsv(list),'text/csv');
+};
+function visibleStencils(){
+ if(pendingPin||eraseMode||previewHidden)return project.stencils;
+ return project.stencils.filter(s=>s.id!==editing).concat({...draft,id:'preview'});
+}
+function mapData(st=visibleStencils()){let features=geographicFeatures(st);if(showHex||($('structureFill').checked&&st.some(isBuilding))){let c=cellize(showHex?st:st.filter(isBuilding),project.cell,project.hexMode,80000);features=features.concat(c.cells.slice(0,8000).map(v=>feature(hexRing(v.q,v.r,project.cell),{category:v.type,hex:true})));}return {type:'FeatureCollection',features}}
 function drawMap(){if(mode!=='map'||!map)return;let data=mapData();if(provider==='leaf'){leafLayer.clearLayers();leafLayer.addData(data);updateSiteDot();drawStructureMarks()}else if(provider==='google'){googleLayer.forEach(f=>googleLayer.remove(f));googleLayer.addGeoJson(data)}}
 function setMode(m){
  if(m==='map')releaseGrid();
@@ -1079,14 +1188,14 @@ function nearbyStructures(data,f){
 function addStructures(items){
  if(!items.length)return;
  if(survey.project!==project||survey.source!==project.origin){toast('Site changed. Reopen Structures.');return}
- if(project.stencils.length+items.length>100){$('scanNote').textContent='Select fewer structures. A project holds 100 layers.';return}
+ if(project.stencils.length+items.length>100){$('reviewProblem').textContent='Select fewer structures. A project holds 100 layers.';return}
  let number=Math.max(0,...project.stencils.filter(isBuilding).map(s=>s.structureId));
  const additions=items.map(item=>{
   const {distance,contains,...s}=item;
   const structureId=++number;
-  return {...s,structureId,name:'S'+structureId+' · '+(s.sourceId?'Building':'Rectangle'),id:'structure-'+Date.now()+'-'+structureId};
+  return {...s,structureId,name:'S'+structureId+' · '+(s.sourceId?'Building':s.traced?'Outline':'Rectangle'),id:'structure-'+Date.now()+'-'+structureId};
  });
- if(!valid({...project,stencils:project.stencils.concat(additions)})){$('scanNote').textContent='Unsupported geometry. Try a smaller selection.';return}
+ if(!valid({...project,stencils:project.stencils.concat(additions)})){$('reviewProblem').textContent='Unsupported geometry. Try a smaller selection.';return}
  checkpoint();
  if(!project.origin.confirmed)project.origin=survey.origin;
  project.stencils.push(...additions);
@@ -1096,26 +1205,162 @@ function addStructures(items){
  const missing=additions.length-new Set(sampled.cells.map(c=>c.value)).size;
  toast('Added '+items.length+' structure'+(items.length===1?'':'s')+'. '+(missing?'Some lack cells. Adjust hex radius.':'Undo to remove this group.'));
 }
-function selectionCount(){
- const n=$('scanList').querySelectorAll('input:checked').length;
- $('addScanned').disabled=!n;$('addScanned').textContent='Add selected ('+n+')';
+// Distances are computed from the vector vertices in the garden's local
+// metre plane. Grid resolution never changes a measured footprint.
+function footprintMetrics(ring){
+ let area=0,perimeter=0;
+ for(let i=0;i<ring.length;i++){
+  const [x,y]=ring[i],[u,v]=ring[(i+1)%ring.length];
+  area+=x*v-y*u;perimeter+=Math.hypot(x-u,y-v);
+ }
+ return {area:Math.abs(area)/2,perimeter};
 }
+function areaText(area){
+ return area.toLocaleString('en-US',{maximumFractionDigits:1})+' m² · '+Math.round(area/.09290304).toLocaleString('en-US')+' ft²';
+}
+function traceIssue(points){
+ if(points.length<3)return 'Add at least three corners.';
+ const side=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ const touches=(a,b,c)=>segDist(...c,a,b)<1e-6;
+ const n=points.length;
+ for(let i=0;i<n;i++){
+  const a=points[i],b=points[(i+1)%n];
+  if(Math.hypot(a[0]-b[0],a[1]-b[1])<.05)return 'Separate adjacent corners by at least 5 cm.';
+  for(let j=i+2;j<n;j++){
+   if(!i&&j===n-1)continue;
+   const c=points[j],d=points[(j+1)%n];
+   if((side(a,b,c)*side(a,b,d)<0&&side(c,d,a)*side(c,d,b)<0)||
+     touches(a,b,c)||touches(a,b,d)||touches(c,d,a)||touches(c,d,b))return 'Edges cross or touch. Move a corner.';
+  }
+ }
+ if(footprintMetrics(points).area<.25||!asFootprint(points,null))return 'Check size and distance from the site.';
+ return '';
+}
+function reviewLocation(p){
+ const [lng,lat]=geo(...p,survey.origin);return [lat,lng];
+}
+function reviewPoint(latlng){return local(latlng.lat,latlng.lng,survey.origin)}
+function rectangleItem(){
+ if(!$('rectangleForm').checkValidity())return null;
+ const w=$('rectWidth').valueAsNumber,h=$('rectDepth').valueAsNumber,[cx,cy]=survey.anchor;
+ const item=asFootprint([[-w,-h],[w,-h],[w,h],[-w,h]].map(([x,y])=>[cx+x/2,cy+y/2]),null);
+ if(item)item.angle=$('rectBearing').valueAsNumber;
+ return item;
+}
+function previewTrace(){
+ const {trace,sketch}=survey;
+ sketch.clearLayers();
+ const pts=trace.map(reviewLocation);
+ const issue=traceIssue(trace);
+ const color=issue&&pts.length>2?'#ff7758':'#ffd377';
+ if(pts.length>=2)(pts.length>2?L.polygon:L.polyline)(pts,{interactive:false,color,weight:3}).addTo(sketch);
+ $('addTrace').disabled=!!issue;
+ $('backPoint').disabled=$('clearTrace').disabled=!trace.length;
+ $('traceArea').textContent=issue||areaText(footprintMetrics(trace).area)+' · '+trace.length+' corners';
+}
+function drawReview(){
+ if(!survey?.viewer)return;
+ const {tool,sketch,handles,trace}=survey;
+ sketch.clearLayers();handles.clearLayers();
+ if(tool==='rect'){
+  const item=rectangleItem();
+  if(item)L.polygon(polygons(item)[0].map(reviewLocation),{interactive:false,color:'#ffd377',weight:3}).addTo(sketch);
+  $('rectArea').textContent=item?areaText(footprintMetrics(polygons(item)[0]).area):'Check the dimensions and angle.';
+  return;
+ }
+ if(tool==='trace'){
+  previewTrace();
+  trace.forEach((p,i)=>{
+   L.marker(reviewLocation(p),{icon:L.divIcon({className:'corner',iconSize:[17,17]}),draggable:true,title:'Corner '+(i+1)}).on('drag',e=>{
+    trace[i]=reviewPoint(e.target.getLatLng());previewTrace();
+   }).addTo(handles);
+  });
+  return;
+ }
+ const occupied=[];
+ const boxes=$('scanList').querySelectorAll('input');
+ survey.items.forEach((item,i)=>{
+  const input=boxes[i];if(!input)return;
+  const selected=input.checked;
+  const style={color:selected?'#8fffd4':'#fff',weight:selected?3:2,dashArray:selected?null:'5 5',fillColor:selected?'#007a62':'#303b44',fillOpacity:selected?.45:.21};
+  const shape=L.polygon(polygons(item)[0].map(reviewLocation),style).addTo(sketch);
+  const at=survey.viewer.latLngToLayerPoint(shape.getCenter());
+  const crowded=occupied.some(p=>Math.abs(at.x-p.x)<30&&Math.abs(at.y-p.y)<25);
+  if(!crowded){
+   occupied.push(at);
+   shape.bindTooltip(String(i+1),{permanent:true,direction:'center'});
+  }
+  shape.on('click',()=>{input.checked=!input.checked;selectionCount()});
+ });
+}
+function selectionCount(){
+ const chosen=[...$('scanList').querySelectorAll('input:checked')];
+ const n=chosen.length,total=survey.items.length;
+ const area=chosen.reduce((sum,el)=>sum+footprintMetrics(polygons(survey.items[+el.value])[0]).area,0);
+ $('selectToggle').hidden=!total;
+ $('selectToggle').textContent=n===total?'Clear selection':'Select all';
+ $('scanArea').textContent=total?n+' of '+total+' · '+areaText(area):'';
+ $('addScanned').disabled=!n;$('addScanned').textContent='Add selected ('+n+')';
+ drawReview();
+}
+function selectTool(tool){
+ survey.tool=tool;$('reviewProblem').textContent='';
+ for(const b of $('reviewTabs').children)b.setAttribute('aria-pressed',String(tool===b.dataset.review));
+ $('scanPanel').hidden=tool!=='scan';$('rectangleForm').hidden=tool!=='rect';$('tracePanel').hidden=tool!=='trace';
+ drawReview();
+}
+function openReview(){
+ const f=survey;
+ $('structureDialog').showModal();
+ $('siteHelp').textContent=(project.origin.confirmed?'':'Adding a building sets the site at the original map center. ')+'Estimates only. Check dimensions on site.';
+ f.viewer=L.map('reviewMap',{maxZoom:22,zoomSnap:.25,zoomDelta:.5,attributionControl:true});
+ f.viewer.attributionControl.setPrefix(false);
+ $('allRoofs').onclick=()=>f.viewer.fitBounds(f.b,{animate:false});
+ f.viewer.fitBounds(f.b,{animate:false});
+ f.viewer.on('zoomend',()=>{if(f.tool==='scan'&&f===survey)drawReview()});
+ rasterLayer($('aerialSource').value,false).addTo(f.viewer);
+ f.sketch=L.layerGroup().addTo(f.viewer);f.handles=L.layerGroup().addTo(f.viewer);
+ f.trace=[];f.anchor=[f.x,f.y];
+ f.viewer.on('click',e=>{
+  const pt=reviewPoint(e.latlng);
+  if(f.tool==='rect')f.anchor=pt;
+  else if(f.tool==='trace'){
+   if(f.trace.length>=200){$('reviewProblem').textContent='Maximum 200 corners.';return}
+   f.trace.push(pt);
+  }else return;
+  drawReview();
+ });
+ f.resize=new ResizeObserver(()=>f.viewer?.invalidateSize({animate:false}));f.resize.observe($('reviewMap'));
+ selectTool('scan');
+}
+for(const button of $('reviewTabs').children)button.onclick=()=>selectTool(button.dataset.review);
+$('backPoint').onclick=()=>{survey.trace.pop();drawReview()};
+$('clearTrace').onclick=()=>{survey.trace=[];drawReview()};
+$('addTrace').onclick=()=>{if(!traceIssue(survey.trace))addStructures([{...asFootprint(survey.trace,null),traced:true}])};
+$('selectToggle').onclick=()=>{
+ const boxes=[...$('scanList').querySelectorAll('input')],all=boxes.every(el=>el.checked);
+ boxes.forEach(el=>el.checked=!all);selectionCount();
+};
 $('scanList').onchange=selectionCount;
 $('addScanned').onclick=()=>addStructures([...$('scanList').querySelectorAll('input:checked')].map(el=>survey.items[+el.value]));
 $('nearestOnly').onclick=()=>{[...$('scanList').querySelectorAll('input')].forEach((box,i)=>box.checked=!i);selectionCount()};
 $('scanClose').onclick=()=>$('structureDialog').close();
-$('structureDialog').onclose=()=>scanAbort?.abort();
+$('structureDialog').onclose=()=>{
+ scanAbort?.abort();survey.resize?.disconnect();survey.viewer?.remove();survey.viewer=null;
+};
+$('rectangleForm').oninput=e=>{
+ if(e.target.id==='turnRect')$('rectBearing').value=e.target.value;
+ else $('turnRect').value=$('rectBearing').value;
+ drawReview();
+};
 $('rectangleForm').onsubmit=e=>{
- e.preventDefault();
- const w=$('rectWidth').valueAsNumber,h=$('rectDepth').valueAsNumber;
- const s=asFootprint([[-w,-h],[w,-h],[w,h],[-w,h]].map(([x,y])=>[survey.x+x/2,survey.y+y/2]),null);
- s.angle=$('rectBearing').valueAsNumber;addStructures([s]);
+ e.preventDefault();const item=rectangleItem();if(item)addStructures([item]);
 };
 $('scanBuildings').onclick=async()=>{
  try{survey=siteFrame()}catch(e){toast(e.message);return}
  const current=survey,{b}=survey;
  $('scanList').replaceChildren();selectionCount();$('nearestOnly').hidden=true;
- $('structureDialog').showModal();
+ openReview();
  $('scanNote').textContent='Looking up mapped US building footprints…';
  const controller=scanAbort=new AbortController();
  const timer=setTimeout(()=>controller.abort(),30000);
@@ -1128,14 +1373,16 @@ $('scanBuildings').onclick=async()=>{
   const data=await r.json();if(current!==survey||controller.signal.aborted)return;
   const omitted=nearbyStructures(data,current);
   const list=current.items;
-  $('scanNote').textContent=(list.length?list.length+' new · nearest first. Uncheck neighbors before adding.':'No new mapped buildings. Try a wider view or add a rectangle.')+(omitted?' Skipped '+omitted+' complex or invalid features.':'');
+  $('scanNote').textContent=(list.length?list.length+' new · tap roofs to select. Check for neighbors.':'No new buildings here. Trace an outline or add a rectangle.')+(omitted?' Skipped '+omitted+' complex or invalid features.':'');
   for(const [i,item] of list.entries()){
    const row=document.createElement('label'),input=document.createElement('input');
    input.type='checkbox';input.checked=true;input.value=i;
-   const [x0,y0,x1,y1]=bounds(polygons(item));
    const where=item.contains?'At center':Math.round(item.distance)+' m '+['E','SE','S','SW','W','NW','N','NE'][(Math.round(Math.atan2(item.y-current.y,item.x-current.x)*4/Math.PI)+8)%8];
-   row.append(input,where+' · '+(x1-x0).toFixed(1)+' × '+(y1-y0).toFixed(1)+' m bounds');
-   $('scanList').append(row);
+   row.append(input,(i+1)+' · '+where+' · '+Math.round(footprintMetrics(polygons(item)[0]).area)+' m²');
+   const wrap=document.createElement('div'),focus=document.createElement('button');
+   wrap.className='roofRow';focus.textContent='Zoom';focus.type='button';focus.setAttribute('aria-label','Zoom to footprint '+(i+1));
+   focus.onclick=()=>current.viewer.fitBounds(polygons(item)[0].map(reviewLocation),{padding:[42,42],maxZoom:21,animate:false});
+   wrap.append(row,focus);$('scanList').append(wrap);
   }
   $('nearestOnly').hidden=list.length<2;selectionCount();
  }catch(e){
@@ -1167,6 +1414,7 @@ function packMaps(entries){
 }
 const terrainNames={hillshade:'Hillshade',elevation:'Elevation relief',slope:'Slope',aspect:'Aspect',contours:'Contours'};
 function captureFrame(){
+ if(pendingPin)throw Error('Finish pinning the site or cancel before exporting.');
  if(!map||provider!=='leaf')throw Error('Select Terrain and wait for the map to load.');
  const z=map.getZoom(),size=map.getSize(),center=map.project(map.getCenter(),z);
  const w=size.x,h=size.y,start=center.subtract(size.divideBy(2)),world=256*2**z;
@@ -1174,9 +1422,17 @@ function captureFrame(){
  const scale=Math.min($('doubleMap').checked?2:1,3072/Math.max(w,h));
  const width=Math.round(w*scale),height=Math.round(h*scale);
  const position=([lon,lat])=>{const p=map.project([lat,lon],z).subtract(start);return [p.x,p.y]};
- const lines=mapData().features.map(f=>({points:f.geometry.coordinates[0].map(position),...f.properties}));
- const marks=buildingMarks().map(s=>({at:position(geo(s.x,s.y)),name:s.structureId}));
- return {z,size,center,w,h,width,height,left,top,meters,bbox:[left,top-h*meters,left+w*meters,top],lines,marks,
+ const content=$('exportContent').value;
+ const st=content==='base'?[]:content==='placed'?project.stencils:visibleStencils();
+ const lines=mapData(st).features.map(f=>({points:f.geometry.coordinates[0].map(position),...f.properties}));
+ const buildings=st.filter(isBuilding).filter(s=>{
+  const [x,y]=position(geo(s.x,s.y));
+  return x>=0&&x<w&&y>=0&&y<h;
+ });
+ const marks=buildings.map(s=>({at:position(geo(s.x,s.y)),name:s.structureId}));
+ const mapped=buildings.some(s=>s.sourceId);
+ const inventory=buildings.length?inventoryCsv(buildings):null;
+ return {z,size,center,w,h,width,height,left,top,meters,content,inventory,mapped,bbox:[left,top-h*meters,left+w*meters,top],lines,marks,
   feet:contourFeet,ground:TAU*EARTH*Math.cos(map.getCenter().lat*RAD)/world,interval:0};
 }
 function mapCaption(ctx,f,title,source){
@@ -1305,7 +1561,7 @@ async function renderMap(f,key,signal){
   title=key==='street'?'Street':'US aerial';source=key==='street'?'© OpenStreetMap contributors':'USGS · USDA NAIP';
  }
  paintDesign(g,f);
- mapCaption(g,f,title,source+(f.marks.length?' · FEMA / ORNL':''));
+ mapCaption(g,f,title,source+(f.mapped?' · FEMA / ORNL':''));
  const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));
  if(!blob)throw Error('Image too large. Try 1×.');
  return new Uint8Array(await blob.arrayBuffer());
@@ -1342,9 +1598,10 @@ async function downloadTerrain(all){
   if(!all)download('living-'+keys[0]+'.png',entries[0][1],'image/png');
   else{
    if(!entries.length)throw Error('No terrain available. Check coverage and retry.');
+   if(f.inventory)entries.push(['buildings.csv',f.inventory]);
    entries.push(['manifest.json',JSON.stringify({source:'USGS 3DEP',crs:'EPSG:3857',bounds:f.bbox,width:f.width,height:f.height,
-    zoom:f.z,requestedFeet:f.feet,displayedFeet:f.interval||null,partialCoverage:f.partial,locallyDerived:f.derived||[],unavailable:failed,buildings:f.marks.length?'FEMA / ORNL USA Structures':undefined},null,2)]);
-   entries.push(['README.txt','Use the PNG files with their matching PGW world files in EPSG:3857. These files include geographic coordinates. Ground scale is approximate at the map center. USGS 3DEP resolution varies. Check the local vertical datum. Contours use feet above sea level, with every fifth line bold. These views are for planning. Missing layers: '+(failed.join(', ')||'none')]);
+    zoom:f.z,requestedFeet:f.feet,displayedFeet:f.interval||null,partialCoverage:f.partial,locallyDerived:f.derived||[],unavailable:failed,layers:f.content,buildingCount:f.marks.length,buildingSource:f.mapped?'FEMA / ORNL USA Structures':undefined},null,2)]);
+   entries.push(['README.txt','When included, buildings.csv covers structures centered in the exported frame. Measurements use whole plan outlines, independent of hex size. Use the PNG files with their matching PGW world files in EPSG:3857. These files include geographic coordinates. Ground scale is approximate at the map center. USGS 3DEP resolution varies. Check the local vertical datum. Contours use feet above sea level, with every fifth line bold. These views are for planning. Missing layers: '+(failed.join(', ')||'none')]);
    download('living-terrain.zip',packMaps(entries),'application/zip');
   }
   status.textContent=failed.length?'Partial ZIP · unavailable: '+failed.join(', '):all?'Saved 5 maps · ZIP includes location data'+(f.partial?' · coverage gaps':''):'Map PNG ready';
@@ -1852,7 +2109,7 @@ function download(name,data,type){let b=new Blob([data],{type}),url=URL.createOb
 for(const link of document.querySelectorAll('a.issue-link')){
  const area=link.dataset.area;
  const body=[
-  'Living Geometry 1.0.0-rc.7 · '+area,
+  'Living Geometry 1.0.0-rc.8 · '+area,
   'This report will be public. Remove sensitive details and crop screenshots before posting.',
   '', '### What happened?', '', '### Steps to reproduce', '1. ', '',
   '### What did you expect?', '', '### Device and browser (optional)', ''
@@ -1862,6 +2119,7 @@ for(const link of document.querySelectorAll('a.issue-link')){
 $('export').onclick=()=>{
  const count=project.stencils.length;
  $('fileFeedback').textContent='';
+ $('downloadInventory').disabled=!project.stencils.some(isBuilding);
  $('gardenHexInfo').textContent=(project.hexMode==='outline'?'Outlines':'Filled cells')+' · '+project.cell+' m radius. Change in Adjust. Import JSON replaces the current map. Copy and paste adds cells to a pointy grid.';
  $('fileHint').textContent=!count?'Place a stencil to enable layout downloads.':!project.origin.confirmed?'Confirm a location under Site for geographic files.':count+' placed · location confirmed';
  for(const b of document.querySelectorAll('[data-export]'))b.disabled=b.dataset.export!=='project'&&(!count||(['kml','hexkml','geojson'].includes(b.dataset.export)&&!project.origin.confirmed));
