@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     assert 'reservoir candidates' in p.inner_text('#lpStatus')
     p.click('#lpEnd');p.wait_for_function("document.querySelector('#lpStatus').textContent.includes('Storm complete')")
     print('PASS comparison',p.inner_text('#lpResults')[:202],flush=True)
-    for i in range(18):p.select_option('#lpView',str(i))
+    for i in range(25):p.select_option('#lpView',str(i))
     p.select_option('#lpView','0')
     p.click('[data-lp=plants]');p.click('#lpOptimize')
     assert '7/7' in p.inner_text('#lpFit')

@@ -1,7 +1,7 @@
 import {readFileSync as read} from 'node:fs';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-const [W,F]=vm.runInNewContext(['water','forest'].map(f=>read('premium/'+f+'.js','utf8')).join('\n')+';[Watershed,Forest]');
+const [W,F]=vm.runInNewContext(['water','forest'].map(f=>read('premium/'+f+'.js','utf8')).join('\n')+';[Watershed,Forest]',{Math,Number,Set,Array,Float64Array});
 const t=W.analyze(W.example(),96),slope=W.analyze(W.ids.map(i=>200-W.y(i)/10),64);
 assert.equal(slope.dy[1024+5].toFixed(2),'0.10');
 assert.equal(slope.to[1024+5],1024+5+64);
@@ -26,3 +26,18 @@ const sun=F.rays(43,[115]);
 assert.ok(F.light(flat,p,[p,q],20,sun)<F.light(flat,p,[p],20,sun));
 assert.ok(F.path(flat,300,500,new Set([350]),.15).length);
 console.log('PASS slope, no false pond, wet extent, Keyline, five conservation cases, shade and path');
+const lib=read('index.html','utf8'),segment=lib.slice(lib.indexOf('function contourSegments('),lib.indexOf('// Join index segments'));
+const [G,trace]=vm.runInNewContext(read('premium/fields.js','utf8')+';'+segment+';[FieldGeometry,contourSegments]',{Watershed:W});
+const ctr=32*64+32;
+for(const [a,b,c,label] of [[1,0,1,'Bowl-like'],[-1,0,-1,'Dome-like'],[1,.3,-1,'Saddle-like']]){
+  const z=W.ids.map(i=>{const e=W.x(i)-32,m=32-W.y(i);return a*e*e/2+b*e*m+c*m*m/2});
+  const f=G.sample(W.analyze(z,64),{vx:W.ids.map(i=>W.y(i)-32),vy:W.ids.map(i=>32-W.x(i))},ctr);
+  assert.ok(Math.abs(f.b-b)<1e-12);
+  assert.equal(f.form,label);assert.equal(f.lap,a+c);assert.equal(f.div,0);assert.equal(f.curl,2);assert.equal(f.detJ,1);
+}
+const flow=W.storm(t,{pond});
+for(let j=0;j<20;j++)flow.advance();
+const balance=G.boundary(t,flow,i=>W.dist(i,ctr)<10);
+assert.ok(Math.abs(balance.residual)<1e-10);
+assert.ok(G.contour(slope,ctr,trace).length===64);
+console.log('PASS Hessian signs, mixed partials, rotating field, divergence theorem and contour');

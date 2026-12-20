@@ -6,7 +6,7 @@
 #landscape button,#landscape input,#landscape select{font:inherit;border:1px solid #ced9cb;border-radius:8px;background:white;color:#163b31;min-width:0;min-height:38px;padding:7px 9px;max-width:100%;height:auto}
 #landscape button{font-weight:600;font-size:13px;cursor:pointer}
 #landscape button:disabled{opacity:.45}
-#landscape button:hover{border-color:#298276}
+#landscape button,#adaptiveOpen{transition:none}#landscape button:hover{border-color:#298276}
 #landscape button.major,#landscape button[aria-pressed=true]{background:#135b4c;color:#fff;border-color:#135b4c}
 #landscape .lp-head,#landscape .lp-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;background:var(--deep);color:#fff}
 #landscape .lp-head strong{font:24px Georgia,serif}
@@ -20,7 +20,7 @@
 #landscape .lp-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 #landscape .lp-row>*{flex:auto}
 #landscape .lp-tab{display:grid;grid-template-columns:1fr 1fr;gap:5px}
-#landscape .lp-field{display:grid;grid-template-columns:1fr 98px;align-items:center;gap:6px;font-size:13px;margin:7px 0}
+#landscape .lp-field{display:grid;grid-template-columns:1fr 125px;align-items:center;gap:6px;font-size:13px;margin:7px 0}
 #landscape .lp-field>*{width:100%}
 #landscape h2{font:23px/1.2 Georgia,serif;color:var(--deep);margin:19px 0 9px}
 #landscape h3{font:600 11px/1.3 system-ui;letter-spacing:1.4px;color:#407364;text-transform:uppercase;margin:18px 0 7px}
@@ -67,6 +67,10 @@
 <div class="lp-row"><button id="lpOutline">Draw</button><button id="lpFinish">Finish</button><button id="lpClear">Reset</button></div>
 <label class="lp-field">Roof height · m<input id="lpRoof" type="number" value="6" min="0" max="100"></label>
 <button id="lpBoth" class="major lp-block">Generate Keyline + water</button>
+<button id="lpPlan" class="lp-block">Generate water + access + guild</button>
+<details><summary>Whole-site design review</summary>
+<p>Review climate and goals, slope and catchment, water, access, habitats, buildings, fencing, soil tests, budget and energy. Save notes with your study.</p>
+<textarea id="lpNotes" maxlength="4000" aria-label="Field observations" rows="5" style="width:100%"></textarea></details>
 <p class="lp-warning">Concepts for field review only. Verify levels, soils, drainage, utilities, property limits, downstream impacts, engineering and EGLE requirements before earthwork.</p>
 </div>
 <div data-panel="water" hidden>
@@ -79,6 +83,9 @@
 <label class="lp-field">Max ground grade %<input id="lpGrade" type="number" min="1" max="100" value="32"></label>
 <label><input id="lpSwale" type="checkbox"> Test shallow guide depression</label>
 <p id="lpPoolInfo" class="lp-card"></p>
+<button class="lp-block" id="lpTrace">Trace swale at tapped elevation</button>
+<button class="lp-block" id="lpStream">Follow downhill path</button>
+<p class="lp-text">Trace uses a level contour. Review the new swale under Access. Reversals appear dashed in red.</p>
 <h3>Rainfall experiment</h3>
 <label class="lp-field">Weather<select id="lpWeather"><option>Summer</option><option>Downpour</option><option>Snowmelt</option><option>Frozen ground</option></select></label>
 <label class="lp-field">Rain or melt · mm/h<input id="lpRain" type="number" value="35" min="0" max="300"></label>
@@ -87,6 +94,8 @@
 <label class="lp-field">Saturation %<input id="lpSat" type="number" min="0" max="100" value="25"></label>
 <label class="lp-field">Roughness<input id="lpRough" type="number" min=".02" max=".8" step=".01" value=".12"></label>
 <label class="lp-field">Minutes per frame<select id="lpSpeed"><option>1</option><option>3</option><option>6</option></select></label>
+<div class="lp-row"><button id="lpSoil">Intake CSV</button><button id="lpUniform">Uniform soil</button></div>
+<input type="file" id="lpSoilFile" hidden accept=".csv,.txt"><p id="lpSoilText" class="lp-text">Uniform soil. Optional 64 × 64 intake rates in mm/h.</p>
 <div class="lp-row"><button id="lpRun" class="major">Play storm</button><button id="lpReset">Reset</button><button id="lpEnd">Finish storm</button></div>
 <p class="lp-text">Simulation continues for 30 minutes after rain. Open grid edges. Four-way routing, simplified infiltration and overflow. No groundwater, pipes or off-grid inflows.</p>
 </div>
@@ -104,6 +113,11 @@
 <p id="lpFit" class="lp-card"></p>
 <select id="lpPlant" class="lp-block" aria-label="Plant"></select>
 <p id="lpDetails"></p>
+<details><summary>Succession &amp; materials</summary>
+<label class="lp-field">Mulch depth · cm<input type="number" value="5" min="0" max="30" id="lpMulch"></label>
+<label class="lp-field">Budget / plant<input type="number" value="20" min="0" max="10000" id="lpCost"></label>
+<p id="lpSuccession"></p><button class="lp-block" id="lpForecast">Check years 1, 5, 10, 25, 50</button>
+</details>
 <div class="lp-row"><button id="lpLock">Lock</button><button id="lpMove">Move</button><button id="lpRemove">Remove</button></div>
 <select id="lpSpecies" class="lp-block" aria-label="Add a species"></select>
 <button id="lpAdd" class="lp-block">Place by hand</button>

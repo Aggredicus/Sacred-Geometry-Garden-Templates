@@ -107,7 +107,10 @@ const Watershed=(()=>{
     if(wet.length<5)return;
     // Comparative prism proxy only: sum of squared closures along the section.
     const proxy=sum(wall.map(j=>Math.max(0,level-z[j])**2*step));
-    return {i,wall,wet,spill,level,volume,area:wet.length*step*step,depth,proxy,score:volume/Math.max(.01,proxy)};
+    const contributing=new Set(wet.concat(wall));
+    const queue=[...contributing];
+    for(const k of queue)for(const j of adj[k])if(to[j]===k&&!contributing.has(j)){contributing.add(j);queue.push(j)}
+    return {i,wall,wet,spill,level,volume,catchment:contributing.size*step*step,area:wet.length*step*step,depth,proxy,score:volume/Math.max(.01,proxy)};
   }
   function ponds(t,depth,forbidden=new Set()){
     const results=[];
@@ -118,9 +121,11 @@ const Watershed=(()=>{
     results.sort((a,b)=>b.score-a.score);
     return results.filter((p,j)=>!results.slice(0,j).some(q=>dist(p.i,q.i)<5)).slice(0,6);
   }
-  function storm(t,{rate=35,hours=2,infil=8,saturation=.25,rough=.12,impervious=new Set(),pond,swale=[],spillOpen=false}={}){
+  function storm(t,{rate=35,hours=2,infil=8,saturation=.25,rough=.12,impervious=new Set(),pond,swale=[],intakeGrid=null,changes=null,spillOpen=false}={}){
     const z=Float64Array.from(t.z),step=t.step,area=step**2,h=arr(),soaked=arr(),vx=arr(),vy=arr(),peak=arr(),residence=arr();
     let rain=0,out=0,minutes=0;
+    const faceRates=new Float64Array(N*4),net=arr();
+    if(changes)for(const i of ids)z[i]+=changes[i];
     for(const j of swale)z[j]-=.15;
     if(pond)for(const j of pond.wall)z[j]=Math.max(z[j],pond.level);
     if(pond&&spillOpen)z[pond.i]=t.z[pond.i];
@@ -129,10 +134,10 @@ const Watershed=(()=>{
       // A bounded diffusive routing approximation, 4 conservative transfers per minute.
       for(let k=0;k<4;k++){
         const add=minutes<hours*60?rate/240000:0;rain+=N*area*add;
-        delta.fill(0);vx.fill(0);vy.fill(0);
+        delta.fill(0);faceRates.fill(0);net.fill(0);vx.fill(0);vy.fill(0);
         for(let i=0;i<N;i++){
           h[i]+=add;
-          const take=impervious.has(i)?0:Math.min(h[i],infil*(1-saturation)/240000);
+          const take=impervious.has(i)?0:Math.min(h[i],(intakeGrid?.[i]??infil)*(1-saturation)/240000);
           h[i]-=take;soaked[i]+=take;
           if(h[i]>1e-5)residence[i]+=.25;
           peak[i]=Math.max(peak[i],h[i]);
@@ -150,6 +155,7 @@ const Watershed=(()=>{
           delta[i]-=flux;
           for(let b=0;b<4;b++){
             const j=faces[i][b],f=flux*weights[b]/total;
+            faceRates[i*4+b]=f*area/15;net[i]+=faceRates[i*4+b];net[j]-=faceRates[i*4+b];
             delta[j]+=f;vx[i]+=f*(x(j)-x(i))*step/15;vy[i]+=f*(y(j)-y(i))*step/15;
           }
         }
@@ -161,7 +167,7 @@ const Watershed=(()=>{
       const storage=sum(h)*area,intake=sum(soaked)*area;
       return {minutes,rain,storage,intake,out,error:rain-out-storage-intake};
     }
-    return {advance,balance,h,soaked,vx,vy,peak,residence,z};
+    return {advance,balance,faces:faceRates,net,h,soaked,vx,vy,peak,residence,z};
   }
   return {n,N,ids,x,y,dist,adj,faces,example,analyze,pattern,pool,ponds,storm};
 })();

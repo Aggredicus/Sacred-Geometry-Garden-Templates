@@ -15,9 +15,8 @@ if args.edition=='premium':
     shared=(args.hex/'data/planting.js').read_text()
     catalog=json.loads((args.hex/'data/plants.json').read_text())
     assert len(catalog)==134 and catalog['19']['commonName']=='Apple'
-    code='\n;(()=>{\n'+shared+'\nconst plantProfiles='+json.dumps(catalog)+';\n'+'\n'.join(part(f+'.js') for f in ['water','forest','planner','exchange'])+'\n})();\n'
+    code='\n;(()=>{\n'+shared+'\nconst plantProfiles='+json.dumps(catalog)+';\n'+'\n'.join(part(f+'.js') for f in ['water','fields','forest','planner','exchange'])+'\n})();\n'
     s=s.replace('<div id="gardenKinds"', '<button id="adaptiveOpen" class="wide">Adaptive design <span>Water &amp; guilds ↗</span></button><div id="gardenKinds"',1)
-    s=s.replace('</body></html>','</body></html>')
     s=s.replace('</script></body></html>','</script>'+part('planner.html')+'<script>'+code+'</script></body></html>')
     s=s.replace('q,r,type,value,notes,colorOverride})=>({dq:q,dr:r,type,value,notes,colorOverride','q,r,type,value,notes,colorOverride,slots,specimen})=>({dq:q,dr:r,type,value,notes,colorOverride,slots,specimen')
     assert s.count('id="landscape"')==1

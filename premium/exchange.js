@@ -128,8 +128,9 @@ const fields=['id','plantId','commonName','scientificName','cultivar','rootstock
 on('Buy',()=>download('plant-schedule.csv',csv([fields,...plants.map(p=>fields.map(k=>p[k]))]),'text/csv'));
 on('Vectors',()=>{
   const s=current();
-  download('water-field.csv',csv([['east_m','south_m','elevation_m','downhill_east','downhill_south','catchment_m2','depth_mm','infiltrated_mm','flux_east_m2_s','flux_south_m2_s','wet_min','elapsed_min','source','scenario'],
-    ...ids.map(i=>[...localPoint(i),t.z[i],t.dx[i],t.dy[i],t.acc[i],s.h[i]*1000,s.soaked[i]*1000,s.vx[i],s.vy[i],s.residence[i],s.balance().minutes,source,value('Side')])]),'text/csv');
+  const columns='ge gn te tn a b c low high lap detH ee en ne nn detJ div curl form'.split(' ');
+  download('water-field.csv',csv([['east_m','south_m','elevation_m','downhill_east','downhill_south','catchment_m2','depth_mm','infiltrated_mm','flux_east_m2_s','flux_south_m2_s','wet_min','elapsed_min','source','scenario','net_convergence_m_s','grad_e','grad_n','tangent_e','tangent_n','H_ee','H_en','H_nn','lambda_low','lambda_high','laplacian','det_H','J_ee','J_en','J_ne','J_nn','det_J','flux_div','flux_curl','shape'],
+    ...ids.map(i=>{const op=FieldGeometry.sample(t,s,i);return [...localPoint(i),t.z[i],t.dx[i],t.dy[i],t.acc[i],s.h[i]*1000,s.soaked[i]*1000,s.vx[i],s.vy[i],s.residence[i],s.balance().minutes,source,value('Side'),-s.net[i]/t.step**2,...columns.map(k=>op?.[k])]})]),'text/csv');
 });
 on('Geo',()=>{
   if(source.startsWith('Sample')||!project.origin.confirmed)throw Error('Confirm an origin and use real terrain for geographic coordinates.');
@@ -140,13 +141,14 @@ on('Geo',()=>{
 on('Png',()=>canvas.toBlob(b=>download('analysis.png',b,'image/png')));
 on('Report',()=>{
   const rows=plants.map(p=>'<tr>'+[p.commonName,p.plantId,p.layer,fmt(p.xM),fmt(p.yM),fmt(p.sunH),p.minSunH,p.quantity||1,p.pollination||p.support||''].map(v=>'<td>'+esc(String(v??''))+'</td>').join('')+'</tr>').join('');
-  const html='<!doctype html><meta charset="utf-8"><title>Landscape study</title><style>body{font:15px/1.45 system-ui;color:#183e34;max-width:900px;margin:5% auto}img{float:right;width:49%}table{border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #ccc;text-align:left}h1,h2{font-family:Georgia}h1{clear:both}tr{break-inside:avoid}</style><h1>Landscape study</h1><p>'+esc(source)+' · '+t.w+' m square · '+num('Rain')+' mm/h for '+num('Hours')+' h · '+num('Infil')+' mm/h intake · '+num('Sat')+'% saturation</p><img alt="Analysis map" src="'+canvas.toDataURL()+'">'+el('Results').innerHTML+'<h1>Planting schedule</h1><table><tr><th>Plant</th><th>ID</th><th>Layer</th><th>East m</th><th>South m</th><th>Sun h</th><th>Goal</th><th>Qty</th><th>Check</th></tr>'+rows+'</table><p>Site screening only. Confirm survey levels, saturated soils, upstream inflow, utilities, access, permitting, plant traits and downstream safety before design or construction. No hydraulic certification.</p>';
+  forecast();
+  const html='<!doctype html><meta charset="utf-8"><title>Landscape study</title><style>body{font:15px/1.45 system-ui;color:#183e34;max-width:900px;margin:5% auto}img{float:right;width:49%}table{border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #ccc;text-align:left}h1,h2{font-family:Georgia}h1{clear:both}tr{break-inside:avoid}</style><h1>Landscape study</h1><p>'+esc(source)+' · '+t.w+' m square · '+num('Rain')+' mm/h for '+num('Hours')+' h · '+num('Infil')+' mm/h intake · '+num('Sat')+'% saturation</p><img alt="Analysis map" src="'+canvas.toDataURL()+'">'+el('Results').innerHTML+'<h1>Planting schedule</h1><table><tr><th>Plant</th><th>ID</th><th>Layer</th><th>East m</th><th>South m</th><th>Sun h</th><th>Goal</th><th>Qty</th><th>Check</th></tr>'+rows+'</table><p>'+esc(el('Succession').textContent)+'</p><h2>Field observations</h2><p>'+esc(value('Notes'))+'</p><p>Site screening only. Confirm survey levels, saturated soils, upstream inflow, utilities, access, permitting, plant traits and downstream safety before design or construction. No hydraulic certification.</p>';
   download('landscape-study.html',html,'text/html');
 });
 const controls=[...dlg.querySelectorAll('input:not([type=file]),select')].filter(e=>e.id!=='lpPlant');
 on('Save',()=>{
   const inputs=Object.fromEntries(controls.map(e=>[e.id,e.type==='checkbox'?e.checked:e.value]));
-  const data={version:'landscape-1',project,z:Array.from(t.z),width:t.w,source,inputs,plants,outline,features,cx,cy,home,locks:[...locks],minutes:after.balance().minutes};
+  const data={version:'landscape-1',soil,notes:value('Notes'),project,z:Array.from(t.z),width:t.w,source,inputs,plants,outline,features,cx,cy,home,locks:[...locks],minutes:after.balance().minutes};
   download('landscape.json',JSON.stringify(data),'application/json');
 });
 file('Restore',text=>{
@@ -157,6 +159,7 @@ file('Restore',text=>{
     !Array.isArray(d.plants)||d.plants.length>250||!Array.isArray(d.locks)||!d.inputs||!Number.isInteger(d.minutes)||d.minutes<0||d.minutes>1470)throw Error('Invalid landscape file.');
   const seen=new Set();
   for(const p of d.plants){PermaPlants.check(p,p.plantId,seen);if(!point([p.xM,p.yM]))throw Error('Specimen outside study.')}
+  if(d.soil!=null&&(!Array.isArray(d.soil)||d.soil.length!==N||!d.soil.every(v=>Number.isFinite(v)&&v>=0&&v<=1000)))throw Error('Invalid intake grid.');
   W.analyze(d.z,d.width);
   if(!confirm('Restore study and replace the current Garden project? Save your current work first.'))return;
   adopt(d.project);loadSite(d.z,d.width,d.source);
@@ -165,6 +168,7 @@ file('Restore',text=>{
     if(e.type==='checkbox')e.checked=v===true;
     else if(e.tagName!=='SELECT'||[...e.options].some(o=>o.value===v))e.value=v;
   }
+  soil=d.soil||null;el('Notes').value=String(d.notes||'').slice(0,4000);if(soil)el('SoilText').textContent='Local intake grid active.';
   ({plants,features,outline,cx,cy,home}=d);locks=new Set(d.locks);
   rebuild();
   for(const k of ['Pond','Key'])if(el(k).options[d.inputs['lp'+k]])el(k).value=d.inputs['lp'+k];

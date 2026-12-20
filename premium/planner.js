@@ -6,7 +6,7 @@ const say=text=>el('Status').textContent=text,fmt=(v,d=1)=>Number(v).toFixed(d);
 const fill=(k,a)=>el(k).replaceChildren(...a.map((v,i)=>new Option(v,i)));
 const fail=e=>{stop();say(e.message||String(e))};
 const on=(k,f,event='onclick')=>el(k)[event]=async ev=>{try{await f(ev)}catch(e){fail(e)}};
-const views=['Landform','Flow vectors','Catchment area','Drainage basins','Ridges & valleys','Depth','Infiltration','Runoff flux','Erosion proxy','Wet minutes','Ponding peak','Moisture','Frost pockets','Sun hours','Slope','Aspect','Gravity head','Zones'];
+const views=['Landform','Flow vectors','Catchment area','Drainage basins','Ridges & valleys','Depth','Infiltration','Runoff flux','Erosion proxy','Wet minutes','Ponding peak','Moisture','Frost pockets','Sun hours','Slope','Aspect','Gravity head','Zones','Laplacian','Hessian shape','Flux divergence','Flux curl','Jacobian determinant','Intake capacity','Flow convergence'];
 const types=[
  ['Grade-limited trail','path',1,'route'],['Swale','path',3],['Berm','path',4],['Rain garden','water',null,'point'],
  ['Cistern','water',4,'point'],['Rain barrel','water',2,'point'],['Storm drain','water',7,'point'],['Orchard row','plant',19],
@@ -20,7 +20,7 @@ const catalog=plantProfiles,options=Object.values(catalog).filter(p=>p.status===
 el('Species').replaceChildren(...options.map(p=>new Option(p.commonName,p.plantId)));
 let t,source,originKey,selected=2080,home=2080,outline=[],features=[],draftLine=[],action='',cx=0,cy=0;
 let base,after,ponds=[],pool,pattern,moist,roofs,blocked,impervious,existing=[],plants=[],locks=new Set(),choices=[],lightGrid,tab='site',raf=0;
-let frame=0,lockToken=0;
+let frame=0,lockToken=0,soil=null,stream=[],particles=[];
 const current=()=>el('Side').selectedIndex?base:after;
 const localPoint=i=>F.xy(t,i),at=(a,b)=>F.cell(t,a,b);
 const within=(a,b)=>outline.length<3||inside(a,b,outline);
@@ -30,10 +30,10 @@ const polyPath=pts=>{const out=new Set();pts.forEach(([a,b],j)=>{
   for(let k=0;k<=steps;k++)out.add(at(a+(c-a)*k/steps,b+(d-b)*k/steps));
 });return [...out]};
 function panel(name){
-  tab=name;
+  tab=name;action='';draftLine=[];
   dlg.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==name);
   dlg.querySelectorAll('[data-lp]').forEach(p=>p.setAttribute('aria-pressed',p.dataset.lp===name));
-  el('Controls').scrollTop=0;
+  el('Controls').scrollTop=0;if(t)render();
 }
 dlg.querySelectorAll('[data-lp]').forEach(b=>b.onclick=()=>panel(b.dataset.lp));
 function stop(){
@@ -42,7 +42,7 @@ function stop(){
 }
 function loadSite(z,width,label){
   const next=W.analyze(z,width);
-  stop();t=next;source=label;originKey=JSON.stringify(project.origin);
+  stop();soil=null;stream=[];lockToken++;el('Notes').value='';el('SoilText').textContent='Uniform soil. Optional 64 × 64 intake rates in mm/h.';t=next;source=label;originKey=JSON.stringify(project.origin);
   features=[];outline=[];plants=[];choices=[];locks.clear();cx=cy=0;selected=home=2080;draftLine=[];action='';
   el('Width').value=width;el('Diameter').value=Math.min(width*.65,38);
   el('Source').textContent=label+' · '+fmt(width,0)+' m square · '+fmt(t.step,2)+' m cells. '+(label.startsWith('Sample')?'Synthetic heights, no real location.':'Local grid centered at Garden origin.');
@@ -85,16 +85,23 @@ function rebuild(){
     pattern.conflict=pattern.guide.some(i=>blocked.has(i));
   }
   moist=Float64Array.from(ids,i=>clamp(1.6+Math.log10(t.acc[i]/t.step**2)*.88+num('Sat')/100-t.slope[i]*1.2,1,5));
-  el('PoolInfo').textContent=(pool?'Pool '+fmt(pool.area)+' m² · '+fmt(pool.volume)+' m³ · section '+fmt((pool.wall.length-1)*t.step)+' m · upstream '+fmt(t.acc[pool.i])+' m². Relative storage index '+fmt(pool.score)+'. ':'No closed pool selected. ')+
+  el('PoolInfo').textContent=(pool?'Pool '+fmt(pool.area)+' m² · '+fmt(pool.volume)+' m³ · section '+fmt((pool.wall.length-1)*t.step)+' m · upstream '+fmt(pool.catchment)+' m². Relative storage index '+fmt(pool.score)+'. ':'No closed pool selected. ')+
     (pattern?(pattern.key?'Candidate slope break '+fmt(pattern.key.rise*100)+'% → '+fmt(pattern.key.fall*100)+'%. ':'No clear break. General guide only. ')+pattern.rows.length+' passes · '+pattern.rows.filter(r=>r.reversal).length+' with reversals. Grid spacing '+fmt(Math.max(1,Math.round(num('Spacing')/t.step))*t.step)+' m.'+(pattern.conflict?' Guide intersects an exclusion.':''):'');
   resetStorm();plantList();
 }
 function resetStorm(){
   stop();
-  const inputs={rate:num('Rain'),hours:num('Hours'),infil:num('Infil'),saturation:num('Sat')/100,rough:num('Rough'),impervious};
+  particles=[];const inputs={intakeGrid:soil,rate:num('Rain'),hours:num('Hours'),infil:num('Infil'),saturation:num('Sat')/100,rough:num('Rough'),impervious};
   const swale=features.filter(f=>f.kind===1).flatMap(f=>polyPath(f.points));
   if(el('Swale').checked&&pattern&&!pattern.conflict)swale.push(...pattern.guide);
-  base=W.storm(t,inputs);after=W.storm(t,{...inputs,pond:pool,swale});render();
+  const changes=new Float64Array(N);
+  for(const f of features){
+    const [name,,,kind]=types[f.kind];
+    if(name==='Berm')for(const i of polyPath(f.points))changes[i]+=.15;
+    if(name==='Rain garden')changes[at(...f.points[0])]-=.1;
+    if(name==='Excavated pool'||name==='Wetland garden')for(const i of ids)if(inside(...localPoint(i),f.points))changes[i]-=name==='Excavated pool'?num('Depth'):.12;
+  }
+  base=W.storm(t,inputs);after=W.storm(t,{...inputs,pond:pool,swale,changes});render();
 }
 function tick(end=false){
   const limit=Math.ceil(num('Hours')*60)+30;
@@ -116,6 +123,7 @@ function light(){
   lightGrid=null;return sun;
 }
 function plantList(){
+  el('Succession').textContent='Run the forecast after editing the layout or costs.';
   const prev=value('Plant');light();
   el('Plant').replaceChildren(...plants.map((p,i)=>new Option((locks.has(p.id)?'◆ ':'')+(i+1)+' · '+p.commonName,p.id)));
   if(plants.some(p=>p.id===prev))el('Plant').value=prev;
@@ -151,11 +159,15 @@ function choose(){
 }
 function results(){
   const a=base.balance(),b=after.balance(),s=current(),i=selected,p=localPoint(i);
+  const op=FieldGeometry.sample(t,s,i),flux=FieldGeometry.boundary(t,s,j=>outline.length>=3?within(...localPoint(j)):x(j)>0&&x(j)<n-1&&y(j)>0&&y(j)<n-1);
+  const sci=v=>v.toExponential(2);
+  const math=op?'<h3>Vector probe · E / N</h3><p>'+op.form+'<br>∇z ('+fmt(op.ge,3)+', '+fmt(op.gn,3)+')<br>∇²z '+sci(op.lap)+' m⁻¹<br>H eigenvalues '+sci(op.low)+', '+sci(op.high)+' m⁻¹<br>∇·q '+sci(op.div)+' m/s<br>Curl q '+sci(op.curl)+' m/s<br>det J(q) '+sci(op.detJ)+' m²/s²</p>':'<p>Move one cell inward for central differences.</p>';
+  const check='<h3>Flux balance</h3><p>'+fmt(flux.area)+' m² · '+(outline.length?'boundary':'interior grid')+'<br>Net outward '+sci(flux.outward)+' m³/s<br>Discrete divergence residual '+sci(flux.residual)+' m³/s</p>';
   const html='<h2>Water balance</h2><p>'+b.minutes+' min · cubic metres</p><table><tr><th>Volume</th><th>Before</th><th>After</th></tr>'+
     [['Rain','rain'],['Infiltrated','intake'],['Stored','storage'],['Runoff','out'],['Residual','error']].map(([label,k])=>'<tr><td>'+label+'</td><td>'+fmt(a[k],3)+'</td><td>'+fmt(b[k],3)+'</td></tr>').join('')+'</table>'+
     '<div class="lp-card"><b>'+fmt((a.out-b.out)*1000,0)+' L</b> less outflow so far<br>'+fmt((b.storage-a.storage)*1000,0)+' L change in storage</div>'+
     '<h3>Probe · '+coords(i)+' m</h3><p>Elevation '+fmt(t.z[i],2)+' m<br>Grade '+fmt(100*t.slope[i])+'% · '+fmt(aspect(i),0)+'°<br>Contributing area '+fmt(t.acc[i])+' m²<br>Surface water '+fmt(s.h[i]*1000,2)+' mm<br>Infiltrated '+fmt(s.soaked[i]*1000,2)+' mm<br>Moisture index '+fmt(moist[i])+'/5'+(pool?'<br>Full pool head '+fmt(pool.level-t.z[i])+' m':'')+(lightGrid?'<br>Sun '+fmt(lightGrid[i])+' h':'')+'</p>'+
-    '<h3>Design</h3><p>'+esc(el('PoolInfo').textContent)+'</p><p>'+esc(el('Fit').textContent)+'</p><p class="lp-warning">'+esc(source)+' · screening model. Check terrain and soils on site.</p>';
+    math+check+'<h3>Design</h3><p>'+esc(el('PoolInfo').textContent)+'</p><p>'+esc(el('Fit').textContent)+'</p><p class="lp-warning">'+esc(source)+' · screening model. Check terrain and soils on site.</p>';
   el('Results').innerHTML=html;el('Compact').innerHTML=html;
 }
 function aspect(i){return (Math.atan2(t.dx[i],-t.dy[i])/RAD+360)%360}
@@ -179,17 +191,20 @@ function render(){
     lightGrid=Float64Array.from(ids,i=>{const [xM,yM]=localPoint(i);return F.light(t,{xM,yM,heightM:.1},all,num('Year'),rays,roofs)});
   }
   const flux=i=>Math.hypot(s.vx[i],s.vy[i]),peak=arr=>Math.max(.00001,...arr);
-  const fields=[null,null,i=>Math.log(1+t.acc[i]),i=>t.basin[i],i=>t.ridge[i],i=>s.h[i]*1000,i=>s.soaked[i]*1000,flux,i=>flux(i)*t.slope[i],i=>s.residence[i],i=>s.peak[i]*1000,i=>moist[i],i=>t.frost[i],i=>lightGrid[i],i=>t.slope[i]*100,aspect,i=>pool?Math.max(0,pool.level-t.z[i]):0,zone];
+  const op=view>=18?ids.map(i=>FieldGeometry.sample(t,s,i)):null;
+  const fields=[null,null,i=>Math.log(1+t.acc[i]),i=>t.basin[i],i=>t.ridge[i],i=>s.h[i]*1000,i=>s.soaked[i]*1000,flux,i=>flux(i)*t.slope[i],i=>s.residence[i],i=>s.peak[i]*1000,i=>moist[i],i=>t.frost[i],i=>lightGrid[i],i=>t.slope[i]*100,aspect,i=>pool?Math.max(0,pool.level-t.z[i]):0,zone,i=>op[i]?.lap||0,i=>op[i]?.detH||0,i=>op[i]?.div||0,i=>op[i]?.curl||0,i=>op[i]?.detJ||0,i=>impervious.has(i)?0:soil?.[i]??num('Infil'),i=>-s.net[i]/t.step**2];
   const vals=fields[view]?ids.map(fields[view]):null,max=vals?peak(vals):hi,min=vals?Math.min(...vals):lo;
-  const units=['m','m','ln(1 + m²)','ID','index','mm','mm','m²/s','index','min','mm','index','index','h','%','°','m','zone'];
-  el('Legend').textContent=fmt(min,2)+' – '+fmt(max,2)+' '+units[view]+' · '+(source.startsWith('Sample')?'Sample':'Site');
+  const units=['m','m','ln(1 + m²)','ID','index','mm','mm','m²/s','index','min','mm','index','index','h','%','°','m','zone','m⁻¹','m⁻²','m/s','m/s','m²/s²','mm/h','m/s'];
+  el('Legend').textContent=(view===19?'Blue bowl · amber dome · purple saddle':view>=18&&view!==23?'Blue − / amber + · ±'+Math.max(Math.abs(min),Math.abs(max)).toExponential(1)+' '+units[view]:fmt(min,2)+' – '+fmt(max,2)+' '+units[view])+' · '+(source.startsWith('Sample')?'Sample':'Site');
   g.clearRect(0,0,960,960);
   for(const i of ids){
     const a=x(i)*15,b=y(i)*15,h=(t.z[i]-lo)/(hi-lo||1),shade=clamp(12*(t.dx[i]+t.dy[i]),-17,15);
     let color='hsl('+(153-116*h)+' 26% '+(40+41*h+shade)+'%)';
     if(vals){
       let f=(vals[i]-min)/(max-min||1);
-      if(view===3||view===15)color='hsl('+(view===3?(vals[i]*137)%360:vals[i])+' 40% 62%)';
+      if(view===19)color=!op[i]?'#adb9b3':op[i].low>1e-8?'#397ca4':op[i].high< -1e-8?'#d19f4a':op[i].detH< -1e-16?'#886aa1':'#d0d3c1';
+      else if(view>=18&&view!==23)color=!op[i]?'#adb9b3':'hsl('+(vals[i]<0?202:32)+' 60% '+(94-58*Math.pow(Math.abs(vals[i])/Math.max(1e-12,Math.abs(min),Math.abs(max)),.4))+'%)';
+      else if(view===3||view===15)color='hsl('+(view===3?(vals[i]*137)%360:vals[i])+' 40% 62%)';
       else if(view===4)color='hsl('+(vals[i]<0?202:32)+' 58% '+(88-Math.min(53,Math.abs(vals[i])*430))+'%)';
       else if(view===13)color='hsl('+(193-149*f)+' 71% '+(24+51*f)+'%)';
       else color='hsl('+(170+43*f)+' 53% '+(93-64*Math.sqrt(f))+'%)';
@@ -223,6 +238,25 @@ function render(){
       if(raf||dynamic)dot([u+Math.cos(a)*len*((frame+i)%17)/17,v+Math.sin(a)*len*((frame+i)%17)/17],3,'white','#ffffff99');
     }
   }
+  if(view===19){
+    for(const i of ids)if(op[i]&&x(i)%4===0&&y(i)%4===0){
+      const [a,b]=pixel(i),d=op[i].angle;
+      line([[a-14*Math.cos(d),b+14*Math.sin(d)],[a+14*Math.cos(d),b-14*Math.sin(d)]],'#fff9',2);
+    }
+  }
+  if(raf&&[5,7].includes(view)){
+    for(let j=0;j<16;j++)particles.push([Math.random()*n,Math.random()*n,0]);
+    particles=particles.filter(p=>{
+      const i=Math.floor(p[1])*n+Math.floor(p[0]);
+      if(!s.h[i]||p[2]++>75)return false;
+      const speed=Math.hypot(s.vx[i],s.vy[i]);if(speed<1e-12)return false;
+      const factor=Math.min(.7/speed,15/(s.h[i]*t.step));
+      const a=p[0],b=p[1];p[0]+=s.vx[i]*factor;p[1]+=s.vy[i]*factor;
+      line([[a*15,b*15],[p[0]*15,p[1]*15]],'#fffc',3);
+      return p[0]>0&&p[1]>0&&p[0]<n&&p[1]<n;
+    });
+  }
+  if(stream.length)line(stream.map(pixel),'#fff5af',5);
   if(outline.length)line(outline.map(screenPt),'#fffefa',4,[12,6],'#ffffff08');
   if(proposed)for(const f of features){
     const pts=f.points.map(screenPt),[name,category,,kind]=types[f.kind];
@@ -259,6 +293,16 @@ function finish(){
 on('Canvas',ev=>{
   const r=canvas.getBoundingClientRect(),a=((ev.clientX-r.left)/r.width-.5)*t.w,b=((ev.clientY-r.top)/r.height-.5)*t.w;
   selected=at(a,b);
+  if(action==='trace'){
+    const points=FieldGeometry.contour(t,selected,contourSegments);action='';
+    if(points.length<2)throw Error('No connected level trace. Try another point.');
+    if(polyPath(points).some(i=>blocked.has(i)))throw Error('Contour touches an exclusion or pool. Try a different point or choose Existing under Water.');
+    features.push({kind:1,points});rebuild();say('Level swale scenario at '+fmt(t.z[selected],2)+' m. Verify the line in the field.');return;
+  }
+  if(action==='stream'){
+    action='';stream=[selected];while(t.to[stream.at(-1)]>=0)stream.push(t.to[stream.at(-1)]);
+    render();say('Downhill path • '+stream.length+' terrain cells to a sink or grid edge.');return;
+  }
   if(action==='outline'||action==='feature'){
     draftLine.push([a,b]);
     if(action==='feature'){
@@ -299,7 +343,7 @@ on('Load',async()=>{
   if(!project.origin.confirmed)throw Error('Confirm the property origin in Garden → Site first. No data changed.');
   const token=++lockToken,w=num('Width'),{lat,lon}=project.origin;
   const mx=lon*20037508.342789244/180,my=6378137*Math.log(Math.tan(Math.PI/4+lat*RAD/2)),r=w/2/Math.cos(lat*RAD);
-  const params=new URLSearchParams({bbox:[mx-r,my-r,mx+r,my+r].join(','),bboxSR:'3857',imageSR:'3857',size:n+','+n,format:'bsq',f:'image',rasterFunction:'None',renderingRule:'{"rasterFunction":"None"}',pixelType:'F32',interpolation:'RSP_BilinearInterpolation'});
+  const params=new URLSearchParams({bbox:[mx-r,my-r,mx+r,my+r].join(','),bboxSR:'3857',imageSR:'3857',size:n+','+n,format:'bsq',f:'image',renderingRule:'{"rasterFunction":"None"}',pixelType:'F32',interpolation:'RSP_BilinearInterpolation'});
   say('Requesting elevation grid…');
   const result=await fetch(demService+'?'+params,{referrerPolicy:'no-referrer',signal:AbortSignal.timeout(22000)});
   if(!result.ok)throw Error('Elevation unavailable. Import local heights or retry.');
@@ -314,6 +358,14 @@ function file(k,handle){
     await handle(await f.text());
   },'onchange');
 }
+file('Soil',text=>{
+  const rows=text.trim().split(/\r?\n/).map(l=>l.split(','));
+  if(rows.length!==n||rows.some(r=>r.length!==n||r.some(v=>!v.trim()||!Number.isFinite(+v)||+v<0||+v>1000)))throw Error('Use 64 rows of 64 rates in mm/h (0–1000).');
+  soil=rows.flat().map(Number);el('SoilText').textContent='Local intake grid overrides uniform capacity.';el('View').value='23';rebuild();
+});
+on('Uniform',()=>{soil=null;el('SoilText').textContent='Uniform intake.';rebuild()});
+on('Trace',()=>setAction('trace','Tap terrain to follow a connected contour.'));
+on('Stream',()=>setAction('stream','Tap the start of a downhill path.'));
 file('Csv',text=>{
   const rows=text.trim().split(/\r?\n/).map(l=>l.split(','));
   if(rows.length!==n||rows.some(r=>r.length!==n||r.some(v=>!v.trim())))throw Error('Expected 64 rows of 64 numeric heights.');
@@ -361,4 +413,49 @@ on('House',()=>{
   }
   if(best<0)throw Error('No candidate with the required slope and clearance.');
   features.push({kind:15,points:[localPoint(best)]});rebuild();say('Winter sun candidate at '+coords(best)+' m. Verify clearances.');
+});
+function forecast(){
+  const sun=F.rays(project.origin.lat),all=plants.concat(existing),first=new Map(),counts=[];
+  const months=new Set(),totals=new Map();let unpriced=0;
+  for(const p of plants){
+    if(p.bloomMonth)months.add(p.bloomMonth);
+    if(p.unitCost==null)unpriced+=p.quantity||1;
+    else totals.set(p.currency||'unspecified',(totals.get(p.currency||'unspecified')||0)+p.unitCost*(p.quantity||1));
+  }
+  for(const year of [1,5,10,25,50]){
+    let count=0;
+    for(const p of plants)if((p.plantYear||0)<=year&&p.minSunH&&F.light(t,p,all,year,sun,roofs)<p.minSunH){
+      count++;if(!first.has(p.id))first.set(p.id,year);
+    }
+    counts.push(year+'y → '+count);
+  }
+  const mulch=Math.PI*(num('Diameter')/2)**2*num('Mulch')/100;
+  const review=plants.filter(p=>first.has(p.id)).map(p=>p.commonName+' ('+first.get(p.id)+'y)').join(', ');
+  const costs=[...totals].map(([k,v])=>k+' '+fmt(v,2)).join(', ');
+  el('Succession').textContent='Below seasonal light target, '+counts.join(' · ')+'. '+(review?'Review thinning, relocation or succession for '+review+'. ':'')+
+    'Bloom months '+([...months].sort((a,b)=>a-b).join(', ')||'unknown')+'. Full-circle mulch '+fmt(mulch,2)+' m³. '+(costs?'Priced totals '+costs+'. ':'')+unpriced+' unpriced units at the planning allowance of $'+num('Cost')+' each = $'+fmt(unpriced*num('Cost'),2)+'.';
+}
+on('Forecast',forecast);
+on('Plan',()=>{
+  el('Mode').value='both';el('Side').selectedIndex=0;el('View').value='0';rebuild();
+  const radius=num('Diameter')/2;
+  let best=-Infinity,center=-1;
+  for(const i of ids){
+    const [a,b]=localPoint(i);
+    if(blocked.has(i)||Math.max(Math.abs(a),Math.abs(b))+radius>t.w/2)continue;
+    let score=0;
+    for(let k=0;k<28;k++){
+      const r=radius*Math.sqrt((k+.5)/28);
+      const j=at(a+r*Math.cos(k*2.4),b+r*Math.sin(k*2.4));
+      score+=blocked.has(j)?-3:1-t.slope[j]-Math.abs(2.4-moist[j])*.13;
+    }
+    if(score>best){best=score;center=i}
+  }
+  if(center<0)throw Error('No room for this circle. Reduce the guild diameter.');
+  [cx,cy]=localPoint(center);
+  const entry=ids.filter(i=>!blocked.has(i)).sort((a,b)=>W.dist(a,home)-W.dist(b,home))[0];
+  const route=F.path(t,entry,center,blocked,num('PathGrade')/100);
+  if(route.length>1){features.push({kind:0,points:route.map(localPoint)});rebuild()}
+  panel('plants');optimize();
+  say(plants.length+' plants • '+(pool?'candidate pool':'no closed pool')+' • '+(route.length>1?'access route added':'no feasible route from hub')+'. Review in Access and Water.');
 });
