@@ -20,7 +20,7 @@ const catalog=plantProfiles,options=Object.values(catalog).filter(p=>p.status===
 el('Species').replaceChildren(...options.map(p=>new Option(p.commonName,p.plantId)));
 let t,source,originKey,selected=2080,home=2080,outline=[],features=[],draftLine=[],action='',cx=0,cy=0;
 let base,after,ponds=[],pool,pattern,moist,roofs,blocked,impervious,existing=[],plants=[],locks=new Set(),choices=[],lightGrid,tab='site',raf=0;
-let frame=0,lockToken=0,soil=null,stream=[],particles=[];
+let frame=0,lockToken=0,group=1,soil=null,stream=[],particles=[];
 const current=()=>el('Side').selectedIndex?base:after;
 const localPoint=i=>F.xy(t,i),at=(a,b)=>F.cell(t,a,b);
 const within=(a,b)=>outline.length<3||inside(a,b,outline);
@@ -42,7 +42,7 @@ function stop(){
 }
 function loadSite(z,width,label){
   const next=W.analyze(z,width);
-  stop();soil=null;stream=[];lockToken++;el('Notes').value='';el('SoilText').textContent='Uniform soil. Optional 64 × 64 intake rates in mm/h.';t=next;source=label;originKey=JSON.stringify(project.origin);
+  stop();group=1;soil=null;stream=[];lockToken++;el('Notes').value='';el('SoilText').textContent='Uniform soil. Optional 64 × 64 intake rates in mm/h.';t=next;source=label;originKey=JSON.stringify(project.origin);
   features=[];outline=[];plants=[];choices=[];locks.clear();cx=cy=0;selected=home=2080;draftLine=[];action='';
   el('Width').value=width;el('Diameter').value=Math.min(width*.65,38);
   el('Source').textContent=label+' · '+fmt(width,0)+' m square · '+fmt(t.step,2)+' m cells. '+(label.startsWith('Sample')?'Synthetic heights, no real location.':'Local grid centered at Garden origin.');
@@ -70,23 +70,45 @@ function masks(){
   }
 }
 function rebuild(){
-  stop();masks();
-  const a=el('Pond').selectedIndex,b=el('Key').selectedIndex;
+  stop();masks();choices=[];
+  const a=el('Pond').selectedIndex,b=el('Key').selectedIndex,previous=ponds[a]?.i;
   ponds=W.ponds(t,num('Depth'),blocked);
   fill('Pond',ponds.length?ponds.map((p,j)=>'#'+(j+1)+' · '+fmt(p.volume,0)+' m³'):['None']);
   fill('Key',t.keys.length?t.keys.map((p,j)=>'#'+(j+1)+' · '+fmt(p.rise*100,0)+'%'):['General']);
-  el('Pond').selectedIndex=clamp(a,0,Math.max(0,ponds.length-1));
+  el('Pond').selectedIndex=Math.max(0,ponds.findIndex(p=>p.i===previous));
   el('Key').selectedIndex=clamp(b,0,Math.max(0,t.keys.length-1));
   pool=['both','pond'].includes(value('Mode'))?ponds[num('Pond')]:null;
+  if(pool){
+    const stages=[.25,.5,.75,1].map(k=>{
+      const p=W.pool(t,pool.i,k*num('Depth'));
+      const ok=p&&![...p.wet,...p.wall].some(i=>blocked.has(i));
+      return '<tr><td>'+fmt(t.z[pool.i]+k*num('Depth'),2)+'</td><td>'+(ok?fmt(p.area):'—')+'</td><td>'+(ok?fmt(p.volume):'—')+'</td></tr>';
+    });
+    el('Stages').innerHTML='<table><tr><th>Level m</th><th>Area m²</th><th>Storage m³</th></tr>'+stages.join('')+'</table>';
+  }else el('Stages').textContent='No pool selected.';
   if(pool)for(const i of [...pool.wet,...pool.wall])blocked.add(i);
-  pattern=['both','key'].includes(value('Mode'))?W.pattern(t,num('Spacing'),num('Grade')/100,num('Key')):null;
+  const makePattern=index=>W.pattern(t,num('Spacing'),num('Grade')/100,index);
+  if(b<0&&t.keys.length){
+    const choices=t.keys.map((k,j)=>{
+      const plan=makePattern(j),cells=polyPath(plan.points);
+      const clear=cells.length>2&&!cells.some(i=>blocked.has(i));
+      const usable=plan.rows.filter(r=>!r.reversal&&!polyPath(r.points).some(i=>blocked.has(i))).length;
+      return {j,score:(clear?100:0)+usable*2+k.score};
+    });
+    el('Key').selectedIndex=choices.sort((a,b)=>b.score-a.score)[0].j;
+  }
+  pattern=['both','key'].includes(value('Mode'))?makePattern(num('Key')):null;
   if(pattern){
+    pattern.guide=polyPath(pattern.points);
+    for(const row of pattern.rows)row.path=polyPath(row.points);
     pattern.rows=pattern.rows.filter(r=>!r.path.some(i=>blocked.has(i)));
     pattern.conflict=pattern.guide.some(i=>blocked.has(i));
+    if(el('Swale').checked&&!pattern.conflict)for(const i of pattern.guide)blocked.add(i);
+    if(pattern.points.length<2)pattern=null;
   }
   moist=Float64Array.from(ids,i=>clamp(1.6+Math.log10(t.acc[i]/t.step**2)*.88+num('Sat')/100-t.slope[i]*1.2,1,5));
   el('PoolInfo').textContent=(pool?'Pool '+fmt(pool.area)+' m² · '+fmt(pool.volume)+' m³ · section '+fmt((pool.wall.length-1)*t.step)+' m · upstream '+fmt(pool.catchment)+' m². Relative storage index '+fmt(pool.score)+'. ':'No closed pool selected. ')+
-    (pattern?(pattern.key?'Candidate slope break '+fmt(pattern.key.rise*100)+'% → '+fmt(pattern.key.fall*100)+'%. ':'No clear break. General guide only. ')+pattern.rows.length+' passes · '+pattern.rows.filter(r=>r.reversal).length+' with reversals. Grid spacing '+fmt(Math.max(1,Math.round(num('Spacing')/t.step))*t.step)+' m.'+(pattern.conflict?' Guide intersects an exclusion.':''):'');
+    (pattern?(pattern.key?'Candidate slope break '+fmt(pattern.key.rise*100)+'% → '+fmt(pattern.key.fall*100)+'%. ':'No clear break. General guide only. ')+pattern.rows.length+' passes · '+pattern.rows.filter(r=>r.reversal).length+' with reversals. Axis offset '+fmt(num('Spacing'))+' m.'+(pattern.conflict?' Guide intersects an exclusion.':''):'');
   resetStorm();plantList();
 }
 function resetStorm(){
@@ -114,7 +136,7 @@ function run(end=false){
   if(raf){stop();if(!end)return}
   if(after.balance().minutes>=Math.ceil(num('Hours')*60)+30)resetStorm();
   if(![5,6,7,8,9,10].includes(num('View')))el('View').value='5';
-  el('Run').textContent='Pause';el('Play').textContent='Ⅱ Pause';tick(end);
+  el('Run').textContent='Pause';el('Play').textContent='Pause';tick(end);
 }
 function light(){
   const sun=F.rays(project.origin.lat,num('Season')?[num('Season')]:undefined);
@@ -149,11 +171,12 @@ function optimize(){
     const a=i*Math.PI/3,r=i===0?0:i<=6?radius*.45:radius*.88;
     anchors.push([cx+r*Math.cos(a),cy+r*Math.sin(a)]);
   }
-  choices=F.optimize(t,catalog,{guild,cx,cy,radius,blocked,roofs,lat:project.origin.lat,moist,seed:num('Seed'),locks:plants.filter(p=>locks.has(p.id)),fidelity:num('Fidelity')/100,mask:within,anchors,existing});
-  choose();say('Compared 50 layouts • '+plants.length+' placed for '+count+' targets plus any retained locks. Verify light and conflicting layers.');
+  if(locks.size+count>250)throw Error('Split larger studies into groups of up to 250 plants.');
+  choices=F.optimize(t,catalog,{guild,group,cx,cy,radius,blocked,roofs,lat:project.origin.lat,moist,seed:num('Seed'),locks:plants.filter(p=>locks.has(p.id)),fidelity:num('Fidelity')/100,mask:within,anchors,existing});
+  choose();say('Compared 50 layouts • '+plants.length+' total, including '+locks.size+' locked. Check crowding and light at maturity.');
 }
 function choose(){
-  if(!choices.length)return;
+  if(!choices.length){say('Optimize first to compare alternatives for this design.');return}
   plants=structuredClone(choices[el('Choice').selectedIndex].plants);
   el('Side').selectedIndex=0;plantList();
 }
@@ -165,7 +188,7 @@ function results(){
   const check='<h3>Flux balance</h3><p>'+fmt(flux.area)+' m² · '+(outline.length?'boundary':'interior grid')+'<br>Net outward '+sci(flux.outward)+' m³/s<br>Discrete divergence residual '+sci(flux.residual)+' m³/s</p>';
   const html='<h2>Water balance</h2><p>'+b.minutes+' min · cubic metres</p><table><tr><th>Volume</th><th>Before</th><th>After</th></tr>'+
     [['Rain','rain'],['Infiltrated','intake'],['Stored','storage'],['Runoff','out'],['Residual','error']].map(([label,k])=>'<tr><td>'+label+'</td><td>'+fmt(a[k],3)+'</td><td>'+fmt(b[k],3)+'</td></tr>').join('')+'</table>'+
-    '<div class="lp-card"><b>'+fmt((a.out-b.out)*1000,0)+' L</b> less outflow so far<br>'+fmt((b.storage-a.storage)*1000,0)+' L change in storage</div>'+
+    '<div class="lp-card"><b>'+fmt(Math.abs(a.out-b.out)*1000,0)+' L</b> '+(b.out>a.out?'more':'less')+' outflow so far<br>'+fmt((b.storage-a.storage)*1000,0)+' L change in storage</div>'+
     '<h3>Probe · '+coords(i)+' m</h3><p>Elevation '+fmt(t.z[i],2)+' m<br>Grade '+fmt(100*t.slope[i])+'% · '+fmt(aspect(i),0)+'°<br>Contributing area '+fmt(t.acc[i])+' m²<br>Surface water '+fmt(s.h[i]*1000,2)+' mm<br>Infiltrated '+fmt(s.soaked[i]*1000,2)+' mm<br>Moisture index '+fmt(moist[i])+'/5'+(pool?'<br>Full pool head '+fmt(pool.level-t.z[i])+' m':'')+(lightGrid?'<br>Sun '+fmt(lightGrid[i])+' h':'')+'</p>'+
     math+check+'<h3>Design</h3><p>'+esc(el('PoolInfo').textContent)+'</p><p>'+esc(el('Fit').textContent)+'</p><p class="lp-warning">'+esc(source)+' · screening model. Check terrain and soils on site.</p>';
   el('Results').innerHTML=html;el('Compact').innerHTML=html;
@@ -187,7 +210,7 @@ function render(){
   if(!t||!base)return;
   const view=num('View'),s=current(),proposed=s===after,lo=Math.min(...t.z),hi=Math.max(...t.z);
   if(view===13&&!lightGrid){
-    const rays=light(),all=plants.concat(existing);
+    const rays=light(),all=proposed?plants.concat(existing):existing;
     lightGrid=Float64Array.from(ids,i=>{const [xM,yM]=localPoint(i);return F.light(t,{xM,yM,heightM:.1},all,num('Year'),rays,roofs)});
   }
   const flux=i=>Math.hypot(s.vx[i],s.vy[i]),peak=arr=>Math.max(.00001,...arr);
@@ -221,8 +244,8 @@ function render(){
     if(pool.spill>=0)dot(pixel(pool.spill),8,'#ec882d');
   }
   if(proposed&&pattern&&view<5){
-    for(const row of pattern.rows)line(row.path.map(pixel),row.reversal?'#a34327':'#286054',3,[8,6]);
-    line(pattern.guide.map(pixel),pattern.conflict?'#d45828':'#9ff9b0',6);
+    for(const row of pattern.rows)line(row.points.map(screenPt),row.reversal?'#a34327':'#286054',3,[8,6]);
+    line(pattern.points.map(screenPt),pattern.conflict?'#d45828':'#9ff9b0',6);
     if(pattern.key)dot(pixel(pattern.key.i),10,'#113e32');
   }
   if([0,1,2,5,7].includes(view)){
@@ -283,10 +306,13 @@ function render(){
 }
 function setAction(a,msg){action=a;draftLine=[];say(msg);render()}
 function finish(){
-  if(!action)return;
+  if(!['outline','feature'].includes(action))return;
   const f=num('Feature'),area=action==='outline'||types[f][3]==='area';
   if(draftLine.length<(area?3:2))throw Error('Add more points on the map.');
-  if(action==='outline')outline=draftLine;
+  if(action==='outline'){
+    if(!ids.some(i=>inside(...localPoint(i),draftLine)))throw Error('The boundary contains no cell centers. Draw a wider polygon.');
+    outline=draftLine;
+  }
   else if(action==='feature')features.push({kind:f,points:draftLine});
   draftLine=[];action='';rebuild();say('Updated design. Storm comparison reset.');
 }
@@ -317,13 +343,13 @@ on('Canvas',ev=>{
     }
     render();return;
   }
-  if(action==='center'){cx=a;cy=b;action=''}
+  if(action==='center'){cx=a;cy=b;action='';choices=[]}
   else if(action==='home'){home=selected;el('View').value='17';action=''}
   else if(['move','add'].includes(action)){
     if(blocked.has(selected)||!within(a,b))throw Error('Excluded location. Choose another spot.');
     const p=action==='move'?plant():{...catalog[value('Species')],id:crypto.randomUUID(),guild:'Manual',quantity:1};
     if(!p)throw Error('Select a plant first.');
-    if(action==='add')plants.push(p);
+    if(action==='add'){if(plants.length>=250)throw Error('Study limit reached.');plants.push(p)}
     p.xM=a;p.yM=b;locks.add(p.id);action='';choices=[];plantList();el('Plant').value=p.id;details();
   }else if(tab==='plants'&&plants.length){
     const closest=plants.slice().sort((p,q)=>Math.hypot(p.xM-a,p.yM-b)-Math.hypot(q.xM-a,q.yM-b))[0];
@@ -373,7 +399,7 @@ file('Csv',text=>{
 });
 on('Outline',()=>setAction('outline','Tap polygon corners, then Finish.'));
 on('Finish',finish);on('Done',finish);on('Clear',()=>{outline=[];action='';draftLine=[];rebuild()});
-on('Both',()=>{el('Mode').value='both';el('View').value='0';el('Side').selectedIndex=0;panel('water');rebuild();say(ponds.length+' reservoir candidates • '+t.keys.length+' slope breaks. Review grades before placement.')});
+on('Both',()=>{el('Key').replaceChildren();el('Mode').value='both';el('View').value='0';el('Side').selectedIndex=0;panel('water');rebuild();say(ponds.length+' reservoir candidates • '+t.keys.length+' slope breaks. Review grades before placement.')});
 for(const k of ['Roof','Depth','Mode','Spacing','Grade','Pond','Key','Sat','Swale'])on(k,rebuild,'onchange');
 for(const k of ['Rain','Hours','Infil','Rough'])on(k,resetStorm,'onchange');
 on('Weather',()=>{
@@ -382,15 +408,22 @@ on('Weather',()=>{
 },'onchange');
 for(const k of ['Run','Play'])on(k,()=>run());
 on('End',()=>run(true));on('Reset',resetStorm);
-for(const k of ['View','Side','Diameter'])on(k,render,'onchange');
+for(const k of ['View','Side','Diameter'])on(k,()=>{lightGrid=null;render()},'onchange');
 on('Year',plantList,'oninput');on('Season',plantList,'onchange');
 on('Optimize',optimize);on('Choice',choose,'onchange');
 on('Plant',()=>{details();render()},'onchange');
+on('Next',()=>{
+  if(!plants.length)throw Error('Place a guild first.');
+  locks=new Set(plants.map(p=>p.id));group++;choices=[];plantList();
+  setAction('center','Existing plants locked. Tap a new center, choose a guild and optimize.');
+});
+on('Guild',()=>{choices=[]},'onchange');
 on('SetCenter',()=>setAction('center','Tap the center of the planting circle.'));
 on('Lock',()=>{const p=plant();if(!p)return;locks.has(p.id)?locks.delete(p.id):locks.add(p.id);choices=[];plantList()});
 on('Move',()=>setAction('move','Tap a new position. Moved plants will be locked.'));
 on('Add',()=>setAction('add','Tap to plant the selected species.'));
 on('Remove',()=>{locks.delete(value('Plant'));plants=plants.filter(p=>p.id!==value('Plant'));choices=[];plantList()});
+on('Feature',()=>{action='';draftLine=[];render()},'onchange');
 on('Draw',()=>setAction('feature','Tap to place a feature. Finish drawn lines and polygons.'));
 on('Pop',()=>{if(draftLine.length)draftLine.pop();else features.pop();rebuild()});
 on('Zones',()=>setAction('home','Tap a home or hub to map access zones.'));
@@ -437,7 +470,7 @@ function forecast(){
 }
 on('Forecast',forecast);
 on('Plan',()=>{
-  el('Mode').value='both';el('Side').selectedIndex=0;el('View').value='0';rebuild();
+  el('Key').replaceChildren();el('Mode').value='both';el('Side').selectedIndex=0;el('View').value='0';rebuild();
   const radius=num('Diameter')/2;
   let best=-Infinity,center=-1;
   for(const i of ids){
@@ -455,7 +488,7 @@ on('Plan',()=>{
   [cx,cy]=localPoint(center);
   const entry=ids.filter(i=>!blocked.has(i)).sort((a,b)=>W.dist(a,home)-W.dist(b,home))[0];
   const route=F.path(t,entry,center,blocked,num('PathGrade')/100);
-  if(route.length>1){features.push({kind:0,points:route.map(localPoint)});rebuild()}
+  if(route.length>1){features.push({kind:0,points:route.map(localPoint)});el('Key').replaceChildren();rebuild()}
   panel('plants');optimize();
   say(plants.length+' plants • '+(pool?'candidate pool':'no closed pool')+' • '+(route.length>1?'access route added':'no feasible route from hub')+'. Review in Access and Water.');
 });

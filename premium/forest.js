@@ -68,9 +68,9 @@ const Forest=(()=>{
     let z=seed>>>0;
     return ()=>((z=(Math.imul(z,1664525)+1013904223)>>>0)/4294967296);
   }
-  const separation=(p,q)=>Math.max(.3,(p.diameterM+q.diameterM)*(p.layer===q.layer?.42:.16));
+  const separation=(p,q)=>Math.max(.3,((p.diameterM||.5)+(q.diameterM||.5))*(p.layer===q.layer?.42:.16));
   function optimize(t,catalog,opts){
-    const {guild,cx,cy,radius,blocked,roofs,lat,moist,seed,locks=[],fidelity=0,mask,anchors=[],existing=[]}=opts;
+    const {guild,group=1,cx,cy,radius,blocked,roofs,lat,moist,seed,locks=[],fidelity=0,mask,anchors=[],existing=[]}=opts;
     const rand=random(seed),sun=rays(lat),template=guilds[guild];
     const allowed=(p,list)=>Math.hypot(p.xM-cx,p.yM-cy)<=radius&&
       Math.max(Math.abs(p.xM),Math.abs(p.yM))<t.w/2&&
@@ -94,22 +94,23 @@ const Forest=(()=>{
       const all=[...plants,...existing];
       for(const p of plants){
         const i=cell(t,p.xM,p.yM);
-        const sunH=light(t,p,all,20,sun,roofs);
-        sunFit+=Math.min(1,sunH/p.minSunH);
-        water+=1-Math.abs(moist[i]-p.moisture)/4;
+        const sunH=Math.min(light(t,p,all,10,sun,roofs),light(t,p,all,35,sun,roofs));
+        const target=p.minSunH||6,preferred=p.moisture||2;
+        sunFit+=Math.min(1,sunH/target);
+        water+=1-Math.abs(moist[i]-preferred)/4;
         care+=Math.min(1,t.slope[i]+Math.hypot(p.xM-cx,p.yM-cy)/radius*.5);
-        total+=Math.min(1,sunH/p.minSunH)*(1-Math.abs(moist[i]-p.moisture)/4);
+        total+=Math.min(1,sunH/target)*(1-Math.abs(moist[i]-preferred)/4);
       }
-      const m=template.length;
+      const m=Math.max(template.length,plants.length);
       return {plants,metrics:[total/m,(new Set(plants.map(p=>p.layer)).size/7+water/m)/2,(plants.length-care)/m],sun:sunFit/m};
     }
     const locked=new Set(locks.map(p=>p.id));
     function generate(parent){
       const list=locks.map(p=>({...p}));
       for(const [k,id] of template.entries()){
-        const key='g-'+seed+'-'+k;
+        const key='g-'+group+'-'+Object.keys(guilds).indexOf(guild)+'-'+k;
         if(locked.has(key))continue;
-        const base={...catalog[id],id:key,guild,quantity:1,plantYear:0,source:'West Michigan scenario • verify locally'};
+        const base={...catalog[id],id:key,guild,group,quantity:1,plantYear:0,source:'West Michigan scenario • verify locally'};
         let p=parent?.plants.find(v=>v.id===key);
         if(!p||rand()<.28||!allowed(p,list))p=place(base,list.concat(existing),k);
         if(p)list.push(p);
@@ -136,7 +137,7 @@ const Forest=(()=>{
     let pop=Array.from({length:10},()=>generate());
     for(let g=0;g<4;g++)pop=select(pop.concat(pop.map(generate)));
     return [0,1,2].map(j=>{
-      const best=pop.slice().sort((a,b)=>b.metrics[j]-a.metrics[j])[0];
+      const best=pop.slice().sort((a,b)=>b.metrics[j]-a.metrics[j]||b.sun-a.sun)[0];
       return {...best,plants:best.plants.map(p=>({...p}))};
     });
   }

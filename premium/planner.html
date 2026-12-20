@@ -83,6 +83,7 @@
 <label class="lp-field">Max ground grade %<input id="lpGrade" type="number" min="1" max="100" value="32"></label>
 <label><input id="lpSwale" type="checkbox"> Test shallow guide depression</label>
 <p id="lpPoolInfo" class="lp-card"></p>
+<details><summary>Pool elevations &amp; storage</summary><div id="lpStages"></div><p>Each row rechecks the same cross-section. Missing values indicate an open basin, an exclusion, or insufficient resolution.</p></details>
 <button class="lp-block" id="lpTrace">Trace swale at tapped elevation</button>
 <button class="lp-block" id="lpStream">Follow downhill path</button>
 <p class="lp-text">Trace uses a level contour. Review the new swale under Access. Reversals appear dashed in red.</p>
@@ -107,6 +108,7 @@
 <label class="lp-field">Geometry %<input type="number" id="lpFidelity" min="0" max="100" value="0"></label>
 <label class="lp-field">Seed layout<select id="lpShape"><option>Spiral</option><option>Hex rings</option><option>Rows</option><option>Garden motif</option></select></label>
 <div class="lp-row"><button id="lpSetCenter">Set center</button><button id="lpOptimize" class="major">Optimize</button></div>
+<button id="lpNext" class="lp-block">Keep this guild &amp; start another</button>
 <select id="lpChoice" aria-label="Design priority" class="lp-block"><option>Light &amp; moisture fit</option><option>Layer diversity</option><option>Ease of access</option></select>
 <label class="lp-field">Year <output id="lpYearText">10</output><input type="range" id="lpYear" min="0" max="50" value="10"></label>
 <label class="lp-field">Light period<select id="lpSeason"><option value="0">Seasonal</option><option value="115">April</option><option value="172">June</option><option value="250">September</option><option value="355">December</option></select></label>
@@ -121,7 +123,7 @@
 <div class="lp-row"><button id="lpLock">Lock</button><button id="lpMove">Move</button><button id="lpRemove">Remove</button></div>
 <select id="lpSpecies" class="lp-block" aria-label="Add a species"></select>
 <button id="lpAdd" class="lp-block">Place by hand</button>
-<p>Light estimates use terrain, entered roof heights and simulated crowns. Check species, rootstock, soil pH, bloom overlap and support in the field.</p>
+<p>Optimization compares years 10 and 35. Light estimates use terrain, entered roof heights and simulated crowns. Check species, rootstock, soil pH, bloom overlap and support in the field.</p>
 </div>
 <div data-panel="access" hidden>
 <h2>Access &amp; habitat</h2>

@@ -1,7 +1,7 @@
 import {readFileSync as read} from 'node:fs';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-const [W,F]=vm.runInNewContext(['water','forest'].map(f=>read('premium/'+f+'.js','utf8')).join('\n')+';[Watershed,Forest]',{Math,Number,Set,Array,Float64Array});
+const [W,F]=vm.runInThisContext(['water','forest'].map(f=>read('premium/'+f+'.js','utf8')).join('\n')+';[Watershed,Forest]');
 const t=W.analyze(W.example(),96),slope=W.analyze(W.ids.map(i=>200-W.y(i)/10),64);
 assert.equal(slope.dy[1024+5].toFixed(2),'0.10');
 assert.equal(slope.to[1024+5],1024+5+64);
@@ -41,3 +41,12 @@ const balance=G.boundary(t,flow,i=>W.dist(i,ctr)<10);
 assert.ok(Math.abs(balance.residual)<1e-10);
 assert.ok(G.contour(slope,ctr,trace).length===64);
 console.log('PASS Hessian signs, mixed partials, rotating field, divergence theorem and contour');
+
+const plan=W.pattern(t,3.75,.32);
+assert.ok(plan.points.every(pt=>Math.abs(W.elevation(t,pt)-t.z[plan.key.i])<1e-8));
+assert.equal(W.pattern(flat,3,.32).points.length,0);
+const soil=W.storm(t,{intakeGrid:W.ids.map(i=>W.x(i)<32?0:100),saturation:0});
+soil.advance();
+assert.equal(soil.soaked[65],0);
+assert.ok(soil.soaked[100]>0);
+console.log('PASS interpolated level guide, flat terrain and spatial soil grid');

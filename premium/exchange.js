@@ -35,16 +35,16 @@ function layers(){
     list.push(shape('Potential pool','water',3,rings),shape('Closure · review','path',4,[strip(pool.wall.map(localPoint),t.step)]));
   }
   if(pattern?.guide.length>1&&!pattern.conflict){
-    list.push(shape(pattern.key?'Keyline candidate':'General guide','path',el('Swale').checked?3:null,[strip(pattern.guide.map(localPoint),.55)]));
+    list.push(shape(pattern.key?'Keyline candidate':'General guide','path',el('Swale').checked?3:null,[strip(pattern.points,.55)]));
     const rows=pattern.rows.filter(r=>!r.reversal);
-    if(rows.length)list.push(shape('Cultivation passes','path',null,rows.map(r=>strip(r.path.map(localPoint),.3))));
+    if(rows.length)list.push(shape('Cultivation passes','path',null,rows.map(r=>strip(r.points,.3))));
   }
   for(const f of features){
     const [name,cat,code,kind]=types[f.kind];
     if(name==='Exclusion')continue;
     const rings=[];
     if(kind==='area')rings.push(f.points);
-    else for(let i=0;i<f.points.length;i+=89)rings.push(strip(f.points.slice(i,i+90),1));
+    else for(let i=0;i<Math.max(1,f.points.length-1);i+=89)rings.push(strip(f.points.slice(i,i+90),1));
     list.push(shape(name,cat,code,rings));
   }
   for(const p of plants){
@@ -57,10 +57,10 @@ function exchange(list,cell=project.cell){
   const data=new Map(),seen=new Set();
   function append(q,r,s){
     const k=q+','+r,prev=data.get(k);
-    const mapped={type:s.type,value:s.value,specimen:s.specimen};
+    const mapped={type:s.type,value:s.value,specimen:s.specimen,...(s.designFeature?{designFeature:true}:{})};
     if(!prev)data.set(k,{q,r,...mapped,slots:null,colorOverride:null,notes:s.notes||''});
     else{
-      const slots=prev.slots||[{type:prev.type,value:prev.value,specimen:prev.specimen}];
+      const slots=prev.slots||[{type:prev.type,value:prev.value,specimen:prev.specimen,designFeature:prev.designFeature}];
       slots.push(mapped);data.set(k,{q,r,slots,type:'multi',value:null,colorOverride:null,notes:prev.notes});
     }
   }
@@ -75,8 +75,8 @@ function exchange(list,cell=project.cell){
     }else{
       const result=cellize([s],cell,s.adaptive&&s.code===3&&s.category==='water'?'fill':project.hexMode,500000);
       if(result.limited)throw Error('Increase the Garden hex radius to finish this layout.');
-      for(const c of result.cells)append(c.q,c.r,{...c,value:s.code??c.value});
-      if(!result.cells.length&&s.adaptive)append(...hexRound(s.x,s.y,cell),{type:s.category,value:s.code,notes:s.name});
+      for(const c of result.cells)append(c.q,c.r,{...c,value:s.code??c.value,designFeature:s.adaptive&&s.category==='plant'});
+      if(!result.cells.length&&s.adaptive)append(...hexRound(s.x,s.y,cell),{type:s.category,value:s.code,notes:s.name,designFeature:s.category==='plant'});
     }
   }
   const map=permaMap([...data.values()],{cellRadiusMeters:cell,conversion:project.hexMode});
@@ -102,10 +102,10 @@ file('Import',text=>{
   const map=PermaPlants.validate(JSON.parse(text));
   if(map.version!=='permahex-map-v2'||map.layout?.orientation!=='pointy')throw Error('Choose pointy PermaHex v2 JSON.');
   const cell=map.planting?.cellRadiusM??map.geometryMetadata?.cellRadiusMeters;
-  if(!Number.isFinite(cell)||cell<=0)throw Error('Missing physical scale. Use a Garden export as the starting map.');
+  if(!Number.isFinite(cell)||cell<=0)throw Error('Set the ground radius per hex in Hex Editor and export again.');
   const next=[];
   for(const tile of map.tiles)for(const s of tile.slots||[tile]){
-    if(s?.type!=='plant'||!s.value)continue;
+    if(s?.type!=='plant'||!s.value||s.designFeature)continue;
     const [u,v]=hexCenter(tile.q,tile.r,cell),p={...catalog[s.value],...s.specimen,plantId:s.value};
     p.id??=crypto.randomUUID();p.xM??=u;p.yM??=v;
     PermaPlants.check(p,s.value);
@@ -115,7 +115,7 @@ file('Import',text=>{
   }
   if(!next.length||next.length>250)throw Error('Import 1–250 plant records per study.');
   if(plants.length&&!confirm('Replace current plant records? Water and access features stay unchanged.'))return;
-  plants=next;choices=[];locks=new Set(plants.map(p=>p.id));plantList();
+  plants=next;group=1+Math.max(0,...next.map(p=>Number.isSafeInteger(p.group)?p.group:0));choices=[];locks=new Set(plants.map(p=>p.id));plantList();
   say(next.length+' plants loaded and locked. Non-plant tiles were not imported.');
 });
 function csv(rows){
@@ -124,7 +124,7 @@ function csv(rows){
     return '"'+(typeof v==='string'&&/^[\s]*[=+@-]/.test(s)?"'":'')+s.replaceAll('"','""')+'"';
   }).join(',')).join('\r\n');
 }
-const fields=['id','plantId','commonName','scientificName','cultivar','rootstock','guild','layer','xM','yM','quantity','unitCost','currency','plantYear','plantingWindow','harvestWindow','heightM','diameterM','minSunH','sunH','pollination','support','maintenance','succession'];
+const fields=['id','group','plantId','commonName','scientificName','cultivar','rootstock','guild','layer','xM','yM','quantity','unitCost','currency','plantYear','plantingWindow','harvestWindow','heightM','diameterM','minSunH','sunH','pollination','support','maintenance','succession'];
 on('Buy',()=>download('plant-schedule.csv',csv([fields,...plants.map(p=>fields.map(k=>p[k]))]),'text/csv'));
 on('Vectors',()=>{
   const s=current();
@@ -148,7 +148,7 @@ on('Report',()=>{
 const controls=[...dlg.querySelectorAll('input:not([type=file]),select')].filter(e=>e.id!=='lpPlant');
 on('Save',()=>{
   const inputs=Object.fromEntries(controls.map(e=>[e.id,e.type==='checkbox'?e.checked:e.value]));
-  const data={version:'landscape-1',soil,notes:value('Notes'),project,z:Array.from(t.z),width:t.w,source,inputs,plants,outline,features,cx,cy,home,locks:[...locks],minutes:after.balance().minutes};
+  const data={version:'landscape-1',group,soil,notes:value('Notes'),project,z:Array.from(t.z),width:t.w,source,inputs,plants,outline,features,cx,cy,home,locks:[...locks],minutes:after.balance().minutes};
   download('landscape.json',JSON.stringify(data),'application/json');
 });
 file('Restore',text=>{
@@ -168,7 +168,7 @@ file('Restore',text=>{
     if(e.type==='checkbox')e.checked=v===true;
     else if(e.tagName!=='SELECT'||[...e.options].some(o=>o.value===v))e.value=v;
   }
-  soil=d.soil||null;el('Notes').value=String(d.notes||'').slice(0,4000);if(soil)el('SoilText').textContent='Local intake grid active.';
+  group=Number.isSafeInteger(d.group)&&d.group>=1?d.group:1;soil=d.soil||null;el('Notes').value=String(d.notes||'').slice(0,4000);if(soil)el('SoilText').textContent='Local intake grid active.';
   ({plants,features,outline,cx,cy,home}=d);locks=new Set(d.locks);
   rebuild();
   for(const k of ['Pond','Key'])if(el(k).options[d.inputs['lp'+k]])el(k).value=d.inputs['lp'+k];
