@@ -38,14 +38,14 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
       - name: Verify site entry point
-        run: test -s index.html && grep -qi '<html' index.html && git rev-parse HEAD
+        run: python3 build.py demo
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload entire repository
-          path: '.'
+          # Publish only the explicitly built demo
+          path: 'dist/demo'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

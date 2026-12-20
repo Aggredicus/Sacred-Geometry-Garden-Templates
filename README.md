@@ -1,5 +1,29 @@
 # Living Geometry
 
+## Premium Features • review build
+
+The site link below opens the public demo. The review edition includes **Garden → Library → Adaptive design**, an offline practice valley, USGS or CSV terrain, 25 analytical views, 16 guild presets, 24 site features, a paired Hex editor and printable reports. See [model notes and field checks](premium/MODEL-NOTES.md). This is a planning prototype with provisional assumptions.
+
+To build, check out the premium-features branches of this repository and [the Hex editor](https://github.com/Aggredicus/permaculture-hex-map-editor/tree/premium-features) into sibling directories named garden and hex. From garden run the following commands with Python 3.
+
+```sh
+python ../hex/build.py premium
+python build.py premium
+python build.py demo
+```
+
+The separate ZIPs under dist are ready for review. Pages only stages dist/demo on main. Public branches contain the source. The build separates distribution contents without a license check or checkout integration. Keep the source and license with any distributed premium bundle.
+
+For regression checks use Node and Python Playwright with Chromium. Optional CHROMIUM sets the browser executable.
+
+```sh
+node tests/physical.mjs
+python tests/adaptive.py
+python tests/groups.py
+```
+
+## Standard edition
+
 **[Open the garden and map](https://aggredicus.github.io/Sacred-Geometry-Garden-Templates/#garden)** · **[Open Sacred Geometry Studio](https://aggredicus.github.io/Sacred-Geometry-Garden-Templates/#studio)** · **[Report an issue](https://github.com/Aggredicus/Sacred-Geometry-Garden-Templates/issues/new)**
 
 Explore the shape of a site, test a layout at real-world scale, and export designs to GIS, illustration, CAD or the Hex Map Editor. The terrain viewer works independently. You can study a slope without placing a single stencil.

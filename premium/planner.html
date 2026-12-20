@@ -1,0 +1,167 @@
+<style>
+#landscape{--deep:#143c35;--soft:#ecf1e7;color:#1b3d35;border:0;padding:0;background:#f7f7ef;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;font:14px/1.42 system-ui,sans-serif}
+#landscape[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#landscape *{box-sizing:border-box}
+#landscape [hidden]{display:none!important}
+#landscape button,#landscape input,#landscape select{font:inherit;border:1px solid #ced9cb;border-radius:8px;background:white;color:#163b31;min-width:0;min-height:38px;padding:7px 9px;max-width:100%;height:auto}
+#landscape button{font-weight:600;font-size:13px;cursor:pointer}
+#landscape button:disabled{opacity:.45}
+#landscape button,#adaptiveOpen{transition:none}#landscape button:hover{border-color:#298276}
+#landscape button.major,#landscape button[aria-pressed=true]{background:#135b4c;color:#fff;border-color:#135b4c}
+#landscape .lp-head,#landscape .lp-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;background:var(--deep);color:#fff}
+#landscape .lp-head strong{font:24px Georgia,serif}
+#landscape .lp-head small{margin-left:14px;color:#c3decc}
+#landscape .lp-foot{font-size:12px;min-height:40px}
+#landscape .lp-main{min-height:0;display:grid;grid-template-columns:322px minmax(0,1fr) 282px}
+#landscape .lp-pane{padding:16px;overflow:auto;min-width:0;scrollbar-width:thin}
+#landscape .lp-map{background:#e2e9dd;display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;min-width:0;padding:12px;gap:10px}
+#landscape .lp-surface{display:flex;align-items:center;justify-content:center;min-height:0;min-width:0;container-type:size}
+#landscape canvas{width:min(100cqw,100cqh);height:min(100cqw,100cqh);aspect-ratio:1;border-radius:12px;cursor:crosshair;box-shadow:0 4px 18px #052e221c;touch-action:none}
+#landscape .lp-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#landscape .lp-row>*{flex:auto}
+#landscape .lp-tab{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#landscape .lp-field{display:grid;grid-template-columns:1fr 125px;align-items:center;gap:6px;font-size:13px;margin:7px 0}
+#landscape .lp-field>*{width:100%}
+#landscape h2{font:23px/1.2 Georgia,serif;color:var(--deep);margin:19px 0 9px}
+#landscape h3{font:600 11px/1.3 system-ui;letter-spacing:1.4px;color:#407364;text-transform:uppercase;margin:18px 0 7px}
+#landscape p{margin:7px 0 12px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+#landscape .lp-card{border:1px solid #d8dfd3;border-radius:10px;background:#fffefa;padding:12px;margin:10px 0}
+#landscape .lp-block{width:100%;margin:4px 0}
+#landscape table{width:100%;font-variant-numeric:tabular-nums;font-size:12px;border-collapse:collapse;text-align:right}
+#landscape :is(td,th){padding:6px 2px;border-bottom:1px solid #e1e7dd}
+#landscape :is(td,th):first-child{text-align:left}
+#landscape .lp-key{font-size:12px;color:#35594a;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+#landscape .lp-key i{width:9px;height:9px;border-radius:50%;display:inline-block}
+#landscape input[type=range]{accent-color:#136b55;min-height:24px;padding:0}
+#landscape .lp-warning{color:#793e13;background:#fff0d6;border-radius:8px;padding:10px;font-size:12px}
+#landscape .lp-text{font-size:12px}
+#landscape .lp-mobile{display:none}
+#adaptiveOpen{margin:6px 0;background:#164f43;color:white;justify-content:space-between;display:flex;align-items:center;min-height:40px}
+@media(max-width:1040px){#landscape .lp-main{grid-template-columns:290px minmax(0,1fr)}#landscape .lp-results{display:none}#landscape .lp-mobile{display:block}}
+@media(max-width:740px){
+#landscape .lp-head{padding:7px 10px}#landscape .lp-head strong{font-size:19px}#landscape .lp-head small{display:none}
+#landscape .lp-main{display:flex;flex-direction:column}#landscape .lp-map{order:-1;height:48dvh;flex:none;padding:6px;gap:4px}
+#landscape .lp-pane{padding:8px 12px}#landscape .lp-foot{font-size:11px;min-height:30px;padding:6px 10px}
+#landscape .lp-key{gap:5px;font-size:10px}#landscape .lp-map select{max-width:47%;font-size:12px;padding:4px}
+#landscape .lp-tab{display:flex;flex-wrap:wrap}#landscape .lp-tab button{flex:auto;font-size:12px;padding:5px 7px}
+}
+@media(max-height:520px) and (orientation:landscape){#landscape .lp-main{display:grid;grid-template-columns:43% 57%}#landscape .lp-map{order:1;height:auto}#landscape .lp-key{display:none}#landscape .lp-head{padding:3px 10px}}
+@media print{body:has(#landscape[open])>*:not(#landscape){display:none!important}#landscape[open]{position:static;height:auto;overflow:visible;display:block}#landscape .lp-main{display:block}#landscape .lp-pane:first-child,#landscape button,#landscape .lp-row{display:none}#landscape .lp-results{display:block;overflow:visible}#landscape canvas{width:130mm;height:130mm}#landscape .lp-surface{height:130mm}}
+</style>
+<dialog id="landscape" aria-label="Adaptive landscape planner">
+<div class="lp-head"><div><strong>Living Geometry</strong><small>ADAPTIVE DESIGN &nbsp; / &nbsp; FIELD WORKSHOP</small></div><button id="lpClose">Back to Garden ×</button></div>
+<div class="lp-main">
+<div class="lp-pane" id="lpControls">
+<div class="lp-tab"><button data-lp="site">Site</button><button data-lp="water">Water</button><button data-lp="plants">Guilds</button><button data-lp="access">Access</button><button data-lp="files">Export</button><button data-lp="results" class="lp-mobile">Results</button></div>
+<div id="lpSite" data-panel="site">
+<h2>Read the land</h2>
+<p id="lpSource"></p>
+<label class="lp-field">Area width · m<input type="number" id="lpWidth" min="10" max="1000" value="96"></label>
+<button class="major lp-block" id="lpLoad">Load USGS site terrain</button>
+<p class="lp-text">Uses the confirmed Garden origin. The elevation request sends the area to USGS. Include upstream land beyond your boundary.</p>
+<div class="lp-row"><button id="lpSample">Sample valley</button><button id="lpCsv">Import heights</button></div>
+<input id="lpCsvFile" type="file" hidden accept=".csv,.txt">
+<p class="lp-text">64 × 64 square grid, comma-separated metres. First row north, first column west. Local grid centered at project origin.</p>
+<h3>Design boundary</h3>
+<p>Tap the map to draw a polygon. Keep water analysis open to incoming flow. Structures and excluded cells constrain placements.</p>
+<div class="lp-row"><button id="lpOutline">Draw</button><button id="lpFinish">Finish</button><button id="lpClear">Reset</button></div>
+<label class="lp-field">Roof height · m<input id="lpRoof" type="number" value="6" min="0" max="100"></label>
+<button id="lpBoth" class="major lp-block">Generate Keyline + water</button>
+<button id="lpPlan" class="lp-block">Generate water + access + guild</button>
+<details><summary>Whole-site design review</summary>
+<p>Review climate and goals, slope and catchment, water, access, habitats, buildings, fencing, soil tests, budget and energy. Save notes with your study.</p>
+<textarea id="lpNotes" maxlength="4000" aria-label="Field observations" rows="5" style="width:100%"></textarea></details>
+<p class="lp-warning">Concepts for field review only. Verify levels, soils, drainage, utilities, property limits, downstream impacts, engineering and EGLE requirements before earthwork.</p>
+</div>
+<div data-panel="water" hidden>
+<h2>Watershed</h2>
+<label class="lp-field">Analysis<select id="lpMode"><option value="both">Combined</option><option value="key">Keyline</option><option value="pond">Ponds</option><option value="base">Existing</option></select></label>
+<label class="lp-field">Pool rise · m<input id="lpDepth" type="number" min=".1" max="5" step=".1" value="1"></label>
+<label class="lp-field">Reservoir<select id="lpPond"></select></label>
+<label class="lp-field">Slope break<select id="lpKey"></select></label>
+<label class="lp-field">Pass spacing · m<input id="lpSpacing" type="number" min=".2" max="50" value="4"></label>
+<label class="lp-field">Max ground grade %<input id="lpGrade" type="number" min="1" max="100" value="32"></label>
+<label><input id="lpSwale" type="checkbox"> Test shallow guide depression</label>
+<p id="lpPoolInfo" class="lp-card"></p>
+<details><summary>Pool elevations &amp; storage</summary><div id="lpStages"></div><p>Each row rechecks the same cross-section. Missing values indicate an open basin, an exclusion, or insufficient resolution.</p></details>
+<button class="lp-block" id="lpTrace">Trace swale at tapped elevation</button>
+<button class="lp-block" id="lpStream">Follow downhill path</button>
+<p class="lp-text">Trace uses a level contour. Review the new swale under Access. Reversals appear dashed in red.</p>
+<h3>Rainfall experiment</h3>
+<label class="lp-field">Weather<select id="lpWeather"><option>Summer</option><option>Downpour</option><option>Snowmelt</option><option>Frozen ground</option></select></label>
+<label class="lp-field">Rain or melt · mm/h<input id="lpRain" type="number" value="35" min="0" max="300"></label>
+<label class="lp-field">Storm length · h<input id="lpHours" type="number" min=".1" max="24" step=".1" value="2"></label>
+<label class="lp-field">Intake · mm/h<input id="lpInfil" type="number" min="0" max="300" value="8"></label>
+<label class="lp-field">Saturation %<input id="lpSat" type="number" min="0" max="100" value="25"></label>
+<label class="lp-field">Roughness<input id="lpRough" type="number" min=".02" max=".8" step=".01" value=".12"></label>
+<label class="lp-field">Minutes per frame<select id="lpSpeed"><option>1</option><option>3</option><option>6</option></select></label>
+<div class="lp-row"><button id="lpSoil">Intake CSV</button><button id="lpUniform">Uniform soil</button></div>
+<input type="file" id="lpSoilFile" hidden accept=".csv,.txt"><p id="lpSoilText" class="lp-text">Uniform soil. Optional 64 × 64 intake rates in mm/h.</p>
+<div class="lp-row"><button id="lpRun" class="major">Play storm</button><button id="lpReset">Reset</button><button id="lpEnd">Finish storm</button></div>
+<p class="lp-text">Simulation continues for 30 minutes after rain. Open grid edges. Four-way routing, simplified infiltration and overflow. No groundwater, pipes or off-grid inflows.</p>
+</div>
+<div data-panel="plants" hidden>
+<h2>Plant a guild</h2>
+<select class="lp-block" id="lpGuild" aria-label="Guild"></select>
+<label class="lp-field">Diameter · m<input type="number" id="lpDiameter" min="2" max="1000" value="38"></label>
+<label class="lp-field">Random seed<input type="number" id="lpSeed" min="1" max="999999" value="42"></label>
+<label class="lp-field">Geometry %<input type="number" id="lpFidelity" min="0" max="100" value="0"></label>
+<label class="lp-field">Seed layout<select id="lpShape"><option>Spiral</option><option>Hex rings</option><option>Rows</option><option>Garden motif</option></select></label>
+<div class="lp-row"><button id="lpSetCenter">Set center</button><button id="lpOptimize" class="major">Optimize</button></div>
+<button id="lpNext" class="lp-block">Keep this guild &amp; start another</button>
+<select id="lpChoice" aria-label="Design priority" class="lp-block"><option>Light &amp; moisture fit</option><option>Layer diversity</option><option>Ease of access</option></select>
+<label class="lp-field">Year <output id="lpYearText">10</output><input type="range" id="lpYear" min="0" max="50" value="10"></label>
+<label class="lp-field">Light period<select id="lpSeason"><option value="0">Seasonal</option><option value="115">April</option><option value="172">June</option><option value="250">September</option><option value="355">December</option></select></label>
+<p id="lpFit" class="lp-card"></p>
+<select id="lpPlant" class="lp-block" aria-label="Plant"></select>
+<p id="lpDetails"></p>
+<details><summary>Succession &amp; materials</summary>
+<label class="lp-field">Mulch depth · cm<input type="number" value="5" min="0" max="30" id="lpMulch"></label>
+<label class="lp-field">Budget / plant<input type="number" value="20" min="0" max="10000" id="lpCost"></label>
+<p id="lpSuccession"></p><button class="lp-block" id="lpForecast">Check years 1, 5, 10, 25, 50</button>
+</details>
+<div class="lp-row"><button id="lpLock">Lock</button><button id="lpMove">Move</button><button id="lpRemove">Remove</button></div>
+<select id="lpSpecies" class="lp-block" aria-label="Add a species"></select>
+<button id="lpAdd" class="lp-block">Place by hand</button>
+<p>Optimization compares years 10 and 35. Light estimates use terrain, entered roof heights and simulated crowns. Check species, rootstock, soil pH, bloom overlap and support in the field.</p>
+</div>
+<div data-panel="access" hidden>
+<h2>Access &amp; habitat</h2>
+<p>Choose a feature and tap the map. For a path, choose two endpoints. For a line feature, draw a series of points and finish.</p>
+<label class="lp-field">Path grade %<input type="number" min="1" max="100" id="lpPathGrade" value="18"></label>
+<select id="lpFeature" class="lp-block" aria-label="Site feature"></select>
+<div class="lp-row"><button id="lpDraw" class="major">Draw feature</button><button id="lpDone">Finish</button><button id="lpPop">Undo last</button></div>
+<p id="lpRoute"></p>
+<label class="lp-field">Wind from °<input id="lpWind" type="number" value="270" min="0" max="359"></label>
+<button class="lp-block" id="lpBreak">Suggest windward hedge</button>
+<button class="lp-block" id="lpHouse">Find winter sun site</button>
+<button class="lp-block" id="lpZones">Set home for zones</button>
+<p>Zones are distance bands adjusted for local slope. Gravity head uses the proposed full pool, before pipe losses.</p>
+</div>
+<div data-panel="files" hidden>
+<h2>Take it to the field</h2>
+<button class="major lp-block" id="lpApply">Place editable Garden layers</button>
+<button class="lp-block" id="lpExport">Export Hex Map JSON</button>
+<button class="lp-block" id="lpImport">Open Hex Map JSON</button>
+<input type="file" id="lpImportFile" hidden accept=".json">
+<button class="lp-block" id="lpVectors">Vector field CSV</button>
+<button class="lp-block" id="lpGeo">Flow &amp; plants GeoJSON</button>
+<button class="lp-block" id="lpPng">Current analysis PNG</button>
+<button class="lp-block" id="lpBuy">Planting &amp; purchase CSV</button>
+<button class="lp-block" id="lpReport">Field report HTML</button>
+<button class="lp-block" id="lpSave">Save analysis</button>
+<button class="lp-block" id="lpRestore">Restore analysis</button>
+<input type="file" hidden id="lpRestoreFile" accept=".json">
+<p>Save analysis stores inputs, terrain, current plants and the Garden project including location. Replays the storm on restore. GeoJSON includes coordinates. Hex exchange uses local metres. Synthetic terrain is for practice only.</p>
+</div>
+<div class="lp-mobile" data-panel="results" id="lpCompact" hidden></div>
+</div>
+<div class="lp-map">
+<div class="lp-row"><select id="lpView" aria-label="Analysis layer"></select><select id="lpSide" aria-label="Scenario"><option>Proposed</option><option>Existing</option></select><button class="major" id="lpPlay">▶ Rain</button></div>
+<div class="lp-surface"><canvas id="lpCanvas" width="960" height="960" aria-label="North-up landscape analysis"></canvas></div>
+<div class="lp-key"><span><i style="background:#198ac3"></i> Pool</span><span><i style="background:#a46936"></i> Closure</span><span><i style="background:#128772"></i> Guide</span><span><i style="background:#c46a48"></i> Check grade</span><span id="lpLegend"></span></div>
+</div>
+<div class="lp-pane lp-results" id="lpResults"></div>
+</div>
+<div class="lp-foot" role="status" id="lpStatus">Select an analysis.</div>
+</dialog>
