@@ -1,0 +1,8 @@
+Living Geometry • Adaptive design • review build 1
+Extract the folder. Open index.html in Chrome or Edge. Garden → Library → Adaptive design.
+Try Generate Keyline + water, Play storm, then Guilds → Optimize. Click Results on small screens.
+To study a real site, first return to Garden → Site and confirm an origin. Load USGS terrain or a local 64 by 64 CSV of elevation metres (north first). Check grid scale. If online elevation is unavailable the source label stays unchanged.
+Draw a site polygon in Site. The study extends outside that polygon. Water calculations stop at grid edges. Use a generous buffer and check inflows. Access → Draw feature can mark exclusions, paths and roofs. A new terrain grid clears the scenario. Save analysis before changing terrain or site.
+Export Hex Map JSON, open Hex-Editor.html and Import JSON. The Selection panel edits individual records. Export a new map and open it in Adaptive design → Export to bring back plants. Preserve site center. Repositioning a garden layer does not recalculate its light until imported back into the planner. Keep matching files together.
+Garden → Files saves placed stencils only. Save analysis separately for terrain and assumptions. Reports and saved projects may reveal sensitive site information. CSV fields use east and south in metres. Read the model notes before using results.
+Rebuild from source by running python source/hex/build.py premium then python source/build.py premium --hex source/hex in this folder. Garden uses GNU GPL v3. Source included. No warranty.
