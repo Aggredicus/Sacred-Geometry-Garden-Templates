@@ -175,3 +175,7 @@ The map tests simulate imagery, outages and elevation grids. The contour checks 
 ### Rainfall exports in the premium edition
 
 Open **Garden → Map → Water flow**. Use **Site** to load USGS terrain at a confirmed origin or import a 64 × 64 elevation CSV. The initial valley is a synthetic example. Pick Existing or Proposed. **Arrow map** exports a north-up PNG with slope arrows before rain or simulated runoff after pressing Rain. **Rain video** replays the whole event on a separate simulation. See the [model notes](premium/MODEL-NOTES.md). These exports do not include basemap tiles. The Pages demo is built separately.
+
+### Shared parcels
+
+Choose **Garden → Map → Parcel** with a numbered Kent County street or parcel ID. Check the city and number, then pick a candidate. The gold tax map outline is saved with the project. Structures preselect fully contained outlines. Review crossings and neighboring buildings manually. Existing designs keep their coordinates. Parcel GeoJSON works in both directions with Property Finder. The premium Water flow view can fit a buffered study to this lot under Site. Load terrain to apply the width. Flow crosses property lines. [Source, coverage and validation](shared/README.md).

@@ -52,6 +52,15 @@ function flowMap(c,s,phase,exporting,movie=false){
     }
   }
   c.stroke();
+  const lot=project.parcel&&!source.startsWith('Sample');
+  if(lot){
+    c.beginPath();
+    for(const poly of lotPlane(project.parcel,project.origin))for(const ring of poly){
+      ring.forEach((p,i)=>i?c.lineTo(...screenPt(p)):c.moveTo(...screenPt(p)));c.closePath();
+    }
+    c.strokeStyle='#4b361c';c.lineWidth=6;c.stroke();c.strokeStyle='#ffcf63';c.lineWidth=4;
+    c.setLineDash([10,5]);c.stroke();c.setLineDash([]);
+  }
   if(outline.length>=3){
     c.beginPath();outline.forEach(p=>c.lineTo(...screenPt(p)));c.closePath();c.strokeStyle='#16352a';c.lineWidth=5;c.stroke();
     c.setLineDash([12,7]);c.strokeStyle='#fff';c.lineWidth=3;c.stroke();c.setLineDash([]);
@@ -104,7 +113,7 @@ function flowMap(c,s,phase,exporting,movie=false){
     text(num('Rain')+' mm/h for '+num('Hours')+' h    /    Infiltrated '+fmt(b.intake)+' m³    /    Stored '+fmt(b.storage)+' m³    /    Outflow '+fmt(b.out)+' m³',40,1232,24,'#153c39',600,'left',998);
     c.fillStyle='#c7dad3';c.fillRect(40,1135,1000,6);c.fillStyle='#157e9b';c.fillRect(40,1135,1000*b.minutes/(rainEnd+30),6);
   }
-  text((dry?'Terrain only':marks.length?'Arrows show relative runoff within this frame':'No routed surface flow')+'    ·    Screening model    ·    64 × 64 grid',40,1286,21,'#44645b',500);
+  text((dry?'Terrain only':marks.length?'Arrows show relative runoff within this frame':'No routed surface flow')+(lot?'   ·   Gold = tax parcel':'')+'    ·    Screening model    ·    64 × 64 grid',40,1286,21,'#44645b',500,'left',998);
 }
 function sheet(){
   const a=document.createElement('canvas');a.width=1080;a.height=1320;return a;
@@ -194,6 +203,7 @@ on('Movie',async()=>{
   if(!num('Rain'))throw Error('Set rainfall above zero before exporting a storm.');
   stop();showFlow();
   const fps=15,total=fps*num('Length'),minutes=Math.ceil(num('Hours')*60)+30;
+  lockToken++;
   const s=W.storm(t,stormInputs()[el('Side').selectedIndex?0:1]),a=sheet(),c=a.getContext('2d');
   const task=recording={aborted:false},progress=el('Progress');let m=0;
   const check=()=>{if(task.aborted)throw Error('Video cancelled. No file saved.')};

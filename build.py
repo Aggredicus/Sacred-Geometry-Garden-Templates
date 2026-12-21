@@ -29,6 +29,8 @@ if args.edition=='premium':
     files['MODEL-NOTES.md']=part('MODEL-NOTES.md').encode()
     for name in ['MODEL-NOTES.md','guide.txt','planner.html','water.js','fields.js','forest.js','planner.js','flow.js','exchange.js']:
         files['source/premium/'+name]=(root/'premium'/name).read_bytes()
+    for name in ['parcel.js','parcel-ui.js','sync.py','README.md']:
+        files['source/shared/'+name]=(root/'shared'/name).read_bytes()
     files['source/LICENSE']=files['LICENSE']
     for name in ['build.py','index.html']:files['source/'+name]=(root/name).read_bytes()
     for name in ['index.html','build.py','data/planting.js','data/plants.json','data/README.md','data/specimen.schema.json','premium/ledger.js']:

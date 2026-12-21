@@ -51,7 +51,7 @@ function loadSite(z,width,label){
 }
 function masks(){
   blocked=new Set();impervious=new Set();roofs=new Float64Array(N);existing=[];lightGrid=null;
-  const hard=project.stencils.filter(s=>['structure','path','water'].includes(s.category)&&!s.adaptive).map(s=>[s,polygons(s)]);
+  const hard=(source.startsWith('Sample')?[]:project.stencils).filter(s=>['structure','path','water'].includes(s.category)&&!s.adaptive).map(s=>[s,polygons(s)]);
   for(const i of ids){
     const [a,b]=localPoint(i);
     if(!within(a,b))blocked.add(i);
@@ -374,7 +374,7 @@ on('Canvas',ev=>{
 on('Close',()=>dlg.close());
 dlg.onclose=()=>{stop();lockToken++;cancelMovie()};
 $('adaptiveOpen').onclick=()=>{
-  dlg.showModal();panel('site');
+  dlg.showModal();panel('site');el('LotWidth').hidden=!project.parcel;
   if(!t||originKey!==JSON.stringify(project.origin))loadSite(W.example(),96,'Sample valley');
   else rebuild();
 };
@@ -383,6 +383,13 @@ $('waterOpen').onclick=()=>{
   if(fresh)el('Side').selectedIndex=1;
   $('adaptiveOpen').click();showFlow();
 };
+on('LotWidth',()=>{
+  if(!project.parcel)return;
+  const extent=lotPlane(project.parcel,project.origin).flat(2).reduce((m,[a,b])=>Math.max(m,Math.abs(a),Math.abs(b)),0);
+  const width=Math.max(10,Math.ceil(extent*2.4));
+  el('Width').value=Math.min(1000,width);
+  say(width>1000?'Parcel and buffer exceed the 1 km limit. Review coverage before loading terrain.':'Width set to '+width+' m. Load USGS site terrain to apply.');
+});
 on('Sample',()=>loadSite(W.example(),96,'Sample valley'));
 on('Load',async()=>{
   if(!project.origin.confirmed)throw Error('Confirm the property origin in Garden → Site first. No data changed.');

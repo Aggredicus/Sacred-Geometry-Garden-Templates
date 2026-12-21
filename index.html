@@ -522,6 +522,8 @@ a.issue-link{display:inline-flex;align-items:center;justify-content:center;gap:4
 #scanList .roofRow label{flex:1;margin:0;min-width:0}
 #scanList .roofRow button{font-size:12px;padding:5px 9px;min-height:40px}
 #reviewMap .leaflet-tooltip{pointer-events:none}
+#parcelOpen[aria-pressed=true]{background:#ffeac2;color:#6e360e}
+@media(max-width:520px){#addressForm button{padding:6px 8px;font-size:13px}#addressForm .search-field{padding:0 6px}#addressForm svg{display:none}#addressForm input{min-width:0}}
 </style></head><body><header><div class="brand"><svg class="mark" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="30" cy="30" r="26"/><circle cx="30" cy="30" r="12"/><circle cx="42" cy="30" r="12"/><circle cx="18" cy="30" r="12"/><circle cx="36" cy="19.6" r="12"/><circle cx="24" cy="19.6" r="12"/><circle cx="36" cy="40.4" r="12"/><circle cx="24" cy="40.4" r="12"/></svg><div><div class="eyebrow">Permaculture Works</div><h1>Living Geometry</h1></div></div><div class="head-actions"><button id="studioHome" title="Open pattern Studio">Studio</button><button id="new" class="desktop-new">New</button><button id="open">Open</button><button id="sceneOpen" title="Analyze image and discover a custom stencil">Scene Lab</button><button id="export" class="primary"><span>Garden </span>Files</button><input id="file" type="file" accept=".json,application/json" hidden></div></header>
 <div class="workspace"><aside aria-label="Garden tools">
 <nav id="gardenNav" class="seg" aria-label="Garden tools"><button data-pane="library" aria-pressed="true">Library</button><button data-pane="adjust">Adjust</button><button data-pane="layers">Layers</button><button data-pane="site">Site</button></nav>
@@ -540,7 +542,7 @@ a.issue-link{display:inline-flex;align-items:center;justify-content:center;gap:4
 <div class="rule"></div><h2>Hex grid</h2><div class="field"><label><input id="grid" type="checkbox" checked> Show hex grid</label><label><input id="snap" type="checkbox"> Snap center</label></div><div class="field"><label for="cell">Hex radius (m)</label><input id="cell" type="number" min="0.25" max="25" step="0.25" value="1"></div><div class="field"><label for="hexMode">Cell conversion</label><select id="hexMode"><option value="outline">Trace outlines</option><option value="fill">Fill interiors</option></select></div><div class="field"><label><input id="hexShow" type="checkbox"> Preview matching cells</label></div><div class="hint">Hex exports use pointy-top axial coordinates. Radius is center to corner.</div></section>
 <section id="layersPane" class="garden-pane" hidden><div class="row" style="justify-content:space-between"><h2 style="margin:0">Placed designs</h2><button id="undo" disabled>Undo</button><button id="redo" disabled>Redo</button></div><label class="row7"><input id="structureFill" type="checkbox" checked> Show structure hex fills</label><div id="layers" style="margin-top:8px"></div><p class="hint">Select a layer to adjust its position, size or label.</p></section>
 <section id="sitePane" class="garden-pane" hidden><h2>Project site</h2><button id="showSite" class="primary wide">Find on map</button><details id="location" open><summary>Site location & map connection</summary><div class="hint">Set the project origin. Moving it relocates the entire design. The demonstration origin is in Riverside Park, Grand Rapids. Confirm a site before exporting geographic files.</div><div class="coord"><label>Latitude<input id="lat" type="number" step="any" min="-85" max="85" value=""></label><label>Longitude<input id="lon" type="number" step="any" min="-180" max="180" value=""></label></div><button id="origin" class="wide" style="margin-top:7px">Set / confirm site origin</button><div class="maplinks"><a id="gmLink" href="https://maps.google.com" target="_blank" rel="noopener noreferrer">Find in Google Maps ↗</a><a href="https://developers.google.com/maps/documentation/javascript/get-api-key" target="_blank" rel="noopener noreferrer">Google API key ↗</a></div><div class="field"><label for="key">Maps API key</label><input id="key" type="password" autocomplete="off" placeholder="Optional" style="width:150px"></div><button id="google" class="wide">Connect Google Maps</button><small>Street, aerial and USGS 3DEP terrain are available without a key (internet required). Auto aerial prioritizes Michigan MiSAIL near Grand Rapids (roughly 120 miles); USGS/USDA imagery provides fallback. Michigan imagery is view only. Terrain is a bare-earth DEM visualization; native resolution varies and contour intervals do not guarantee survey accuracy. Google Maps is optional. Key stays in this tab, not in project files. Google Maps may require an HTTPS or localhost origin and a billing-enabled project.</small></details><button id="newMobile" class="wide" style="margin-top:12px">New project</button><p class="hint">Concept planning only. Verify site boundaries, utilities, slope and planting requirements before installation.</p></section>
-</aside><main class="stage"><div class="stage-top"><div><div class="eyebrow" id="draftState">Stencil preview</div><h2 id="stageTitle">Flower of life</h2></div><div class="seg"><button id="designMode" aria-pressed="true">Design</button><button id="mapMode" aria-pressed="false">Map</button><button id="stQuick" aria-haspopup="dialog" aria-pressed="false" title="Export individual artwork without a map">Export</button></div><div class="seg" id="mapChoice" role="group" aria-label="Map imagery"><button id="street" aria-pressed="true">Street</button><button id="satellite" aria-pressed="false">Satellite</button><button id="terrain" aria-pressed="false">Terrain</button><select id="aerialSource" hidden aria-label="Aerial imagery source"><option value="auto">Auto aerial</option><option value="michigan">Michigan aerial</option><option value="us">US aerial</option></select><select id="terrainSource" hidden aria-label="DEM visualization"><option value="hillshade">Hillshade</option><option value="elevation">Elevation relief</option><option value="slope">Slope</option><option value="aspect">Aspect</option><option value="contours">Contours</option></select></div></div><div class="site-search" hidden><div id="contourBar" hidden><label for="contourFeet">Interval <input id="contourFeet" type="number" inputmode="decimal" min="0.1" max="1000" required step="any" value="2" aria-label="Vertical contour interval in feet"> ft</label><div><span id="contourStatus" role="status"></span><small id="contourReference" title="USGS elevation reference varies by region. Check the local datum before field use.">Elevation in ft above sea level</small></div></div><form id="addressForm" role="search"><label class="search-field" for="addressQuery"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="addressQuery" type="search" autocomplete="off" maxlength="250" placeholder="Find an address, city or ZIP code" aria-label="Find your property address" aria-controls="addressResults" aria-expanded="false"></label><button class="primary" id="addressSubmit" type="submit">Find site</button></form><div class="search-meta" id="addressStatus" role="status" aria-live="polite">Search online or paste latitude, longitude.</div><div id="pinSite" hidden>Tap the exact site on the map <button id="cancelPin" type="button">Cancel</button></div><div id="addressResults" class="search-results" hidden></div></div><div id="mapActions">
+</aside><main class="stage"><div class="stage-top"><div><div class="eyebrow" id="draftState">Stencil preview</div><h2 id="stageTitle">Flower of life</h2></div><div class="seg"><button id="designMode" aria-pressed="true">Design</button><button id="mapMode" aria-pressed="false">Map</button><button id="stQuick" aria-haspopup="dialog" aria-pressed="false" title="Export individual artwork without a map">Export</button></div><div class="seg" id="mapChoice" role="group" aria-label="Map imagery"><button id="street" aria-pressed="true">Street</button><button id="satellite" aria-pressed="false">Satellite</button><button id="terrain" aria-pressed="false">Terrain</button><select id="aerialSource" hidden aria-label="Aerial imagery source"><option value="auto">Auto aerial</option><option value="michigan">Michigan aerial</option><option value="us">US aerial</option></select><select id="terrainSource" hidden aria-label="DEM visualization"><option value="hillshade">Hillshade</option><option value="elevation">Elevation relief</option><option value="slope">Slope</option><option value="aspect">Aspect</option><option value="contours">Contours</option></select></div></div><div class="site-search" hidden><div id="contourBar" hidden><label for="contourFeet">Interval <input id="contourFeet" type="number" inputmode="decimal" min="0.1" max="1000" required step="any" value="2" aria-label="Vertical contour interval in feet"> ft</label><div><span id="contourStatus" role="status"></span><small id="contourReference" title="USGS elevation reference varies by region. Check the local datum before field use.">Elevation in ft above sea level</small></div></div><form id="addressForm" role="search"><label class="search-field" for="addressQuery"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="addressQuery" type="search" autocomplete="off" maxlength="250" placeholder="Find an address, city or ZIP code" aria-label="Find your property address" aria-controls="addressResults" aria-expanded="false"></label><button class="primary" id="addressSubmit" type="submit">Find site</button><button id="parcelOpen" type="button" aria-haspopup="dialog" aria-pressed="false">Parcel</button></form><div class="search-meta" id="addressStatus" role="status" aria-live="polite">Search online or paste latitude, longitude.</div><div id="pinSite" hidden>Tap the exact site on the map <button id="cancelPin" type="button">Cancel</button></div><div id="addressResults" class="search-results" hidden></div></div><div id="mapActions">
 <button id="exportTerrain" class="primary" title="Five aligned PNGs and geographic world files">Export all terrain ↓</button>
 <button id="exportMap">Map PNG</button>
 <button id="scanBuildings">Structures</button>
@@ -610,6 +612,8 @@ a.issue-link{display:inline-flex;align-items:center;justify-content:center;gap:4
     </section>
   </div>
 </dialog>
+<dialog id="parcelDialog" style="width:min(510px,95vw);padding:16px;max-height:90dvh;overflow:auto" aria-label="Parcel records">
+<div class="pane-title"><h2>Parcel records</h2><button id="parcelClose">Close</button></div><div id="parcelHost"></div></dialog>
 <dialog id="structureDialog" aria-labelledby="structureTitle">
  <div class="pane-title"><h2 id="structureTitle">Structures</h2><button id="scanClose">Close</button></div>
  <div id="reviewTabs" class="seg" aria-label="Building tools">
@@ -930,8 +934,211 @@ function touchCanvas(e){
 for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,touchCanvas,true);
 
 let pointer=null;canvas.addEventListener('pointerdown',e=>{if(e.button!==0&&e.button!==1)return;canvas.setPointerCapture(e.pointerId);pointer={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,erase:eraseMode&&e.button===0&&!e.shiftKey,pan:panMode||e.button===1||e.shiftKey};if(!pointer.pan&&!pointer.erase){let r=canvas.getBoundingClientRect();move(...world(e.clientX-r.left,e.clientY-r.top))}});canvas.addEventListener('pointermove',e=>{if(!pointer||e.pointerId!==pointer.id)return;if(pointer.erase)return;if(pointer.pan){view.x-=(e.clientX-pointer.x)/view.zoom;view.y-=(e.clientY-pointer.y)/view.zoom;redraw()}else{let r=canvas.getBoundingClientRect();move(...world(e.clientX-r.left,e.clientY-r.top))}pointer.x=e.clientX;pointer.y=e.clientY});canvas.addEventListener('pointerup',e=>{if(pointer&&pointer.id===e.pointerId&&pointer.erase&&eraseMode&&Math.hypot(e.clientX-pointer.startX,e.clientY-pointer.startY)<=8){let r=canvas.getBoundingClientRect();eraseAt(...world(e.clientX-r.left,e.clientY-r.top),8/view.zoom)}pointer=null});for(const ev of ['pointercancel','lostpointercapture'])canvas.addEventListener(ev,()=>pointer=null);canvas.addEventListener('wheel',e=>{e.preventDefault();let r=canvas.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,old=world(px,py);view.zoom=clamp(view.zoom*Math.exp(-e.deltaY*.0015),.08,150);let nw=world(px,py);view.x+=old[0]-nw[0];view.y+=old[1]-nw[1];redraw()},{passive:false});function zoom(d){if(mode==='map'&&map){map.setZoom(map.getZoom()+d);return}view.zoom=clamp(view.zoom*1.3**d,.08,150);redraw()}$('plus').onclick=()=>zoom(1);$('minus').onclick=()=>zoom(-1);$('fit').onclick=fit;$('pan').onclick=()=>{eraseMode=false;panMode=!panMode;$('pan').setAttribute('aria-pressed',String(panMode));canvas.style.cursor=panMode?'grab':'crosshair';refresh()};
-function applySite(lat,lon,label='',openMap=false){if(!finite(lat)||!finite(lon)||Math.abs(lat)>85||Math.abs(lon)>180)return false;if(project.origin.confirmed&&project.stencils.length&&(Math.abs(lat-project.origin.lat)>1e-8||Math.abs(lon-project.origin.lon)>1e-8)&&!confirm(project.stencils.some(isBuilding)?'Relocate the whole plan, including building outlines? Buildings will move with your design and may no longer match the roofs. Start a new project for a different property.':'Move all placed designs to this new site? Their dimensions and relative positions will stay the same.'))return false;checkpoint();project.origin={lat,lon,confirmed:true,...(label?{label:String(label).slice(0,250)}:{})};if(!editing){draft.x=0;draft.y=0}view.x=view.y=0;pinMode(false);sync();save();if(openMap)setMode('map');if(map){if(provider==='leaf')map.stop().setView([lat,lon],19,{animate:false});else if(provider==='google'){map.setCenter({lat,lng:lon});map.setZoom(19)}}toast('Site origin confirmed.');return true}
+function applySite(lat,lon,label='',openMap=false){if(!finite(lat)||!finite(lon)||Math.abs(lat)>85||Math.abs(lon)>180)return false;if(project.origin.confirmed&&project.stencils.length&&(Math.abs(lat-project.origin.lat)>1e-8||Math.abs(lon-project.origin.lon)>1e-8)&&!confirm(project.stencils.some(isBuilding)?'Relocate the whole plan, including building outlines? Buildings will move with your design and may no longer match the roofs. Start a new project for a different property.':'Move all placed designs to this new site? Their dimensions and relative positions will stay the same.'))return false;checkpoint();delete project.parcel;project.origin={lat,lon,confirmed:true,...(label?{label:String(label).slice(0,250)}:{})};if(!editing){draft.x=0;draft.y=0}view.x=view.y=0;pinMode(false);sync();save();if(openMap)setMode('map');if(map){if(provider==='leaf')map.stop().setView([lat,lon],19,{animate:false});else if(provider==='google'){map.setCenter({lat,lng:lon});map.setZoom(19)}}toast('Site origin confirmed.');return true}
 function setOrigin(){let lat=Number($('lat').value),lon=Number($('lon').value);if(!$('lat').value||!$('lon').value||!finite(lat)||!finite(lon)||Math.abs(lat)>85||Math.abs(lon)>180){toast('Enter valid latitude and longitude.');return}applySite(lat,lon)}$('origin').onclick=setOrigin;
+
+// BEGIN shared parcel-1
+// Parcel exchange 1.0. Source lives in Sacred-Geometry-Garden-Templates/shared.
+// County tax GIS for screening. No inference of surveyed lines or use permissions.
+const ParcelEngine=(()=>{
+  const version='parcel-1',provider='US-MI-081',endpoint='https://gis.kentcountymi.gov/agisprod/rest/services/ParcelsPublicView/FeatureServer/0/query';
+  const links=id=>({
+    'Parcel Mapper':'https://gis.kentcountymi.gov/public/publicviewerjs/'+(id?'index.html?ppn='+format(id):''),
+    'Property Search':'https://app.kentcountymi.gov/PropertySearch/appStart',
+    'Recorded deeds':'https://www.kentcountymi.gov/1892/Online-Deeds-Search'
+  });
+  const format=id=>id.replace(/^(..)(..)(..)(...)(...)$/,'$1-$2-$3-$4-$5');
+  const parts=g=>g?.type==='Polygon'?[g.coordinates]:g?.type==='MultiPolygon'?g.coordinates:[];
+  function geometryOK(g){
+    let count=0;
+    const polys=parts(g);
+    return Array.isArray(polys)&&polys.length>0&&polys.every(poly=>Array.isArray(poly)&&poly.length>0&&poly.every(r=>{
+      if(!Array.isArray(r)||r.length<4||(count+=r.length)>12000||
+         !r.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[0]>-86.2&&p[0]<-85&&p[1]>42.6&&p[1]<43.5))return false;
+      const [x,y]=r[0];
+      return x===r.at(-1)[0]&&y===r.at(-1)[1]&&Math.abs(r.slice(1).reduce((sum,[a,b],i)=>sum+(a-x)*(r[i][1]-y)-(b-y)*(r[i][0]-x),0))>1e-14;
+    }));
+  }
+  function valid(f){
+    const a=f?.properties;
+    return f?.type==='Feature'&&a?.schema===version&&a.provider===provider&&a.source===endpoint&&a.crs==='EPSG:4326'&&
+      typeof a.parcelId==='string'&&/^41\d{10}$/.test(a.parcelId)&&f.id===provider+'-'+a.parcelId&&
+      [a.street,a.city].every(x=>typeof x==='string'&&x.length<=110)&&[true,false,null].includes(a.condo)&&
+      (a.acres===null||Number.isFinite(a.acres)&&a.acres>=0)&&typeof a.retrieved==='string'&&Number.isFinite(Date.parse(a.retrieved))&&geometryOK(f.geometry);
+  }
+  function normalize(raw,when=new Date().toISOString()){
+    const a=raw.properties||{},clean=v=>String(v??'').trim(),parcelId=clean(a.PPN_TEXT);
+    const f={type:'Feature',id:provider+'-'+parcelId,geometry:raw.geometry,properties:{
+      schema:version,provider,parcelId,street:clean(a.PROPERTYADDRESS),city:clean(a.PROPADDRESSCITY),
+      acres:a.ACREAGE??null,condo:({yes:true,no:false})[clean(a.CONDO_FLAG).toLowerCase()]??null,
+      crs:'EPSG:4326',source:endpoint,retrieved:when,precision:'tax map',rights:'Check county terms before redistribution',records:links(parcelId)
+    }};
+    if(!valid(f))throw Error('Invalid county feature. Check Parcel Mapper.');
+    return f;
+  }
+  function where(q){
+    const id=q.replace(/[ -]/g,'');
+    if(/^41\d{10}$/.test(id))return "PPN_TEXT = '"+id+"'";
+    const names={STREET:'ST',AVENUE:'AVE',BOULEVARD:'BLVD',ROAD:'RD',LANE:'LN',DRIVE:'DR',COURT:'CT',CIRCLE:'CIR',PARKWAY:'PKWY',PLACE:'PL',NORTH:'N',EAST:'E',SOUTH:'S',WEST:'W',NORTHEAST:'NE',SOUTHEAST:'SE',NORTHWEST:'NW',SOUTHWEST:'SW'};
+    const w=q.trim().split(',')[0].toUpperCase().replaceAll('.','').split(/\s+/).map(v=>names[v]||v);
+    if(!/^\d{1,6}[A-Z]?$/.test(w[0])||!w[1]||w.length>16||!w.every(v=>/^[A-Z0-9-]{1,36}$/.test(v)))throw Error('Enter a numbered street or a 12-digit Kent County parcel ID.');
+    const i=w.findIndex((v,j)=>j>1&&['NE','NW','SE','SW','MI','MICHIGAN'].includes(v));
+    return "PROPERTYADDRESS LIKE '"+w.slice(0,i<0?w.length:i+Number(!w[i].startsWith('MI'))).join(' ')+"%'";
+  }
+  async function query(q,signal){
+    const params=new URLSearchParams({where:where(q),outFields:'PPN_TEXT,PROPERTYADDRESS,PROPADDRESSCITY,ACREAGE,CONDO_FLAG',outSR:4326,returnGeometry:true,f:'geojson',resultRecordCount:12});
+    const response=await fetch(endpoint+'?'+params,{signal,credentials:'omit',referrerPolicy:'no-referrer'});
+    if(!response.ok)throw Error('County service unavailable. Try Parcel Mapper.');
+    const data=await response.json();
+    if(!Array.isArray(data.features)||data.error)throw Error('County service returned no usable response.');
+    return data.features.slice(0,12).map(f=>normalize(f));
+  }
+  function inside([x,y],r){
+    let yes=false;
+    for(let i=0,j=r.length-1;i<r.length;j=i++){
+      const [a,b]=r[i],[c,d]=r[j];
+      if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)yes=!yes;
+    }
+    return yes;
+  }
+  // Single-ring footprint vs a parcel in the same coordinate system. Test edges
+  // and enclosed holes in addition to corners, including touching segments.
+  function relation(r,polys){
+    const side=([x,y],[u,v],[a,b])=>(u-x)*(b-y)-(v-y)*(a-x);
+    const hit=(a,b,c,d)=>Math.max(a[0],b[0])>=Math.min(c[0],d[0])&&Math.max(c[0],d[0])>=Math.min(a[0],b[0])&&Math.max(a[1],b[1])>=Math.min(c[1],d[1])&&Math.max(c[1],d[1])>=Math.min(a[1],b[1])&&side(a,b,c)*side(a,b,d)<=0&&side(c,d,a)*side(c,d,b)<=0;
+    for(const poly of polys)for(const ring of poly){
+      if(inside(ring[0],r))return 'Check edge';
+      for(let j=0;j<ring.length;j++)for(let i=0;i<r.length;i++)if(hit(r[i],r[(i+1)%r.length],ring[j],ring[(j+1)%ring.length]))return 'Check edge';
+    }
+    return polys.some(poly=>inside(r[0],poly[0])&&!poly.slice(1).some(h=>inside(r[0],h)))?'Inside':'Outside';
+  }
+  const label=f=>[f.properties.street,f.properties.city].filter(Boolean).join(', ')||'Unaddressed parcel';
+  const detail=f=>{const a=f.properties;return format(a.parcelId)+(a.acres===null?'':' · '+a.acres.toFixed(3)+' ac')+(a.condo?' · Condo':'')};
+  return Object.freeze({version,provider,endpoint,links,format,parts,valid,normalize,where,query,relation,label,detail});
+})();
+// Both applications provide their own map and storage callbacks.
+function parcelPanel(host,{get,choose,clear,review=()=>''}){
+  const P=ParcelEngine,root=host.attachShadow({mode:'open'});
+  root.innerHTML=`<style>
+    :host{display:block;color:#153e38;font:14px/1.45 system-ui;text-align:left}
+    input,button{box-sizing:border-box;background:#fff;color:inherit;border:1px solid #afc4bb;border-radius:9px;padding:9px;font:600 14px system-ui;min-height:42px;cursor:pointer}
+    input[type=search]{font:16px system-ui;flex:1;min-width:110px;cursor:text}
+    .row,nav{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}small{display:block;margin:6px 0}
+    a{color:#086659;font-size:13px;font-weight:650}nav{gap:12px}
+    #search{background:#136453;color:white}#matches{max-height:31vh;overflow:auto}
+    #matches button{display:block;text-align:left;width:100%;margin:4px 0}#msg{color:#82430e}
+    #active{background:#e5f1eb;border-radius:12px;padding:12px;margin:12px 0;overflow-wrap:anywhere}
+    #title{font-weight:700}#audit{margin-top:6px}
+  </style>
+  <label for="q">Kent County, MI · street or parcel ID</label>
+  <div class="row"><input type="search" id="q" maxlength="180" autocomplete="off" placeholder="4055 Maple St SW"><button id="search">Search</button></div>
+  <small>Search sends the street or ID to Kent County GIS. Check the city and parcel number before choosing.</small>
+  <div id="msg" role="status"></div><div id="matches"></div>
+  <div id="active" hidden><div id="title"></div><div id="detail"></div><small id="source"></small><div id="audit"></div>
+  <div class="row"><button id="view">View lot</button><button id="save">GeoJSON ↓</button><button id="remove">Remove</button></div></div>
+  <div class="row"><button id="open">Import parcel GeoJSON</button><input hidden id="file" type="file" accept=".json,.geojson"></div>
+  <nav></nav>
+  <small>Use the parcel number to check the legal description and records. Tax maps support planning only. Verify boundaries and building locations against a survey or as-built plan.</small>`;
+  const $=id=>root.getElementById(id),msg=t=>$('msg').textContent=t;
+  let request,sequence=0;
+  function reset(){sequence++;request?.abort();$('matches').replaceChildren();msg('')}
+  function update(q){
+    reset();const f=get();$('active').hidden=!f;
+    if(q!==undefined)$('q').value=q;
+    const nav=root.querySelector('nav');nav.replaceChildren();
+    for(const [title,url] of Object.entries(P.links(f?.properties.parcelId))){
+      const a=document.createElement('a');a.href=url;a.textContent=title+' ↗';a.target='_blank';a.rel='noopener noreferrer';nav.append(a);
+    }
+    if(!f)return;
+    $('title').textContent=P.label(f);$('detail').textContent=P.detail(f);
+    $('source').textContent='Kent County tax map · retrieved '+f.properties.retrieved.slice(0,10)+' · verify imported files independently';
+    $('audit').textContent=review(f);
+  }
+  function select(f){
+    try{choose(f);update(P.label(f))}catch(e){msg(e.message)}
+  }
+  function show(list){
+    msg(list.length?'Select the correct lot. Up to 12 candidates shown.':'No match. Try the house number and street name only.');
+    for(const f of list){
+      const b=document.createElement('button'),d=document.createElement('small');b.textContent=P.label(f);d.textContent=P.detail(f);
+      b.append(d);b.onclick=()=>select(f);$('matches').append(b);
+    }
+  }
+  async function search(){
+    reset();const token=sequence,ctrl=request=new AbortController(),timer=setTimeout(()=>ctrl.abort(),18000);
+    msg('Checking county parcels…');
+    try{const list=await P.query($('q').value.trim(),ctrl.signal);if(token===sequence)show(list)}
+    catch(e){if(token===sequence)msg(ctrl.signal.aborted?'Search timed out. Try Parcel Mapper.':e.message)}
+    finally{clearTimeout(timer)}
+  }
+  $('q').oninput=reset;$('q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();search()}};
+  $('search').onclick=search;$('view').onclick=()=>select(get());$('remove').onclick=()=>{clear();update('')};
+  $('save').onclick=()=>{
+    const f=get(),url=URL.createObjectURL(new Blob([JSON.stringify(f)],{type:'application/geo+json'})),a=document.createElement('a');
+    a.href=url;a.download=f.id+'.geojson';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+  };
+  $('open').onclick=()=>$('file').click();
+  $('file').onchange=async()=>{
+    reset();const token=sequence,file=$('file').files[0];$('file').value='';if(!file)return;
+    try{
+      if(file.size>2e6)throw Error();
+      const f=JSON.parse(await file.text());if(token!==sequence)return;
+      if(!P.valid(f))throw Error();show([f]);msg('Imported file · check against the county record before selecting.');
+    }catch{if(token===sequence)msg('Choose a valid parcel-1 GeoJSON file under 2 MB.')}
+  };
+  update();return {update,reset,search};
+}
+// END shared parcel-1
+let parcelLayer=null,drawnParcel=null;
+function makeLot(f){
+ return L.geoJSON(f.geometry,{interactive:false,smoothFactor:0,style:{color:'#d78211',weight:4,dashArray:'10 5',fillOpacity:.045}});
+}
+function drawLot(){
+ const f=project.parcel;
+ $('parcelOpen').setAttribute('aria-pressed',String(!!f));
+ if(parcelLayer&&drawnParcel===f&&map.hasLayer(parcelLayer))return;
+ parcelLayer?.remove();parcelLayer=null;drawnParcel=f;
+ if(f)parcelLayer=makeLot(f).addTo(map);
+}
+function lotPlane(f,origin){
+ return ParcelEngine.parts(f.geometry).map(poly=>poly.map(r=>r.slice(0,-1).map(([lng,lat])=>local(lat,lng,origin))));
+}
+const parcelTools=parcelPanel($('parcelHost'),{
+ get:()=>project.parcel,
+ choose(f){
+  if(provider!=='leaf'||!map)throw Error('Wait for the built-in map to load.');
+  const bounds=makeLot(f).getBounds(),center=bounds.getCenter();
+  if(project.stencils.length&&Math.hypot(...local(center.lat,center.lng))>4800)throw Error('This lot is far from your plan. Use a separate project to keep existing designs in place.');
+  if(f!==project.parcel){
+   checkpoint();pinMode(false);
+   if(!project.stencils.length){
+    project.origin={lat:center.lat,lon:center.lng,label:ParcelEngine.label(f),confirmed:true};
+    view.x=view.y=0;resetDraft();previewHidden=true;
+   }
+   project.parcel=f;sync();save();
+  }
+  $('parcelDialog').close();drawLot();map.stop().fitBounds(bounds,{padding:[23,23],maxZoom:20,animate:false});
+  $('addressQuery').value=ParcelEngine.label(f);
+  addrStatus('Kent County tax map · '+ParcelEngine.detail(f)+' · gold outline');
+ },
+ clear(){checkpoint();delete project.parcel;sync();save();drawLot();addrStatus('Parcel removed. Existing designs are unchanged.')},
+ review(f){
+  const polys=lotPlane(f,project.origin),flags=[];let count=0;
+  for(const s of project.stencils.filter(isBuilding)){
+   const state=ParcelEngine.relation(polygons(s)[0],polys);
+   if(state==='Inside')count++;else flags.push('S'+s.structureId+' · '+state);
+  }
+  return count+' fully inside. '+flags.join(' / ');
+ }
+});
+$('parcelOpen').onclick=()=>{
+ closeAddressResults();
+ const q=$('addressQuery').value.trim();parcelTools.update(q||project.parcel?.properties.street||'');
+ $('parcelDialog').showModal();
+ if(q&&(!project.parcel||q!==ParcelEngine.label(project.parcel)))parcelTools.search();
+};
+$('parcelClose').onclick=()=>$('parcelDialog').close();
+$('parcelDialog').onclose=parcelTools.reset;
 
 const addressCache=new Map();let lastSearchAt=0,addressBusy=false;
 const addrStatus=message=>{$('addressStatus').textContent=message};
@@ -1065,7 +1272,7 @@ function visibleStencils(){
  return project.stencils.filter(s=>s.id!==editing).concat({...draft,id:'preview'});
 }
 function mapData(st=visibleStencils()){let features=geographicFeatures(st);if(showHex||($('structureFill').checked&&st.some(isBuilding))){let c=cellize(showHex?st:st.filter(isBuilding),project.cell,project.hexMode,80000);features=features.concat(c.cells.slice(0,8000).map(v=>feature(hexRing(v.q,v.r,project.cell),{category:v.type,hex:true})));}return {type:'FeatureCollection',features}}
-function drawMap(){if(mode!=='map'||!map)return;let data=mapData();if(provider==='leaf'){leafLayer.clearLayers();leafLayer.addData(data);updateSiteDot();drawStructureMarks()}else if(provider==='google'){googleLayer.forEach(f=>googleLayer.remove(f));googleLayer.addGeoJson(data)}}
+function drawMap(){if(mode!=='map'||!map)return;let data=mapData();if(provider==='leaf'){leafLayer.clearLayers();leafLayer.addData(data);drawLot();updateSiteDot();drawStructureMarks()}else if(provider==='google'){googleLayer.forEach(f=>googleLayer.remove(f));googleLayer.addGeoJson(data)}}
 function setMode(m){
  if(m==='map')releaseGrid();
  if(m==='design'&&mode==='map'&&map&&!pendingPin&&gridEnabled()){
@@ -1191,7 +1398,7 @@ function addStructures(items){
  if(project.stencils.length+items.length>100){$('reviewProblem').textContent='Select fewer structures. A project holds 100 layers.';return}
  let number=Math.max(0,...project.stencils.filter(isBuilding).map(s=>s.structureId));
  const additions=items.map(item=>{
-  const {distance,contains,...s}=item;
+  const {distance,contains,lotState,...s}=item;
   const structureId=++number;
   return {...s,structureId,name:'S'+structureId+' · '+(s.sourceId?'Building':s.traced?'Outline':'Rectangle'),id:'structure-'+Date.now()+'-'+structureId};
  });
@@ -1319,6 +1526,11 @@ function openReview(){
  f.viewer.fitBounds(f.b,{animate:false});
  f.viewer.on('zoomend',()=>{if(f.tool==='scan'&&f===survey)drawReview()});
  rasterLayer($('aerialSource').value,false).addTo(f.viewer);
+ if(project.parcel){
+  f.lot=lotPlane(project.parcel,f.origin);
+  makeLot(project.parcel).addTo(f.viewer);
+  $('siteHelp').textContent='Gold outline · county tax parcel. Verify walls against a survey.';
+ }
  f.sketch=L.layerGroup().addTo(f.viewer);f.handles=L.layerGroup().addTo(f.viewer);
  f.trace=[];f.anchor=[f.x,f.y];
  f.viewer.on('click',e=>{
@@ -1373,18 +1585,23 @@ $('scanBuildings').onclick=async()=>{
   const data=await r.json();if(current!==survey||controller.signal.aborted)return;
   const omitted=nearbyStructures(data,current);
   const list=current.items;
+  if(current.lot){
+   for(const item of list)item.lotState=ParcelEngine.relation(polygons(item)[0],current.lot);
+   list.sort((a,b)=>Number(b.lotState==='Inside')-Number(a.lotState==='Inside'));
+  }
   $('scanNote').textContent=(list.length?list.length+' new · tap roofs to select. Check for neighbors.':'No new buildings here. Trace an outline or add a rectangle.')+(omitted?' Skipped '+omitted+' complex or invalid features.':'');
   for(const [i,item] of list.entries()){
    const row=document.createElement('label'),input=document.createElement('input');
-   input.type='checkbox';input.checked=true;input.value=i;
-   const where=item.contains?'At center':Math.round(item.distance)+' m '+['E','SE','S','SW','W','NW','N','NE'][(Math.round(Math.atan2(item.y-current.y,item.x-current.x)*4/Math.PI)+8)%8];
+   input.type='checkbox';input.checked=!current.lot||item.lotState==='Inside';input.value=i;
+   const where=item.lotState||(item.contains?'At center':Math.round(item.distance)+' m '+['E','SE','S','SW','W','NW','N','NE'][(Math.round(Math.atan2(item.y-current.y,item.x-current.x)*4/Math.PI)+8)%8]);
    row.append(input,(i+1)+' · '+where+' · '+Math.round(footprintMetrics(polygons(item)[0]).area)+' m²');
    const wrap=document.createElement('div'),focus=document.createElement('button');
    wrap.className='roofRow';focus.textContent='Zoom';focus.type='button';focus.setAttribute('aria-label','Zoom to footprint '+(i+1));
    focus.onclick=()=>current.viewer.fitBounds(polygons(item)[0].map(reviewLocation),{padding:[42,42],maxZoom:21,animate:false});
    wrap.append(row,focus);$('scanList').append(wrap);
   }
-  $('nearestOnly').hidden=list.length<2;selectionCount();
+  if(current.lot&&list.length)$('scanNote').textContent='Only outlines fully inside the parcel are preselected. Review crossings.'+(omitted?' Skipped '+omitted+' complex features.':'');
+  $('nearestOnly').hidden=!!current.lot||list.length<2;selectionCount();
  }catch(e){
   if(survey===current)$('scanNote').textContent=controller.signal.aborted?'Lookup timed out. Retry or add a rectangle.':e.message;
  }finally{clearTimeout(timer)}
@@ -2131,7 +2348,7 @@ $('openGarden').onclick=()=>{$('exports').close();$('open').click()};$('closeExp
  toast(data.tiles.length+' editable cells. Use Import JSON in the Hex Map Editor. Save the existing map first.');
  return;
 }if(e==='svg')download('garden.svg',svgExport(),'image/svg+xml');if(e==='copy'){toast(await copyHexMap(gardenHexMap()));return}toast('Export created.')}catch(e){toast(e.message)}});
-function valid(p){if(!p||p.version!=='living-geometry-v1'||!p.origin||!finite(p.origin.lat)||!finite(p.origin.lon)||Math.abs(p.origin.lat)>85||Math.abs(p.origin.lon)>180||typeof p.origin.confirmed!=='boolean'||(p.origin.label!=null&&(typeof p.origin.label!=='string'||p.origin.label.length>250))||!finite(p.cell)||p.cell<.25||p.cell>25||!['outline','fill'].includes(p.hexMode)||!Array.isArray(p.stencils)||p.stencils.length>100)return false;let ids=new Set();return p.stencils.every(s=>s&&typeof s.id==='string'&&s.id.length<=100&&!ids.has(s.id)&&(ids.add(s.id),true)&&(Object.hasOwn(geomCache,s.kind)||(s.kind==='custom'&&validScene(s)))&&Object.hasOwn(palette,s.category)&&[s.x,s.y,s.size,s.angle].every(finite)&&Math.abs(s.x)<=5000&&Math.abs(s.y)<=5000&&s.size>=.5&&s.size<=500&&s.angle>=0&&s.angle<=359&&typeof s.name==='string'&&s.name.length<=80)}
+function valid(p){if(!p||(p.parcel!=null&&!ParcelEngine.valid(p.parcel))||p.version!=='living-geometry-v1'||!p.origin||!finite(p.origin.lat)||!finite(p.origin.lon)||Math.abs(p.origin.lat)>85||Math.abs(p.origin.lon)>180||typeof p.origin.confirmed!=='boolean'||(p.origin.label!=null&&(typeof p.origin.label!=='string'||p.origin.label.length>250))||!finite(p.cell)||p.cell<.25||p.cell>25||!['outline','fill'].includes(p.hexMode)||!Array.isArray(p.stencils)||p.stencils.length>100)return false;let ids=new Set();return p.stencils.every(s=>s&&typeof s.id==='string'&&s.id.length<=100&&!ids.has(s.id)&&(ids.add(s.id),true)&&(Object.hasOwn(geomCache,s.kind)||(s.kind==='custom'&&validScene(s)))&&Object.hasOwn(palette,s.category)&&[s.x,s.y,s.size,s.angle].every(finite)&&Math.abs(s.x)<=5000&&Math.abs(s.y)<=5000&&s.size>=.5&&s.size<=500&&s.angle>=0&&s.angle<=359&&typeof s.name==='string'&&s.name.length<=80)}
 function adopt(p){pinMode(false);project=normalizeDemo(clone(p));resetDraft();history=[];future=[];$('addressQuery').value='';closeAddressResults();addrStatus('Search online or paste latitude, longitude.');sync();save();fit()}
 $('open').onclick=()=>$('file').click();$('file').onchange=async()=>{let f=$('file').files[0];if(!f)return;try{if(f.size>12e6)throw Error('Project file exceeds 12 MB.');let p=JSON.parse(await f.text());if(!valid(p))throw Error('Choose a Garden JSON file. Open artwork in Studio.');if(project.stencils.length&&!confirm('Replace this garden with the selected project? Save a copy first to keep your current layout.'))return;adopt(p);toast('Project opened.')}catch(e){toast(e.message)}finally{$('file').value=''}};function newProject(){if(project.stencils.length&&!confirm('Start a new project? Export your current project first if you want to keep it.'))return;adopt(fresh());toast('New project started.')} $('new').onclick=$('newMobile').onclick=newProject;
 
