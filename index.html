@@ -521,6 +521,24 @@ a.issue-link{display:inline-flex;align-items:center;justify-content:center;gap:4
 #scanList .roofRow{display:flex;gap:5px;margin-bottom:5px}
 #scanList .roofRow label{flex:1;margin:0;min-width:0}
 #scanList .roofRow button{font-size:12px;padding:5px 9px;min-height:40px}
+#scanList .roofRow input{flex:none}
+.layer .boundaryButton,#scanList .roofRow .boundaryButton{background:#e6f3ee;border-color:#a5cfc1;color:#10564a;font-size:12px;padding:6px 8px;flex:none}
+#structureDialog:has(#boundaryPanel:not([hidden])) #reviewMap{height:clamp(240px,51dvh,550px)}
+#boundaryPanel .tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#boundaryPanel button{min-height:41px;font-size:13px;padding:6px}
+#boundarySave{margin-top:9px}
+#reviewMap .boundaryHandle{display:grid;place-items:center;cursor:grab;touch-action:none;font:bold 18px/1 system-ui;color:#084e42;background:transparent;border:0}
+#reviewMap .boundaryHandle:before{content:"";position:absolute;z-index:-1;border-radius:50%;background:white;border:3px solid #086d60;width:18px;height:18px;box-shadow:0 1px 5px #0007}
+#reviewMap .boundaryHandle.active:before{background:#ffd16d;border-color:#513810}
+#reviewMap .boundaryHandle.insert{cursor:pointer}
+#reviewMap .boundaryHandle.insert:before{width:21px;height:21px;border:1px solid #1c6a5b;background:#cbfff3}
+#reviewMap .boundaryHandle:focus-visible{outline:3px solid #ffd16d;border-radius:50%}
+#reviewMap .boundaryHandle.shift{color:white;font-size:23px}
+#reviewMap .boundaryHandle.shift:before{width:32px;height:32px;border:2px solid white;background:#07574f}
+@media(max-height:540px) and (orientation:landscape){
+ #structureDialog:has(#boundaryPanel:not([hidden])) #reviewLayout{grid-template-columns:minmax(0,1fr) minmax(220px,38%)}
+ #structureDialog:has(#boundaryPanel:not([hidden])) #reviewMap{height:70dvh}
+}
 #reviewMap .leaflet-tooltip{pointer-events:none}
 #parcelOpen[aria-pressed=true]{background:#ffeac2;color:#6e360e}
 @media(max-width:520px){#addressForm button{padding:6px 8px;font-size:13px}#addressForm .search-field{padding:0 6px}#addressForm svg{display:none}#addressForm input{min-width:0}}
@@ -634,6 +652,15 @@ a.issue-link{display:inline-flex;align-items:center;justify-content:center;gap:4
     <p id="scanArea" class="areaReadout"></p>
     <button class="wide primary" id="addScanned">Add selected</button>
     <small>FEMA / ORNL · USA Structures. Check for missing buildings and neighboring properties.</small>
+   </div>
+   <div id="boundaryPanel" hidden>
+    <p>Drag corners or move the whole outline with the center handle. Tap + to add a corner, or select a corner and tap Remove corner. Zoom in on short edges.</p>
+    <p id="boundaryArea" class="areaReadout" role="status"></p>
+    <div class="tools">
+     <button id="boundaryUndo">Undo</button><button id="boundaryRedo">Redo</button>
+     <button id="boundaryRemove">Remove corner</button><button id="boundaryReset">Reset outline</button>
+    </div>
+    <button id="boundarySave" class="primary wide">Apply boundary</button>
    </div>
    <div id="tracePanel" hidden>
     <p>Tap each corner in order. The last point connects to the first. Drag a point to refine it.</p>
@@ -799,7 +826,9 @@ function syncMapSize(){
 }
 new ResizeObserver(syncMapSize).observe($('map'));
 function sync(){let source=cropTemplates.find(t=>t[0]===draft.kind);$('cropReference').hidden=!source;if(source)$('cropSource').href=source[2];for(let id of ['size','angle','name'])$(id).value=draft[id];$('sizeR').value=clamp(draft.size,2,100);$('angleR').value=draft.angle;$('category').value=draft.category;$('cell').value=project.cell;$('hexMode').value=project.hexMode;$('lat').value=project.origin.lat;$('lon').value=project.origin.lon;document.querySelectorAll('.template').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kind===draft.kind)));$('place').textContent=editing?'Update stencil ✓':'Place stencil +';$('placeMobile').textContent=editing?'Update':'Place stencil';$('editHint').textContent=editing?'Editing a placed stencil. Update to save changes.':'Preview is not saved until placed.';$('siteChip').textContent=project.origin.confirmed?(typeof project.origin.label==='string'&&project.origin.label?project.origin.label:'Site origin confirmed'):'Concept design · Riverside Park';$('gmLink').href=`https://www.google.com/maps/search/?api=1&query=${project.origin.lat},${project.origin.lon}`;updateLayers();refresh()}
-function updateLayers(){const el=$('layers');el.replaceChildren();if(!project.stencils.length){let p=document.createElement('small');p.textContent='Nothing placed yet. Your preview is ready.';el.append(p)}for(const s of project.stencils){let row=document.createElement('div');row.className='layer';let b=document.createElement('button');b.setAttribute('aria-pressed',String(editing===s.id));let dot=document.createElement('span');dot.className='swatch';dot.style.background=palette[s.category];b.append(dot,document.createTextNode(s.name||label(s.kind)));b.onclick=()=>{eraseMode=false;previewHidden=false;editing=s.id;draft=clone(s);panMode=false;sync();gardenPane('adjust')};let del=document.createElement('button');del.textContent='×';del.setAttribute('aria-label','Delete '+(s.name||label(s.kind)));del.onclick=()=>removeStencil(s.id);row.append(b,del);el.append(row)}$('undo').disabled=!history.length;$('redo').disabled=!future.length;}
+function updateLayers(){const el=$('layers');el.replaceChildren();if(!project.stencils.length){let p=document.createElement('small');p.textContent='Nothing placed yet. Your preview is ready.';el.append(p)}for(const s of project.stencils){let row=document.createElement('div');row.className='layer';let b=document.createElement('button');b.setAttribute('aria-pressed',String(editing===s.id));let dot=document.createElement('span');dot.className='swatch';dot.style.background=palette[s.category];b.append(dot,document.createTextNode(s.name||label(s.kind)));b.onclick=()=>{eraseMode=false;previewHidden=false;editing=s.id;draft=clone(s);panMode=false;sync();gardenPane('adjust')};let del=document.createElement('button');del.textContent='×';del.setAttribute('aria-label','Delete '+(s.name||label(s.kind)));del.onclick=()=>removeStencil(s.id);row.append(b);
+ if(isBuilding(s)&&s.kind==='custom'&&s.rings.length===1)row.append(boundaryButton('S'+s.structureId,()=>editPlacedBoundary(s)));
+ row.append(del);el.append(row)}$('undo').disabled=!history.length;$('redo').disabled=!future.length;}
 let mapTimer=0;function refresh(){syncEditTools();let count=project.stencils.length;
 $('stageTitle').textContent=eraseMode?'Eraser':previewHidden?'Garden layout':(isBuilding(draft)?'Structure S'+draft.structureId:label(draft.kind));
 $('draftState').textContent=mode==='map'?'Site map':editing?'Editing layer':previewHidden?'Design canvas':'Stencil preview';
@@ -1251,14 +1280,14 @@ function showAddressResults(matches,source,q=$('addressQuery').value.trim()){
 async function findAddress(e){e.preventDefault();if(addressBusy)return;let q=$('addressQuery').value.trim();if(q.length<3){addrStatus('Enter a street address, town or ZIP code.');return}closeAddressResults();let coords=coordinateQuery(q);if(coords){if(Math.abs(coords.lat)>85||Math.abs(coords.lon)>180){addrStatus('Enter valid latitude, longitude (latitude ±85°, longitude ±180°).');return}showAddressResults([coords],'your coordinates');return}let useGoogle=provider==='google'&&window.google?.maps?.Geocoder,source=useGoogle?'Google Maps':'Photon / OpenStreetMap';let cacheKey=q.toLowerCase();if(!useGoogle&&addressCache.has(cacheKey)){showAddressResults(addressCache.get(cacheKey),source);return}if(Date.now()-lastSearchAt<1100){addrStatus('Please try the search again in a moment.');return}lastSearchAt=Date.now();addressBusy=true;$('addressSubmit').disabled=true;addrStatus('Finding locations…');try{let rows;if(useGoogle){let result=await Promise.race([new google.maps.Geocoder().geocode({address:q}),new Promise((_,reject)=>setTimeout(()=>reject(Error('Search timed out')),12000))]);rows=(result.results||[]).slice(0,6).map(r=>({lat:r.geometry.location.lat(),lon:r.geometry.location.lng(),label:r.formatted_address,precision:r.partial_match?'approximate':r.geometry.location_type==='ROOFTOP'?'address':r.geometry.location_type==='RANGE_INTERPOLATED'?'range':'approximate',detail:r.geometry.location_type==='ROOFTOP'?'Address match · verify on the map':'Approximate location · verify on the map'}))}else{let ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);try{let url='https://photon.komoot.io/api/?'+new URLSearchParams({q,limit:'6'});let response=await fetch(url,{signal:ctrl.signal,credentials:'omit',referrerPolicy:'no-referrer'});if(!response.ok)throw Error('Search service unavailable');let data=await response.json();rows=(Array.isArray(data.features)?data.features:[]).slice(0,6).map(photonResult).filter(Boolean)}finally{clearTimeout(timer)}}rows=rows.filter(r=>finite(r.lat)&&finite(r.lon)&&Math.abs(r.lat)<=85&&Math.abs(r.lon)<=180);if(!useGoogle){if(addressCache.size>=30)addressCache.delete(addressCache.keys().next().value);addressCache.set(cacheKey,rows)}showAddressResults(rows,source,q)}catch(err){if($('addressQuery').value.trim()===q){if(houseNumber(q))showAddressResults([],source,q);addrStatus('Address search unavailable. Try again or paste coordinates.')}}finally{addressBusy=false;$('addressSubmit').disabled=false}}
 $('addressForm').addEventListener('submit',findAddress);$('addressQuery').addEventListener('keydown',e=>{if(e.key==='Escape'){closeAddressResults();e.stopPropagation()}});document.addEventListener('pointerdown',e=>{if(!e.target.closest('.site-search'))closeAddressResults()});
 
-function geographicFeatures(stencils=project.stencils,hex=false){if(hex){let result=cellize(stencils,project.cell,project.hexMode);if(result.limited)throw Error('Too many hex cells. Increase the hex radius.');return result.cells.map(c=>feature(hexRing(c.q,c.r,project.cell),{name:c.notes,category:c.type,q:c.q,r:c.r}))}return stencils.flatMap(s=>polygons(s).map((p,i)=>feature(p,{name:s.name||label(s.kind),category:s.category,structureId:isBuilding(s)?s.structureId:undefined,source:s.sourceId?'FEMA / ORNL':s.traced?'traced':isBuilding(s)?'rectangle':undefined,stencil:s.id||'preview',part:i+1}))) }
+function geographicFeatures(stencils=project.stencils,hex=false){if(hex){let result=cellize(stencils,project.cell,project.hexMode);if(result.limited)throw Error('Too many hex cells. Increase the hex radius.');return result.cells.map(c=>feature(hexRing(c.q,c.r,project.cell),{name:c.notes,category:c.type,q:c.q,r:c.r}))}return stencils.flatMap(s=>polygons(s).map((p,i)=>feature(p,{name:s.name||label(s.kind),category:s.category,structureId:isBuilding(s)?s.structureId:undefined,boundaryEdited:s.boundaryEdited||undefined,source:s.sourceId?'FEMA / ORNL':s.traced?'traced':isBuilding(s)?'rectangle':undefined,stencil:s.id||'preview',part:i+1}))) }
 function feature(ring,properties){let coords=ring.map(p=>geo(...p));let area=0;for(let i=0;i<coords.length;i++){let a=coords[i],b=coords[(i+1)%coords.length];area+=a[0]*b[1]-b[0]*a[1]}if(area<0)coords.reverse();coords.push([...coords[0]]);return {type:'Feature',properties,geometry:{type:'Polygon',coordinates:[coords]}}}
 function inventoryCsv(list){
  const rows=['structure_id,source,area_m2,area_ft2,perimeter_m,perimeter_ft'];
  for(const item of list){
   const {area,perimeter}=footprintMetrics(polygons(item)[0]);
   const source=item.sourceId?'FEMA-ORNL':item.traced?'traced':'rectangle';
-  rows.push(['S'+item.structureId,source,area.toFixed(2),(area/.09290304).toFixed(2),
+  rows.push(['S'+item.structureId,source+(item.boundaryEdited?' (edited)':''),area.toFixed(2),(area/.09290304).toFixed(2),
    perimeter.toFixed(2),(perimeter/.3048).toFixed(2)].join(','));
  }
  return rows.join('\r\n')+'\r\n';
@@ -1436,6 +1465,8 @@ function traceIssue(points){
   for(let j=i+2;j<n;j++){
    if(!i&&j===n-1)continue;
    const c=points[j],d=points[(j+1)%n];
+   if(Math.max(a[0],b[0])+1e-6<Math.min(c[0],d[0])||Math.max(c[0],d[0])+1e-6<Math.min(a[0],b[0])||
+      Math.max(a[1],b[1])+1e-6<Math.min(c[1],d[1])||Math.max(c[1],d[1])+1e-6<Math.min(a[1],b[1]))continue;
    if((side(a,b,c)*side(a,b,d)<0&&side(c,d,a)*side(c,d,b)<0)||
      touches(a,b,c)||touches(a,b,d)||touches(c,d,a)||touches(c,d,b))return 'Edges cross or touch. Move a corner.';
   }
@@ -1465,10 +1496,165 @@ function previewTrace(){
  $('backPoint').disabled=$('clearTrace').disabled=!trace.length;
  $('traceArea').textContent=issue||areaText(footprintMetrics(trace).area)+' · '+trace.length+' corners';
 }
+// Boundary edits stay in the same local metre plane as the imported footprint.
+// A scan correction is staged until Add selected. A layer edit is one undo step.
+function boundaryButton(label,action){
+ const button=document.createElement('button');
+ button.type='button';button.className='boundaryButton';button.textContent='Edit boundary';
+ button.setAttribute('aria-label','Edit boundary for '+label);button.onclick=action;
+ return button;
+}
+async function editPlacedBoundary(s){
+ if(editing===s.id&&JSON.stringify(draft)!==JSON.stringify(s)){
+  toast('Save your stencil changes with Update before editing the boundary.');return;
+ }
+ try{await leafletReady()}catch{toast('Map unavailable. Check your connection and retry.');return}
+ if(!project.stencils.includes(s)||$('structureDialog').open)return;
+ const origin=project.origin;
+ survey={project,source:origin,origin,x:s.x,y:s.y,items:[]};
+ survey.b=L.latLngBounds(polygons(s)[0].map(reviewLocation));
+ openReview();
+ beginBoundary(s,null);
+}
+function beginBoundary(item,index){
+ const f=survey,placed=index===null,points=polygons(item)[0];
+ f.edit={item,index,placed,points,original:clone(points),back:[],forward:[],selected:-1,
+  center:f.viewer.getCenter(),zoom:f.viewer.getZoom(),scroll:$('scanList').scrollTop};
+ $('structureTitle').textContent='Edit boundary · '+(placed?'S'+item.structureId:'Roof '+(index+1));
+ $('scanClose').textContent='Cancel';
+ $('allRoofs').textContent='Fit outline';$('allRoofs').title='Zoom to the current outline';
+ $('boundarySave').textContent=placed?'Save boundary':'Apply boundary';
+ $('siteHelp').textContent=placed?'Save updates this layer. Use Undo to restore the previous shape.':'Apply keeps your selection. Use Add selected to place checked buildings.';
+ selectTool('boundary');
+ $('structureDialog').scrollTop=0;
+ fitBoundary();
+}
+function fitBoundary(){
+ survey.viewer.invalidateSize({animate:false}).fitBounds(survey.edit.points.map(reviewLocation),{padding:[50,58],maxZoom:22,animate:false});
+}
+function finishBoundary(){
+ const f=survey,e=f.edit;
+ if(e.placed){$('structureDialog').close();return}
+ f.edit=null;
+ reviewHeading();
+ selectTool('scan');
+ f.viewer.invalidateSize({animate:false}).setView(e.center,e.zoom,{animate:false});
+ selectionCount();$('scanList').scrollTop=e.scroll;
+ $('scanList').children[e.index].querySelector('.boundaryButton').focus({preventScroll:true});
+}
+function boundaryMetrics(dragging=false){
+ const e=survey.edit,pts=e.points,issue=dragging?'':traceIssue(pts);
+ const lot=!dragging&&survey.lot?' · '+ParcelEngine.relation(pts,survey.lot):'';
+ $('boundaryArea').textContent=areaText(footprintMetrics(pts).area)+' · '+pts.length+' corners'+lot;
+ $('reviewProblem').textContent=issue;
+ const changed=pts.length!==e.original.length||pts.some(([a,b],i)=>a!==e.original[i][0]||b!==e.original[i][1]);
+ $('boundarySave').disabled=dragging||!!issue||!changed;
+ $('boundaryUndo').disabled=!e.back.length;
+ $('boundaryRedo').disabled=!e.forward.length;
+ $('boundaryRemove').disabled=pts.length<=3||e.selected<0;
+ $('boundaryReset').disabled=!changed;
+ const coords=pts.map(reviewLocation);
+ if(!e.path)e.path=L.polygon(coords,{interactive:false,smoothFactor:0,weight:3,fillOpacity:.22}).addTo(survey.sketch);
+ else e.path.setLatLngs(coords);
+ e.path.setStyle({color:issue?'#ff7254':'#77ffda'});
+}
+function boundaryStep(){
+ const e=survey.edit;e.back.push(clone(e.points));if(e.back.length>60)e.back.shift();e.forward=[];
+}
+function boundaryHistory(redo){
+ const e=survey.edit,from=redo?e.forward:e.back,to=redo?e.back:e.forward;
+ if(!from.length)return;
+ to.push(e.points);e.points=from.pop();e.selected=-1;drawReview();
+}
+function drawBoundary(){
+ const f=survey,e=f.edit,pts=e.points;
+ e.path=null;
+ L.polygon(e.original.map(reviewLocation),{interactive:false,color:'#fff',opacity:.9,weight:2,fill:false,dashArray:'6 6'}).addTo(f.sketch);
+ boundaryMetrics();
+ function handle(pt,type,title,html,draggable){
+  const icon=L.divIcon({className:'boundaryHandle '+type,iconSize:[34,34],html});
+  const m=L.marker(reviewLocation(pt),{icon,title,draggable,autoPan:draggable,autoPanPadding:[24,24],bubblingMouseEvents:false}).addTo(f.handles);
+  m.getElement().setAttribute('aria-label',title);
+  // Keep a corner reachable even when the center of a concave outline lies on it.
+  if(type==='shift')m.setZIndexOffset(-1000);
+  m.on('keydown',ev=>{if(['Enter',' '].includes(ev.originalEvent.key)){L.DomEvent.preventDefault(ev.originalEvent);m.fire('click')}});
+  return m;
+ }
+ function drag(m,index){
+  let start,prior;
+  m.on('dragstart',()=>{
+   boundaryStep();e.selected=index;e.dragging=true;
+   prior=e.back.at(-1);start=reviewPoint(m.getLatLng());
+   f.handles.eachLayer(other=>{if(other!==m)other.setOpacity(0)});
+  });
+  m.on('drag',()=>{
+   const [a,b]=reviewPoint(m.getLatLng());
+   if(index<0)e.points=prior.map(([u,v])=>[u+a-start[0],v+b-start[1]]);
+   else e.points[index]=[a,b];
+   boundaryMetrics(true);
+  });
+  m.on('dragend',()=>{e.dragging=false;if(f.edit===e&&survey===f)drawReview()});
+ }
+ const screen=p=>f.viewer.latLngToLayerPoint(reviewLocation(p));
+ pts.forEach((p,i)=>{
+  const next=pts[(i+1)%pts.length];
+  if(pts.length>=1500||screen(p).distanceTo(screen(next))<64)return;
+  const mid=[(p[0]+next[0])/2,(p[1]+next[1])/2];
+  handle(mid,'insert','Add corner after '+(i+1),'+',false).on('click',()=>{
+   boundaryStep();pts.splice(i+1,0,mid);e.selected=i+1;drawReview();
+  });
+ });
+ pts.forEach((p,i)=>{
+  const m=handle(p,'vertex'+(i===e.selected?' active':''),'Corner '+(i+1),'',true);
+  m.on('click',()=>{e.selected=i;drawReview()});drag(m,i);
+ });
+ const [a,b,c,d]=bounds([pts]);
+ drag(handle([(a+c)/2,(b+d)/2],'shift','Move whole outline','✥',true),-1);
+}
+$('boundaryUndo').onclick=()=>boundaryHistory(false);
+$('boundaryRedo').onclick=()=>boundaryHistory(true);
+$('boundaryRemove').onclick=()=>{
+ const e=survey.edit;if(e.selected<0||e.points.length<=3)return;
+ boundaryStep();e.points.splice(e.selected,1);e.selected=-1;drawReview();
+};
+$('boundaryReset').onclick=()=>{
+ const e=survey.edit;boundaryStep();e.points=clone(e.original);e.selected=-1;drawReview();fitBoundary();
+};
+$('boundarySave').onclick=()=>{
+ const f=survey,e=f.edit;
+ if(!e||e.dragging||$('boundarySave').disabled||traceIssue(e.points))return;
+ if(project!==f.project||project.origin!==f.source){$('reviewProblem').textContent='The site changed. Reopen the editor.';return}
+ const shape=asFootprint(e.points,e.item.sourceId);
+ const changed={...e.item,...shape,boundaryEdited:true};
+ if(e.placed){
+  const idx=project.stencils.indexOf(e.item);
+  if(idx<0)return;
+  checkpoint();project.stencils[idx]=changed;
+  if(editing===changed.id){editing=null;previewHidden=true;draft=clone(changed)}
+  sync();save();finishBoundary();toast('Saved S'+changed.structureId+' boundary. Undo to restore.');return;
+ }
+ changed.distance=Math.hypot(changed.x-f.x,changed.y-f.y);
+ changed.contains=inside(f.x,f.y,e.points);
+ if(f.lot)changed.lotState=ParcelEngine.relation(e.points,f.lot);
+ Object.assign(e.item,changed);
+ $('scanList').children[e.index].querySelector('.roofDetails').textContent=roofSummary(e.item,e.index,f);
+ finishBoundary();
+};
+function roofSummary(item,i,current){
+ const where=item.lotState||(item.contains?'At center':Math.round(item.distance)+' m '+['E','SE','S','SW','W','NW','N','NE'][(Math.round(Math.atan2(item.y-current.y,item.x-current.x)*4/Math.PI)+8)%8]);
+ return (i+1)+' · '+where+' · '+Math.round(footprintMetrics(polygons(item)[0]).area)+' m²'+(item.boundaryEdited?' · Edited':'');
+}
+function reviewHeading(){
+ $('structureTitle').textContent='Structures';$('scanClose').textContent='Close';
+ $('allRoofs').textContent='Fit area';$('allRoofs').title='Return to the scanned area';
+ $('siteHelp').textContent=survey.lot?'Gold outline · county tax parcel. Verify walls against a survey.':(project.origin.confirmed?'':'Adding a building sets the site at the original map center. ')+'Estimates only. Check dimensions on site.';
+}
+
 function drawReview(){
  if(!survey?.viewer)return;
  const {tool,sketch,handles,trace}=survey;
  sketch.clearLayers();handles.clearLayers();
+ if(tool==='boundary'){drawBoundary();return}
  if(tool==='rect'){
   const item=rectangleItem();
   if(item)L.polygon(polygons(item)[0].map(reviewLocation),{interactive:false,color:'#ffd377',weight:3}).addTo(sketch);
@@ -1512,24 +1698,26 @@ function selectionCount(){
 }
 function selectTool(tool){
  survey.tool=tool;$('reviewProblem').textContent='';
+ $('reviewTabs').hidden=tool==='boundary';$('boundaryPanel').hidden=tool!=='boundary';
  for(const b of $('reviewTabs').children)b.setAttribute('aria-pressed',String(tool===b.dataset.review));
  $('scanPanel').hidden=tool!=='scan';$('rectangleForm').hidden=tool!=='rect';$('tracePanel').hidden=tool!=='trace';
  drawReview();
 }
 function openReview(){
  const f=survey;
+ reviewHeading();
+ $('reviewTabs').hidden=false;$('boundaryPanel').hidden=true;
  $('structureDialog').showModal();
- $('siteHelp').textContent=(project.origin.confirmed?'':'Adding a building sets the site at the original map center. ')+'Estimates only. Check dimensions on site.';
  f.viewer=L.map('reviewMap',{maxZoom:22,zoomSnap:.25,zoomDelta:.5,attributionControl:true});
  f.viewer.attributionControl.setPrefix(false);
- $('allRoofs').onclick=()=>f.viewer.fitBounds(f.b,{animate:false});
+ $('allRoofs').onclick=()=>f.edit?fitBoundary():f.viewer.fitBounds(f.b,{animate:false});
  f.viewer.fitBounds(f.b,{animate:false});
- f.viewer.on('zoomend',()=>{if(f.tool==='scan'&&f===survey)drawReview()});
+ f.viewer.on('zoomend',()=>{if(f===survey&&(f.tool==='scan'||(f.edit&&!f.edit.dragging)))drawReview()});
  rasterLayer($('aerialSource').value,false).addTo(f.viewer);
  if(project.parcel){
   f.lot=lotPlane(project.parcel,f.origin);
   makeLot(project.parcel).addTo(f.viewer);
-  $('siteHelp').textContent='Gold outline · county tax parcel. Verify walls against a survey.';
+  reviewHeading();
  }
  f.sketch=L.layerGroup().addTo(f.viewer);f.handles=L.layerGroup().addTo(f.viewer);
  f.trace=[];f.anchor=[f.x,f.y];
@@ -1555,8 +1743,17 @@ $('selectToggle').onclick=()=>{
 };
 $('scanList').onchange=selectionCount;
 $('addScanned').onclick=()=>addStructures([...$('scanList').querySelectorAll('input:checked')].map(el=>survey.items[+el.value]));
-$('nearestOnly').onclick=()=>{[...$('scanList').querySelectorAll('input')].forEach((box,i)=>box.checked=!i);selectionCount()};
-$('scanClose').onclick=()=>$('structureDialog').close();
+$('nearestOnly').onclick=()=>{
+ const nearest=survey.items.slice().sort((a,b)=>Number(b.contains)-Number(a.contains)||a.distance-b.distance)[0];
+ $('scanList').querySelectorAll('input').forEach((box,i)=>box.checked=survey.items[i]===nearest);selectionCount();
+};
+$('scanClose').onclick=()=>survey.edit?finishBoundary():$('structureDialog').close();
+$('structureDialog').oncancel=e=>{if(survey.edit){e.preventDefault();finishBoundary()}};
+$('structureDialog').addEventListener('keydown',e=>{
+ if(!(e.ctrlKey||e.metaKey)||!['z','y'].includes(e.key.toLowerCase()))return;
+ e.preventDefault();e.stopPropagation();
+ if(survey.edit&&!survey.edit.dragging)boundaryHistory(e.shiftKey||e.key.toLowerCase()==='y');
+});
 $('structureDialog').onclose=()=>{
  scanAbort?.abort();survey.resize?.disconnect();survey.viewer?.remove();survey.viewer=null;
 };
@@ -1593,12 +1790,12 @@ $('scanBuildings').onclick=async()=>{
   for(const [i,item] of list.entries()){
    const row=document.createElement('label'),input=document.createElement('input');
    input.type='checkbox';input.checked=!current.lot||item.lotState==='Inside';input.value=i;
-   const where=item.lotState||(item.contains?'At center':Math.round(item.distance)+' m '+['E','SE','S','SW','W','NW','N','NE'][(Math.round(Math.atan2(item.y-current.y,item.x-current.x)*4/Math.PI)+8)%8]);
-   row.append(input,(i+1)+' · '+where+' · '+Math.round(footprintMetrics(polygons(item)[0]).area)+' m²');
+   const details=document.createElement('span');details.className='roofDetails';details.textContent=roofSummary(item,i,current);
+   row.append(input,details);
    const wrap=document.createElement('div'),focus=document.createElement('button');
    wrap.className='roofRow';focus.textContent='Zoom';focus.type='button';focus.setAttribute('aria-label','Zoom to footprint '+(i+1));
    focus.onclick=()=>current.viewer.fitBounds(polygons(item)[0].map(reviewLocation),{padding:[42,42],maxZoom:21,animate:false});
-   wrap.append(row,focus);$('scanList').append(wrap);
+   wrap.append(row,focus,boundaryButton('footprint '+(i+1),()=>beginBoundary(item,i)));$('scanList').append(wrap);
   }
   if(current.lot&&list.length)$('scanNote').textContent='Only outlines fully inside the parcel are preselected. Review crossings.'+(omitted?' Skipped '+omitted+' complex features.':'');
   $('nearestOnly').hidden=!!current.lot||list.length<2;selectionCount();
@@ -2276,8 +2473,20 @@ function setBaseMode(type){if(!['street','satellite','terrain'].includes(type))r
 $('aerialSource').onchange=()=>{if(baseMode==='satellite')setBaseMode('satellite')};
 $('terrainSource').onchange=()=>{if(baseMode==='terrain')setBaseMode('terrain')};
 $('terrain').onclick=()=>setBaseMode('terrain');
-function loadLeaf(){if(leafLoading)return;leafLoading=true;$('map').textContent='Loading online map…';if(!document.getElementById('leafcss')){let css=document.createElement('link');css.id='leafcss';css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';css.integrity='sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';css.crossOrigin='anonymous';document.head.append(css)}function init(){leafLoading=false;if(provider==='google')return;$('map').textContent='';provider='leaf';const initial=pendingLeafView||{lat:project.origin.lat,lon:project.origin.lon,zoom:19};pendingLeafView=null;map=L.map('map',{maxZoom:22,zoomControl:false,zoomSnap:0.25,zoomDelta:0.5,wheelPxPerZoomLevel:100,zoomAnimation:true}).setView([initial.lat,initial.lon],initial.zoom);baseTiles=null;setBaseMode(baseMode);leafLayer=L.geoJSON(null,{interactive:false,style:f=>({color:f.properties.stencil==='preview'?'#be8f3c':palette[f.properties.category],weight:f.properties.hex?0:2,fillOpacity:f.properties.hex?.20:.10})}).addTo(map);map.on('click',e=>mapClick(e.latlng.lat,e.latlng.lng));if(mode==='map')map.invalidateSize();drawMap()}
-if(window.L){init();return}let script=document.createElement('script');script.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';script.integrity='sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';script.crossOrigin='anonymous';script.onload=init;script.onerror=()=>{leafLoading=false;$('map').textContent='Map unavailable. Check your connection or use Design offline. ';const retry=document.createElement('button');retry.textContent='Retry map';retry.onclick=loadLeaf;$('map').append(retry);};document.head.append(script)}
+let leafletPromise;
+function leafletReady(){
+ if(!document.getElementById('leafcss')){let css=document.createElement('link');css.id='leafcss';css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';css.integrity='sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';css.crossOrigin='anonymous';document.head.append(css)}
+ if(window.L)return Promise.resolve();
+ if(!leafletPromise)leafletPromise=new Promise((resolve,reject)=>{
+  let script=document.createElement('script');script.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';script.integrity='sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';script.crossOrigin='anonymous';
+  script.onload=resolve;script.onerror=()=>{leafletPromise=null;script.remove();reject(Error('Map unavailable'))};
+  document.head.append(script);
+ });
+ return leafletPromise;
+}
+function loadLeaf(){if(leafLoading)return;leafLoading=true;$('map').textContent='Loading online map…';function init(){leafLoading=false;if(provider==='google')return;$('map').textContent='';provider='leaf';const initial=pendingLeafView||{lat:project.origin.lat,lon:project.origin.lon,zoom:19};pendingLeafView=null;map=L.map('map',{maxZoom:22,zoomControl:false,zoomSnap:0.25,zoomDelta:0.5,wheelPxPerZoomLevel:100,zoomAnimation:true}).setView([initial.lat,initial.lon],initial.zoom);baseTiles=null;setBaseMode(baseMode);leafLayer=L.geoJSON(null,{interactive:false,style:f=>({color:f.properties.stencil==='preview'?'#be8f3c':palette[f.properties.category],weight:f.properties.hex?0:2,fillOpacity:f.properties.hex?.20:.10})}).addTo(map);map.on('click',e=>mapClick(e.latlng.lat,e.latlng.lng));if(mode==='map')map.invalidateSize();drawMap()}
+leafletReady().then(init,()=>{leafLoading=false;$('map').textContent='Map unavailable. Check your connection or use Design offline. ';const retry=document.createElement('button');retry.textContent='Retry map';retry.onclick=loadLeaf;$('map').append(retry);});}
+
 function mapClick(lat,lon){
  if(pendingPin){
   if(applySite(lat,lon,'',true)){
@@ -2673,7 +2882,7 @@ function expand(on){
 ui('Expand').onclick=()=>expand(!studio.classList.contains('enlarged'));
 studio.addEventListener('cancel',e=>{if(studio.classList.contains('enlarged')){e.preventDefault();expand(false)}});
 document.addEventListener('keydown',e=>{
-  if(e.target.matches('input,textarea,select')||$('exports').open||!$('sceneLab').hidden)return;
+  if(e.target.matches('input,textarea,select')||$('exports').open||$('structureDialog').open||!$('sceneLab').hidden)return;
   if((e.ctrlKey||e.metaKey)&&['z','y'].includes(e.key.toLowerCase())){
     e.preventDefault();const redo=e.shiftKey||e.key.toLowerCase()==='y';
     (studio.open?ui(redo?'Redo':'Undo'):$(redo?'redo':'undo')).click();
