@@ -6,7 +6,7 @@ const say=text=>el('Status').textContent=text,fmt=(v,d=1)=>Number(v).toFixed(d);
 const fill=(k,a)=>el(k).replaceChildren(...a.map((v,i)=>new Option(v,i)));
 const fail=e=>{stop();say(e.message||String(e))};
 const on=(k,f,event='onclick')=>el(k)[event]=async ev=>{try{await f(ev)}catch(e){fail(e)}};
-const views=['Landform','Flow vectors','Catchment area','Drainage basins','Ridges & valleys','Depth','Infiltration','Runoff flux','Erosion proxy','Wet minutes','Ponding peak','Moisture','Frost pockets','Sun hours','Slope','Aspect','Gravity head','Zones','Laplacian','Hessian shape','Flux divergence','Flux curl','Jacobian determinant','Intake capacity','Flow convergence'];
+const views=['Landform','Flow vectors','Catchment area','Drainage basins','Ridges & valleys','Depth','Infiltration','Runoff flux','Erosion proxy','Wet minutes','Ponding peak','Moisture','Frost pockets','Sun hours','Slope','Aspect','Gravity head','Zones','Laplacian','Hessian shape','Flux divergence','Flux curl','Jacobian determinant','Intake capacity','Flow convergence','Water flow'];
 const types=[
  ['Grade-limited trail','path',1,'route'],['Swale','path',3],['Berm','path',4],['Rain garden','water',null,'point'],
  ['Cistern','water',4,'point'],['Rain barrel','water',2,'point'],['Storm drain','water',7,'point'],['Orchard row','plant',19],
@@ -51,7 +51,7 @@ function loadSite(z,width,label){
 }
 function masks(){
   blocked=new Set();impervious=new Set();roofs=new Float64Array(N);existing=[];lightGrid=null;
-  const hard=project.stencils.filter(s=>['structure','path','water'].includes(s.category)&&!s.adaptive).map(s=>[s,polygons(s)]);
+  const hard=(source.startsWith('Sample')?[]:project.stencils).filter(s=>['structure','path','water'].includes(s.category)&&!s.adaptive).map(s=>[s,polygons(s)]);
   for(const i of ids){
     const [a,b]=localPoint(i);
     if(!within(a,b))blocked.add(i);
@@ -111,9 +111,8 @@ function rebuild(){
     (pattern?(pattern.key?'Candidate slope break '+fmt(pattern.key.rise*100)+'% → '+fmt(pattern.key.fall*100)+'%. ':'No clear break. General guide only. ')+pattern.rows.length+' passes · '+pattern.rows.filter(r=>r.reversal).length+' with reversals. Axis offset '+fmt(num('Spacing'))+' m.'+(pattern.conflict?' Guide intersects an exclusion.':''):'');
   resetStorm();plantList();
 }
-function resetStorm(){
-  stop();
-  particles=[];const inputs={intakeGrid:soil,rate:num('Rain'),hours:num('Hours'),infil:num('Infil'),saturation:num('Sat')/100,rough:num('Rough'),impervious};
+function stormInputs(){
+  const inputs={intakeGrid:soil,rate:num('Rain'),hours:num('Hours'),infil:num('Infil'),saturation:num('Sat')/100,rough:num('Rough'),impervious};
   const swale=features.filter(f=>f.kind===1).flatMap(f=>polyPath(f.points));
   if(el('Swale').checked&&pattern&&!pattern.conflict)swale.push(...pattern.guide);
   const changes=new Float64Array(N);
@@ -123,19 +122,26 @@ function resetStorm(){
     if(name==='Rain garden')changes[at(...f.points[0])]-=.1;
     if(name==='Excavated pool'||name==='Wetland garden')for(const i of ids)if(inside(...localPoint(i),f.points))changes[i]-=name==='Excavated pool'?num('Depth'):.12;
   }
-  base=W.storm(t,inputs);after=W.storm(t,{...inputs,pond:pool,swale,changes});render();
+  return [inputs,{...inputs,pond:pool,swale,changes}];
+}
+function resetStorm(){
+  stop();particles=[];frame=0;
+  const [before,proposed]=stormInputs();
+  base=W.storm(t,before);after=W.storm(t,proposed);render();
 }
 function tick(end=false){
   const limit=Math.ceil(num('Hours')*60)+30;
   for(let k=0;k<(end?14:num('Speed'))&&after.balance().minutes<limit;k++){base.advance();after.advance()}
   render();
   if(after.balance().minutes>=limit){stop();say('Storm complete • compare existing and proposed water volumes.');return}
-  raf=requestAnimationFrame(()=>tick(end));
+  const start=performance.now();
+  const next=now=>{if(!end&&now-start<55){raf=requestAnimationFrame(next);return}tick(end)};
+  raf=requestAnimationFrame(next);
 }
 function run(end=false){
-  if(raf){stop();if(!end)return}
+  if(raf){stop();if(!end){render();return}}
   if(after.balance().minutes>=Math.ceil(num('Hours')*60)+30)resetStorm();
-  if(![5,6,7,8,9,10].includes(num('View')))el('View').value='5';
+  if(![5,6,7,8,9,10,25].includes(num('View')))el('View').value='25';
   el('Run').textContent='Pause';el('Play').textContent='Pause';tick(end);
 }
 function light(){
@@ -209,6 +215,14 @@ function zone(i){return Math.min(5,Math.floor(W.dist(home,i)/n*7*(1+t.slope[i]))
 function render(){
   if(!t||!base)return;
   const view=num('View'),s=current(),proposed=s===after,lo=Math.min(...t.z),hi=Math.max(...t.z);
+  for(const item of dlg.querySelectorAll('.lp-key span:not(#lpLegend)'))item.hidden=view===25;
+  const elapsed=s.balance().minutes;
+  el('FlowNote').textContent=(source.startsWith('Sample')?'Sample valley · use Site for your terrain. ':source+' · ')+(elapsed?'Runoff at minute '+elapsed+'. Longer arrows indicate stronger flow. Blue shows water depth.':'Dry terrain · downhill arrows. Press Rain for modeled runoff.');
+  if(view===25){
+    flowMap(g,s,frame++,false);
+    el('Legend').textContent=elapsed?'Arrows · runoff   /   Blue · depth (0–50+ mm)':'Arrows · downhill terrain';
+    results();return;
+  }
   if(view===13&&!lightGrid){
     const rays=light(),all=proposed?plants.concat(existing):existing;
     lightGrid=Float64Array.from(ids,i=>{const [xM,yM]=localPoint(i);return F.light(t,{xM,yM,heightM:.1},all,num('Year'),rays,roofs)});
@@ -358,12 +372,24 @@ on('Canvas',ev=>{
   say('Probe '+coords(selected)+' m • ground '+fmt(t.z[selected],2)+' m • water '+fmt(current().h[selected]*1000,2)+' mm • '+fmt(t.acc[selected])+' m² contributing');render();
 });
 on('Close',()=>dlg.close());
-dlg.onclose=()=>{stop();lockToken++};
+dlg.onclose=()=>{stop();lockToken++;cancelMovie()};
 $('adaptiveOpen').onclick=()=>{
-  dlg.showModal();panel('site');
+  dlg.showModal();panel('site');el('LotWidth').hidden=!project.parcel;
   if(!t||originKey!==JSON.stringify(project.origin))loadSite(W.example(),96,'Sample valley');
   else rebuild();
 };
+$('waterOpen').onclick=()=>{
+  const fresh=!t||originKey!==JSON.stringify(project.origin);
+  if(fresh)el('Side').selectedIndex=1;
+  $('adaptiveOpen').click();showFlow();
+};
+on('LotWidth',()=>{
+  if(!project.parcel)return;
+  const extent=lotPlane(project.parcel,project.origin).flat(2).reduce((m,[a,b])=>Math.max(m,Math.abs(a),Math.abs(b)),0);
+  const width=Math.max(10,Math.ceil(extent*2.4));
+  el('Width').value=Math.min(1000,width);
+  say(width>1000?'Parcel and buffer exceed the 1 km limit. Review coverage before loading terrain.':'Width set to '+width+' m. Load USGS site terrain to apply.');
+});
 on('Sample',()=>loadSite(W.example(),96,'Sample valley'));
 on('Load',async()=>{
   if(!project.origin.confirmed)throw Error('Confirm the property origin in Garden → Site first. No data changed.');
@@ -408,7 +434,7 @@ on('Weather',()=>{
 },'onchange');
 for(const k of ['Run','Play'])on(k,()=>run());
 on('End',()=>run(true));on('Reset',resetStorm);
-for(const k of ['View','Side','Diameter'])on(k,()=>{lightGrid=null;render()},'onchange');
+for(const k of ['View','Side','Diameter','Density'])on(k,()=>{lightGrid=null;render()},'onchange');
 on('Year',plantList,'oninput');on('Season',plantList,'onchange');
 on('Optimize',optimize);on('Choice',choose,'onchange');
 on('Plant',()=>{details();render()},'onchange');

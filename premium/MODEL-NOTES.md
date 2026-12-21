@@ -40,3 +40,6 @@ Confirm the survey, soil profile, seasonal groundwater, existing drainage and do
 - [Michigan EGLE wetland permits](https://www.michigan.gov/egle/about/organization/water-resources/wetlands/permits)
 - [MSU Extension fruit planning](https://www.canr.msu.edu/resources/michigan_fresh_growing_tree_fruits_at_home)
 - [MSU Southern Lower Michigan plants](https://www.canr.msu.edu/nativeplants/plant_facts/local_info/south_lower_peninsula)
+
+### Flow maps
+Dry arrows use the selected elevation surface's downslope gradient, omitting sinks and flat gradients. Wet arrows sample the routed discharge vector per unit width at the end of a simulated minute. A representative cell is selected per block, weighted towards its center. Length is compressed and normalized per frame. Animation dots illustrate direction, not physical speed. Rain streaks indicate weather. Water depth uses fixed bins. The separate CSV includes every cell. Movies rerun the selected scenario independently, including 30 minutes after precipitation ends. Field conditions and downstream hazards require verification.

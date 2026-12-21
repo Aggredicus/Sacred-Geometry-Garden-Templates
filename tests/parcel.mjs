@@ -1,0 +1,16 @@
+import {readFileSync} from 'node:fs';
+import {runInThisContext} from 'node:vm';
+import assert from 'node:assert/strict';
+const P=runInThisContext(readFileSync('shared/parcel.js','utf8')+';ParcelEngine');
+assert.equal(P.where('4055 Maple Street Southwest, Grandville, MI'),"PROPERTYADDRESS LIKE '4055 MAPLE ST SW%'");
+assert.equal(P.where('41-17-18-280-029'),"PPN_TEXT = '411718280029'");
+for(const q of ['Maple St','Grandville','123 %',"1 ST' OR 1=1",'123 _','49418'])assert.throws(()=>P.where(q));
+const box=(a,b,c,d)=>[[a,b],[a,d],[c,d],[c,b],[a,b]];
+const lots=[[box(0,0,10,10),box(3,3,5,5)],[box(15,15,20,20)]];
+for(const [pts,answer] of [[[1,1,2,2],'Inside'],[[3.5,3.5,4,4],'Outside'],[[1,1,6,6],'Check edge'],[[16,16,19,19],'Inside'],[[8,8,12,12],'Check edge'],[[0,0,1,1],'Check edge']])assert.equal(P.relation(box(...pts),lots),answer);
+const f=P.normalize({properties:{PPN_TEXT:'410000000001',OWNER:'excluded'},geometry:{type:'Polygon',coordinates:[box(-85.6,42.8,-85.5,42.9)]}});
+assert(P.valid(f)&&!JSON.stringify(f).includes('excluded'));
+assert(!P.valid({...f,id:'other'}));
+assert(!P.valid({...f,geometry:{type:'Polygon',coordinates:[box(42,-85,43,-84)]}}));
+f.geometry.coordinates[0].pop();assert(!P.valid(f));
+console.log('PASS address constraints, multipart, holes, edge checks, metadata and coordinate validation');

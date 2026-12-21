@@ -46,6 +46,12 @@
 #landscape .lp-tab{display:flex;flex-wrap:wrap}#landscape .lp-tab button{flex:auto;font-size:12px;padding:5px 7px}
 }
 @media(max-height:520px) and (orientation:landscape){#landscape .lp-main{display:grid;grid-template-columns:43% 57%}#landscape .lp-map{order:1;height:auto}#landscape .lp-key{display:none}#landscape .lp-head{padding:3px 10px}}
+#lpProgress{width:min(90vw,390px);padding:22px;border:0;border-radius:16px;color:#123d35}
+#lpProgress::backdrop{background:#062820aa}
+#lpFlowPanel{margin-top:10px}#lpFlowPanel p{line-height:1.35;margin:6px 0}
+#lpFlowPanel select{min-height:33px}
+#landscape .lp-map>.lp-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto}
+#landscape .lp-map>.lp-row select{width:100%;max-width:none}
 @media print{body:has(#landscape[open])>*:not(#landscape){display:none!important}#landscape[open]{position:static;height:auto;overflow:visible;display:block}#landscape .lp-main{display:block}#landscape .lp-pane:first-child,#landscape button,#landscape .lp-row{display:none}#landscape .lp-results{display:block;overflow:visible}#landscape canvas{width:130mm;height:130mm}#landscape .lp-surface{height:130mm}}
 </style>
 <dialog id="landscape" aria-label="Adaptive landscape planner">
@@ -55,8 +61,10 @@
 <div class="lp-tab"><button data-lp="site">Site</button><button data-lp="water">Water</button><button data-lp="plants">Guilds</button><button data-lp="access">Access</button><button data-lp="files">Export</button><button data-lp="results" class="lp-mobile">Results</button></div>
 <div id="lpSite" data-panel="site">
 <h2>Read the land</h2>
+<button class="major lp-block" id="lpFlowSite">Water flow · arrows &amp; video →</button>
 <p id="lpSource"></p>
 <label class="lp-field">Area width · m<input type="number" id="lpWidth" min="10" max="1000" value="96"></label>
+<button class="lp-block" id="lpLotWidth" hidden>Fit study width to parcel + buffer</button>
 <button class="major lp-block" id="lpLoad">Load USGS site terrain</button>
 <p class="lp-text">Uses the confirmed Garden origin. The elevation request sends the area to USGS. Include upstream land beyond your boundary.</p>
 <div class="lp-row"><button id="lpSample">Sample valley</button><button id="lpCsv">Import heights</button></div>
@@ -74,6 +82,14 @@
 <p class="lp-warning">Concepts for field review only. Verify levels, soils, drainage, utilities, property limits, downstream impacts, engineering and EGLE requirements before earthwork.</p>
 </div>
 <div data-panel="water" hidden>
+<section class="lp-card" id="lpFlowPanel">
+<button class="major lp-block" id="lpFlow">Show water flow →</button>
+<p id="lpFlowNote" class="lp-text"></p>
+<div class="lp-row"><button id="lpArrow">Arrow map ↓ PNG</button><button id="lpMovie">Rain video ↓</button></div>
+<label class="lp-field">Video length<select id="lpLength"><option value="8">8 seconds</option><option value="15" selected>15 seconds</option><option value="30">30 seconds</option></select></label>
+<label class="lp-field">Arrows<select id="lpDensity"><option value="6">Sparse</option><option value="4" selected>Medium</option><option value="3">Dense</option></select></label>
+<p class="lp-text">PNG saves the current minute. Video replays the selected scenario from dry ground through 30 minutes of drainage.</p>
+</section>
 <h2>Watershed</h2>
 <label class="lp-field">Analysis<select id="lpMode"><option value="both">Combined</option><option value="key">Keyline</option><option value="pond">Ponds</option><option value="base">Existing</option></select></label>
 <label class="lp-field">Pool rise · m<input id="lpDepth" type="number" min=".1" max="5" step=".1" value="1"></label>
@@ -140,6 +156,7 @@
 </div>
 <div data-panel="files" hidden>
 <h2>Take it to the field</h2>
+<button class="major lp-block" id="lpFlowFiles">Flow arrows PNG &amp; rain video →</button>
 <button class="major lp-block" id="lpApply">Place editable Garden layers</button>
 <button class="lp-block" id="lpExport">Export Hex Map JSON</button>
 <button class="lp-block" id="lpImport">Open Hex Map JSON</button>
@@ -164,4 +181,7 @@
 <div class="lp-pane lp-results" id="lpResults"></div>
 </div>
 <div class="lp-foot" role="status" id="lpStatus">Select an analysis.</div>
+<dialog id="lpProgress" aria-label="Rainfall video"><h2>Creating rainfall video</h2>
+<progress id="lpPercent" max="100" value="0" style="width:100%"></progress>
+<p role="status" id="lpEncoding"></p><button class="lp-block" id="lpAbort">Cancel video</button></dialog>
 </dialog>
