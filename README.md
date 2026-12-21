@@ -171,3 +171,7 @@ python package.py "$PWD/art"
 The map tests simulate imagery, outages and elevation grids. The contour checks cover line counts, interpolation, labels, interval changes and recovery. The hex integration test imports and re-exports through the companion editor. The build adds gallery links and checksums. Keep generated archives and example artwork out of source control.
 
 [Deployment status](https://github.com/Aggredicus/Sacred-Geometry-Garden-Templates/actions) · [GNU GPL version 3](LICENSE) · Workshop by Permaculture Works
+
+### Rainfall exports in the premium edition
+
+Open **Garden → Map → Water flow**. Use **Site** to load USGS terrain at a confirmed origin or import a 64 × 64 elevation CSV. The initial valley is a synthetic example. Pick Existing or Proposed. **Arrow map** exports a north-up PNG with slope arrows before rain or simulated runoff after pressing Rain. **Rain video** replays the whole event on a separate simulation. See the [model notes](premium/MODEL-NOTES.md). These exports do not include basemap tiles. The Pages demo is built separately.
