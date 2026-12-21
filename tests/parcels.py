@@ -43,6 +43,14 @@ with sync_playwright() as pw:
  p.click('#scanBuildings');p.wait_for_selector('#scanList input')
  print(p.inner_text('#scanList'))
  assert p.locator('#scanList input:checked').count()==1 and 'Check edge' in p.inner_text('#scanList')
+ # Move a crossing shape onto the lot. Review flags change, selection stays manual.
+ row=p.locator('#scanList .roofRow').filter(has_text='Check edge').first
+ row.locator('.boundaryButton').click()
+ p.evaluate('()=>{boundaryStep();survey.edit.points=polygons(survey.items[0])[0];drawReview()}')
+ assert 'Inside' in p.inner_text('#boundaryArea')
+ p.click('#boundarySave')
+ assert p.locator('#scanList input:checked').count()==1
+ assert 'Inside' in p.locator('#scanList .roofRow').filter(has_text='Edited').inner_text()
  p.click('#addScanned');p.reload();p.click('#mapMode')
  p.wait_for_function("!!parcelLayer && map.hasLayer(parcelLayer)")
  p.click('#parcelOpen');f=export(p)

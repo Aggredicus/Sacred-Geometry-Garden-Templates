@@ -53,6 +53,12 @@ For a numbered address, choose a matching house number and street. If only a str
 3. Return to **Design**. After viewing the map or confirming a site, the satellite backdrop follows the grid. Uncheck **Satellite** on the canvas for a plain grid. Imagery is view-only and stays outside project and Hex Editor files.
 4. Buildings retain straight polygon edges and receive sequential IDs. **Layers → Show structure hex fills** controls the preview. Structure cells use center inclusion even with outline conversion selected. Decrease **Adjust → Hex radius** to capture small features. Hex Map Editor receives numeric structure IDs. GeoJSON preserves the vector outlines. A later overlapping layer can overwrite a cell.
 
+### Correct a building outline
+
+In **Structures → Find buildings**, choose **Edit boundary** beside a numbered footprint. For an existing building, use **Layers → Edit boundary**. Drag the center handle to move the entire footprint or drag individual corners to follow a roof. The dashed white line shows the starting outline. Tap **+** along an edge to insert a corner. Zoom in if the edge is short. Tap a corner and choose **Remove corner** to simplify the outline. Check the area and any parcel warning before saving.
+
+**Undo**, **Redo** and **Reset outline** apply to the open edit. **Cancel** discards it. For a scan, **Apply boundary** preserves the checkboxes. Check the corrected building and use **Add selected** to place it. For a placed layer, **Save boundary** updates the same structure ID and can be undone in Layers. Corrections are local to the project. The GeoJSON and measurement CSV mark edited boundaries. Aerial roof edges can differ from walls on the ground.
+
 ### Measure footprints
 
 The selection total includes each selected footprint, even if two overlap. **Files → Building measurements · CSV** lists all placed structures by ID, source, area and perimeter in metric and US customary units. The terrain ZIP includes a CSV for exported structures whose centers are in the frame. Base map only omits that CSV. Each row uses the full local outline, independent of hex radius or clipping at the map edge. Plan area does not account for roof pitch or multiple floors.
